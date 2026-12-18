@@ -56,6 +56,38 @@ class BambuCloudClient:
                 return str(claims[key])
         return None
 
+    @staticmethod
+    def _extract_device_list(data: Any) -> list[dict[str, Any]]:
+        """Accept the response envelopes observed across Bambu API versions."""
+        candidate = data
+        for _ in range(4):
+            if isinstance(candidate, list):
+                return [item for item in candidate if isinstance(item, dict)]
+            if not isinstance(candidate, dict):
+                return []
+            next_value = None
+            for key in ("devices", "device_list", "deviceList", "data", "result"):
+                value = candidate.get(key)
+                if isinstance(value, (list, dict)):
+                    next_value = value
+                    break
+            if next_value is None:
+                # Some API responses wrap the actual result in a single object.
+                if len(candidate) == 1:
+                    next_value = next(iter(candidate.values()))
+                else:
+                    return []
+            candidate = next_value
+        return [item for item in candidate if isinstance(item, dict)] if isinstance(candidate, list) else []
+
+    @staticmethod
+    def _first(item: dict[str, Any], *keys: str) -> Any:
+        for key in keys:
+            value = item.get(key)
+            if value not in (None, ""):
+                return value
+        return None
+
     def get_devices(self) -> list[dict[str, Any]]:
         if not self.access_token:
             raise BambuCloudError("Bambu Cloud access token is not configured.")
@@ -65,11 +97,12 @@ class BambuCloudClient:
                 timeout=20,
             )
         except requests.RequestException as exc:
-            raise BambuCloudError(f"Could not reach Bambu Cloud: {exc}") from exc
+            LOGGER.warning("Bambu Cloud device request failed (%s).", type(exc).__name__)
+            raise BambuCloudError("Could not reach Bambu Cloud. Check the add-on network connection.") from exc
 
         if response.status_code in (401, 403):
             raise BambuCloudError(
-                "Bambu Cloud rejected the access token; it may be invalid or expired."
+                "Bambu Cloud rejected the access token; it may be invalid or expired. Please sign in again."
             )
         if not response.ok:
             raise BambuCloudError(f"Bambu Cloud returned HTTP {response.status_code}.")
@@ -78,21 +111,22 @@ class BambuCloudClient:
         except ValueError as exc:
             raise BambuCloudError("Bambu Cloud returned invalid JSON.") from exc
 
-        if isinstance(data, list):
-            devices = data
-        elif isinstance(data, dict):
-            devices = data.get("devices") or data.get("data") or []
-            if isinstance(devices, dict):
-                devices = devices.get("devices") or []
-        else:
-            devices = []
-        if not isinstance(devices, list):
-            raise BambuCloudError("Unexpected device-list response from Bambu Cloud.")
-
-        return [{
-            "device_id": d.get("dev_id") or d.get("device_id"),
-            "name": d.get("name"),
-            "online": d.get("online"),
-            "model": d.get("dev_product_name") or d.get("dev_model_name"),
-            "print_status": d.get("print_status"),
-        } for d in devices if isinstance(d, dict)]
+        devices = self._extract_device_list(data)
+        normalized = []
+        for device in devices:
+            device_id = self._first(device, "dev_id", "device_id", "deviceId", "serial")
+            name = self._first(device, "name", "dev_name", "device_name", "deviceName")
+            model = self._first(
+                device, "dev_product_name", "dev_model_name", "product_name",
+                "model_name", "model", "productName"
+            )
+            online = self._first(device, "online", "is_online", "online_status")
+            status = self._first(device, "print_status", "printStatus", "gcode_state", "status")
+            normalized.append({
+                "device_id": str(device_id) if device_id is not None else None,
+                "name": str(name) if name is not None else (str(model) if model is not None else "Bambu-Drucker"),
+                "online": online,
+                "model": model,
+                "print_status": status,
+            })
+        return normalized
