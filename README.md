@@ -1,45 +1,64 @@
 # H2C Cloud Connector
 
-Home Assistant add-on for cloud-first monitoring of a Bambu Lab H2C printer and its AMS units, with planned Spoolman integration.
+Home Assistant add-on repository for the Bambu Lab H2C, multiple AMS units, and planned Spoolman integration.
 
-## Current status: 0.2.0
+## Add this repository to Home Assistant
 
-Implemented:
-- Home Assistant add-on scaffold for `aarch64` and `amd64`
-- Read-only Bambu Cloud device-list client
+1. Open **Settings → Apps** (called **Add-ons** on older Home Assistant versions).
+2. Open the **App store**.
+3. Open the three-dot menu in the top-right and choose **Repositories**.
+4. Paste this repository URL:
+
+   `https://github.com/Maverick886/-h2c-cloud-connector`
+
+5. Select **Add** and close the dialog.
+6. Find **H2C Cloud Connector** in the store and open it.
+7. Select **Install**. The Raspberry Pi builds the container locally on first installation; this can take several minutes.
+8. Do not start it until we have checked the add-on configuration together.
+
+## Current development status — 0.3.0
+
+The add-on package is prepared for local installation/build on Home Assistant OS for `aarch64` and `amd64`.
+
+Included:
+- Home Assistant add-on metadata and repository metadata
+- Dockerfile based on the architecture-specific Home Assistant Python base image
 - Health endpoint: `GET /health`
-- Device discovery endpoint: `GET /api/devices`
-- Access token is configured as a password option and is not logged or returned
+- Initial read-only Bambu Cloud device-list client and endpoint: `GET /api/devices`
+- Password-type option for the Bambu Cloud access token
 
-Not implemented yet:
-- Bambu Cloud MQTT real-time telemetry
-- AMS slot/filament normalization
+Not yet verified on a real H2C:
+- Docker image build on the target Raspberry Pi
+- Bambu Cloud authentication and device-list response compatibility
+- Live cloud MQTT telemetry
+- AMS 2 Pro slot/filament decoding
 - Spoolman synchronization
-- Printer control commands
+
+**Important:** Installing the add-on does not mean the Bambu Cloud integration is already proven. We will validate the build and service first, then test cloud access. No printer-control commands are implemented.
 
 ## Target environment
 
-- Home Assistant OS
-- Raspberry Pi 4 (2 GB RAM)
+- Home Assistant OS on Raspberry Pi 4 (2 GB RAM)
 - Bambu Lab H2C
-- One or more AMS 2 Pro units
+- Two AMS 2 Pro units
 - Bambu Cloud as the intended data source
 - Spoolman running as a Home Assistant add-on
 
 ## Configuration
 
-The add-on configuration accepts a Bambu Cloud access token and region. Do not post the token in GitHub issues, screenshots, or chat messages. The token is a credential: keep it private.
+The add-on has these options:
+- Log level
+- Bambu Cloud access token (password field)
+- Bambu Cloud region
+
+Do not post the access token in GitHub issues, screenshots, or chat messages. Keep it private. Leave it empty for the first installation and health check.
 
 ## Local API
 
-The add-on exposes port `8099/tcp`.
+The add-on exposes TCP port `8099`.
 
 - `GET /health` — service health and whether a token is configured
-- `GET /api/devices` — read-only list of printers bound to the Bambu account
-
-## Installation
-
-The project is under active development and is not yet a validated release. Do not install it as a production add-on until the Docker build and Home Assistant installation have been tested.
+- `GET /api/devices` — read-only query of devices bound to the Bambu account
 
 ## Development principles
 
