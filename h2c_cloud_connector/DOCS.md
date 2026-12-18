@@ -7,7 +7,7 @@
 - Read-only printer discovery through Bambu Cloud.
 - Optional read-only Cloud MQTT telemetry for a selected bound printer. The MQTT account UID is retrieved from Bambu's account-preference API, not inferred from the access token.
 - MQTT reports are merged incrementally so AMS and print fields are retained between partial updates.
-- The panel can show current print fields and the AMS data reported by the printer.
+- The panel now displays each AMS unit and its filament slots as visual cards, including color, material, filament label, spool weight (when available), and reported remaining percentage.
 - No print, motion, calibration, or other control commands are implemented.
 
 ## Setup
