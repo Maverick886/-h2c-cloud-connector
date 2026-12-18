@@ -48,7 +48,7 @@ def save_token(payload):
     os.chmod(TOKEN_FILE, 0o600)
 
 
-def bambu_post(path, payload, session):
+def bambu_post(path, payload, session, expect_json=True):
     response = session.post(
         f"{BASE_URL}{path}",
         json=payload,
@@ -61,6 +61,8 @@ def bambu_post(path, payload, session):
     try:
         return response.json()
     except ValueError as exc:
+        if not expect_json:
+            return {}
         raise ValueError("Bambu Cloud hat eine unerwartete Antwort geliefert.") from exc
 
 
@@ -129,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("Unbekannter Anmeldeweg.")
                 session = requests.Session()
                 bambu_post("/v1/user-service/user/sendemail/code",
-                           {"email": account, "type": "codeLogin"}, session)
+                           {"email": account, "type": "codeLogin"}, session, expect_json=False)
                 challenge = secrets.token_urlsafe(24)
                 PENDING_LOGIN[challenge] = {"account": account}
                 self._send(200, {"status": "code_required", "challenge": challenge,
