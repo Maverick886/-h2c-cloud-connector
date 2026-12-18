@@ -9,7 +9,8 @@ from urllib.parse import urlparse
 
 import requests
 
-from app.cloud import BambuCloudClient, BambuCloudError
+from app.cloud import BambuCloudClient, BambuCloudError, _jwt_payload
+from app.telemetry import BambuCloudTelemetry
 
 LEVEL = os.getenv("LOG_LEVEL", "info").upper()
 logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
@@ -21,6 +22,7 @@ BASE_URL = "https://api.bambulab.cn" if REGION == "china" else "https://api.bamb
 DATA_DIR = Path("/data")
 TOKEN_FILE = DATA_DIR / "bambu_token.json"
 PENDING_LOGIN = {}
+TELEMETRY = {}
 USER_AGENT = "H2C-Cloud-Connector/0.4.0"
 
 
@@ -103,6 +105,27 @@ class Handler(BaseHTTPRequestHandler):
                 "service": "h2c-cloud-connector",
                 "cloud_configured": bool(load_token()),
             })
+            return
+        if path == "/api/status":
+            token = load_token()
+            if not token:
+                self._send(503, {"status": "not_configured", "message": "Bitte zuerst Bambu Cloud verbinden."})
+                return
+            serial = urlparse(self.path).query
+            serial = serial.removeprefix("device_id=")
+            if not serial or len(serial) > 64:
+                self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
+                return
+            claims = _jwt_payload(token)
+            uid = next((str(claims.get(k)) for k in ("user_id", "uid", "sub") if claims.get(k) is not None), "")
+            if not uid:
+                self._send(502, {"status": "error", "message": "Die Benutzer-ID konnte nicht aus dem Cloud-Token gelesen werden."})
+                return
+            if serial not in TELEMETRY:
+                client = BambuCloudTelemetry(serial, uid, token, REGION)
+                TELEMETRY[serial] = client
+                client.start()
+            self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
             return
         if path == "/api/devices":
             token = load_token()
