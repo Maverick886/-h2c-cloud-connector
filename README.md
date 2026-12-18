@@ -2,23 +2,23 @@
 
 Home Assistant add-on for the Bambu Lab H2C, two AMS 2 Pro units, and Spoolman.
 
-## Current development status — 0.4.0
+## Development status — 0.5.0
 
-The add-on now has a Home Assistant ingress panel for Bambu Cloud sign-in. The password and email verification code are submitted to Bambu Cloud but are not stored by the add-on. The resulting access token is stored locally in the add-on data directory.
+- Home Assistant ingress panel.
+- Bambu Cloud account sign-in with email verification code.
+- Locally stored access token; password and one-time code are not persisted.
+- Read-only discovery of printers bound to the Bambu account.
+- More tolerant parsing of Bambu's varying device-list response envelopes.
+- Unit tests for device-response parsing.
 
-The current implementation is deliberately read-only and supports only:
-- Home Assistant ingress web panel
-- Bambu Cloud sign-in attempt with email verification-code flow
-- Read-only discovery of printers bound to the Bambu account
+Still in development:
+- Live H2C account/device response verification.
+- H2C-specific AMS 2 Pro mapping and decoding.
+- MQTT telemetry and live status.
+- Spoolman synchronization and automatic spool assignment.
+- Printer control.
 
-Not implemented yet:
-- H2C-specific AMS mapping and decoding
-- Telemetry/MQTT updates
-- Spoolman synchronization
-- Automatic spool assignment for the two AMS 2 Pro units
-- Printer control
-
-Bambu's cloud API is undocumented and reverse-engineered. Authentication and device responses must be tested against a real account before the connector can be considered operational.
+Bambu's cloud API is undocumented and can change. Version 0.5.0 is a development release: successful sign-in has been confirmed on one Home Assistant installation, but device discovery must still be verified against the actual account and printer.
 
 ## Installation
 
@@ -27,6 +27,9 @@ Bambu's cloud API is undocumented and reverse-engineered. Authentication and dev
 2. Install or update **H2C Cloud Connector**.
 3. Start the add-on.
 4. Open **H2C Cloud** from the Home Assistant sidebar.
-5. Sign in there. Do not send credentials or verification codes in chat.
+5. Sign in with the Bambu account.
+6. Select **Drucker in der Cloud suchen**.
 
-See the add-on documentation at h2c_cloud_connector/DOCS.md.
+Never send passwords, access tokens, or verification codes in chat or screenshots.
+
+See [add-on documentation](h2c_cloud_connector/DOCS.md).
