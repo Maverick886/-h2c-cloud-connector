@@ -27,7 +27,7 @@ DATA_DIR = Path("/data")
 TOKEN_FILE = DATA_DIR / "bambu_token.json"
 PENDING_LOGIN = {}
 TELEMETRY = {}
-USER_AGENT = "H2C-Cloud-Connector/0.8.8"
+USER_AGENT = "H2C-Cloud-Connector/0.8.9"
 MAPPING_FILE = DATA_DIR / "slot_mappings.json"
 MAPPING_LOCK = threading.Lock()
 
@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(502, {"status": "spoolman_error", "message": str(exc)})
             return
         if path == "/api/diagnostics":
-            result = {"service": "H2C Cloud Connector", "version": "0.8.8",
+            result = {"service": "H2C Cloud Connector", "version": "0.8.9",
                       "region": REGION, "cloud_token_configured": bool(load_token()),
                       "supervisor_access_configured": bool(SUPERVISOR_TOKEN),
                       "telemetry_devices": [], "spoolman": {"reachable": False},
@@ -203,7 +203,14 @@ class Handler(BaseHTTPRequestHandler):
                     "last_message": snap.get("last_message"), "ams_count": len(units),
                     "slots": [{"ams_id": str(unit.get("id", index)),
                                "slot_ids": [str(t.get("id", ti)) for ti, t in enumerate(unit.get("tray") or [])
-                                            if isinstance(t, dict)]}
+                                            if isinstance(t, dict)],
+                               "slot_data": [{key: tray.get(key) for key in (
+                                   "id", "tray_type", "tray_sub_brands", "tray_id_name",
+                                   "tray_color", "cols", "tag_uid", "tray_uuid", "tray_weight",
+                                   "remain", "state", "tray_info_idx", "setting_id", "ctype",
+                                   "tray_diameter", "nozzle_temp_min", "nozzle_temp_max"
+                               ) if key in tray}
+                                   for tray in (unit.get("tray") or []) if isinstance(tray, dict)]}
                               for index, unit in enumerate(units) if isinstance(unit, dict)]})
             try:
                 client = spoolman_client()
