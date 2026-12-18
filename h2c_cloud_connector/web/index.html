@@ -18,6 +18,9 @@ button:disabled{opacity:.55}#status{white-space:pre-wrap;overflow-wrap:anywhere}
 .slot-top{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
 .swatch{width:20px;height:20px;border-radius:50%;border:1px solid #82909e;flex:none}
 .slot p{margin:4px 0;font-size:.88rem;overflow-wrap:anywhere}.slot .muted{color:#9eabb8}
+.match-panel{margin-top:16px;padding:14px;border:1px solid #43505f;border-radius:12px;background:#151c24}
+.match-panel h3{margin:0 0 10px}.match-row{padding:10px 0;border-top:1px solid #394452}
+.match-row p{margin:4px 0;font-size:.9rem}.match-ok{color:#70d6a0}.match-warn{color:#f2c66d}
 @media(max-width:420px){.slot-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main>
@@ -77,6 +80,31 @@ function renderAms(container,amsData){
   container.appendChild(card);
  });
 }
+async function loadSpoolmanMatches(id,container){
+ const panel=document.createElement("div");panel.className="match-panel";
+ const title=document.createElement("h3");title.textContent="Spoolman-Abgleich";panel.appendChild(title);
+ const status=document.createElement("p");status.textContent="Lese Spoolman-Inventar …";panel.appendChild(status);container.appendChild(panel);
+ try{
+  const r=await fetch("api/spoolman/match?device_id="+encodeURIComponent(id));
+  const j=await r.json();if(!r.ok)throw new Error(j.message||"Spoolman-Abfrage fehlgeschlagen");
+  status.textContent="Verbunden · "+j.spoolman.spools+" Spulen im Inventar · Nur lesender Abgleich";
+  (j.matches||[]).forEach(slot=>{
+   const row=document.createElement("div");row.className="match-row";
+   const h=document.createElement("p");h.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(h);
+   const detail=document.createElement("p");
+   if(slot.status==="empty"){detail.textContent="Leer / nicht belegt";detail.className="match-warn"}
+   else if(slot.status==="matched"){detail.textContent="RFID-Treffer: Spoolman #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-ok"}
+   else if(slot.status==="suggestion"){const s=slot.spool;detail.textContent="Vorschlag: Spoolman #"+s.id+" · "+(s.vendor||"")+" "+(s.name||"")+" · "+(s.remaining_weight??"—")+" g"}
+   else if(slot.status==="ambiguous"){detail.textContent="Mehrere mögliche Spulen: "+(slot.candidates||[]).map(s=>"#"+s.id+" "+(s.name||"")).join(" / ");detail.className="match-warn"}
+   else{detail.textContent="Keine sichere Spoolman-Zuordnung gefunden";detail.className="match-warn"}
+   row.appendChild(detail);
+   const ids=[];if(slot.tag_uid)ids.push("RFID UID "+slot.tag_uid);if(slot.tray_uuid)ids.push("Bambu-ID "+slot.tray_uuid);
+   if(ids.length){const p=document.createElement("p");p.className="ams-meta";p.textContent=ids.join(" · ");row.appendChild(p)}
+   panel.appendChild(row);
+  });
+  const note=document.createElement("p");note.className="ams-meta";note.textContent="Es wurden keine Spoolman-Daten verändert. RFID wird nur als Treffer gewertet, wenn die UID exakt zu einem verknüpften Tag passt.";panel.appendChild(note);
+ }catch(e){status.textContent=e.message;status.className="match-warn"}
+}
 async function loadStatus(id){
  const out=document.getElementById("telemetry");
  out.textContent="Verbinde Cloud-MQTT und warte auf den ersten Druckerbericht …";
@@ -96,6 +124,7 @@ async function loadStatus(id){
   out.appendChild(status);
   if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
   renderAms(out,t.ams||{});
+  await loadSpoolmanMatches(id,out);
   const print=document.createElement("div");print.className="ams-unit";
   const h=document.createElement("h3");h.textContent="Druckerstatus";print.appendChild(h);
   const fields=[["Status",t.print?.gcode_state],["Fortschritt",t.print?.mc_percent!==undefined?t.print.mc_percent+"%":null],["Düse",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":null],["Druckbett",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":null]];
