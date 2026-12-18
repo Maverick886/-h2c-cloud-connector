@@ -1,11 +1,11 @@
 # H2C Cloud Connector
 
-## Current status (0.6.0)
+## Current status (0.6.1)
 
 - Home Assistant ingress panel and Bambu Cloud account sign-in.
 - Email verification-code sign-in has been confirmed on the user's Home Assistant installation.
 - Read-only printer discovery through Bambu Cloud.
-- Optional read-only Cloud MQTT telemetry for a selected bound printer.
+- Optional read-only Cloud MQTT telemetry for a selected bound printer. The MQTT account UID is retrieved from Bambu's account-preference API, not inferred from the access token.
 - MQTT reports are merged incrementally so AMS and print fields are retained between partial updates.
 - The panel can show current print fields and the AMS data reported by the printer.
 - No print, motion, calibration, or other control commands are implemented.
