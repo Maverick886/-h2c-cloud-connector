@@ -106,6 +106,20 @@ def _color(value: Any) -> str | None:
     return value if len(value) == 6 and all(c in "0123456789ABCDEF" for c in value) else None
 
 
+def _color_distance(left: str | None, right: str | None) -> float | None:
+    """Return weighted RGB distance; _color() has already removed alpha."""
+    if not left or not right:
+        return None
+    try:
+        a = tuple(int(left[index:index + 2], 16) for index in (0, 2, 4))
+        b = tuple(int(right[index:index + 2], 16) for index in (0, 2, 4))
+    except (TypeError, ValueError):
+        return None
+    return ((0.30 * (a[0] - b[0]) ** 2) +
+            (0.59 * (a[1] - b[1]) ** 2) +
+            (0.11 * (a[2] - b[2]) ** 2)) ** 0.5
+
+
 def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) -> list[dict[str, Any]]:
     results = []
     units = ams_data.get("ams") if isinstance(ams_data, dict) else []
@@ -153,8 +167,8 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
                 results.append(slot)
                 continue
 
-            # Strict matching: when Bambu supplies a color, never list every spool
-            # of the same material. Color is a hard filter, material is also required.
+            # Strict material filter, then nearest color. Bambu sends RGBA hex
+            # while Spoolman commonly stores RGB; _color() removes the alpha byte.
             scored = []
             for spool in spools:
                 if spool.get("archived"):
@@ -166,28 +180,29 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
                     continue
                 spool_color = _color(filament.get("color_hex"))
                 if slot["color"]:
-                    if not spool_color or spool_color != slot["color"]:
+                    distance = _color_distance(slot["color"], spool_color)
+                    if distance is None or distance > 135:
                         continue
-                    score = 10
+                    scored.append((distance, spool))
                 else:
-                    # Without a Bambu color, use exact filament-name match only.
                     spool_name = _norm(filament.get("name"))
                     slot_name = _norm(slot["filament_name"])
-                    if not spool_name or not slot_name or spool_name != slot_name:
-                        continue
-                    score = 5
-                scored.append((score, spool))
+                    if spool_name and slot_name and spool_name == slot_name:
+                        scored.append((0.0, spool))
 
-            scored.sort(key=lambda item: item[0], reverse=True)
-            if len(scored) == 1:
-                slot["status"] = "suggestion"
-                slot["match_method"] = "exact_material_color" if slot["color"] else "exact_material_name"
-                slot["spool"] = _spool_summary(scored[0][1])
-                slot["candidates"] = [slot["spool"]]
-            elif len(scored) > 1:
-                slot["status"] = "ambiguous"
-                slot["match_method"] = "exact_material_color" if slot["color"] else "exact_material_name"
-                slot["candidates"] = [_spool_summary(item[1]) for item in scored[:5]]
+            scored.sort(key=lambda item: item[0])
+            if scored:
+                best_distance = scored[0][0]
+                close = [item for item in scored if item[0] - best_distance < 18]
+                if len(close) == 1:
+                    slot["status"] = "suggestion"
+                    slot["match_method"] = "nearest_material_color" if slot["color"] else "exact_material_name"
+                    slot["spool"] = _spool_summary(close[0][1])
+                    slot["candidates"] = [slot["spool"]]
+                else:
+                    slot["status"] = "ambiguous"
+                    slot["match_method"] = "nearest_material_color" if slot["color"] else "exact_material_name"
+                    slot["candidates"] = [_spool_summary(item[1]) for item in close[:5]]
             results.append(slot)
     return results
 
