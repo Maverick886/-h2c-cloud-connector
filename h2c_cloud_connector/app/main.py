@@ -145,7 +145,13 @@ class Handler(BaseHTTPRequestHandler):
                 session = requests.Session()
                 result = bambu_post("/v1/user-service/user/login",
                                     {"account": account, "password": password, "apiError": ""},
-                                    session)
+                                    session, expect_json=bool(password))
+                if not password and not result:
+                    challenge = secrets.token_urlsafe(24)
+                    PENDING_LOGIN[challenge] = {"account": account}
+                    self._send(200, {"status": "code_required", "challenge": challenge,
+                                     "message": "Bambu hat den Bestätigungscode angefordert. Bitte E-Mail prüfen."})
+                    return
                 token = result.get("accessToken")
                 if token:
                     save_token(result)
