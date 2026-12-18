@@ -88,6 +88,36 @@ class BambuCloudClient:
                 return value
         return None
 
+    def get_user_id(self) -> str:
+        """Retrieve the numeric Bambu account UID from the preference API."""
+        if not self.access_token:
+            raise BambuCloudError("Bambu Cloud access token is not configured.")
+        try:
+            response = self.session.get(
+                f"{self.base_url}/v1/design-user-service/my/preference",
+                timeout=20,
+            )
+        except requests.RequestException as exc:
+            LOGGER.warning("Bambu Cloud account lookup failed (%s).", type(exc).__name__)
+            raise BambuCloudError("Could not retrieve the Bambu account ID.") from exc
+        if response.status_code in (401, 403):
+            raise BambuCloudError("Bambu Cloud rejected the access token; please sign in again.")
+        if not response.ok:
+            raise BambuCloudError(f"Bambu Cloud account lookup returned HTTP {response.status_code}.")
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise BambuCloudError("Bambu Cloud account lookup returned invalid JSON.") from exc
+        # Some API versions wrap the preference object in a data envelope.
+        if isinstance(data, dict) and isinstance(data.get("data"), dict):
+            data = data["data"]
+        uid = data.get("uid") if isinstance(data, dict) else None
+        if uid is None and isinstance(data, dict):
+            uid = data.get("user_id") or data.get("userId")
+        if uid is None:
+            raise BambuCloudError("Bambu Cloud did not return an account UID.")
+        return str(uid)
+
     def get_devices(self) -> list[dict[str, Any]]:
         if not self.access_token:
             raise BambuCloudError("Bambu Cloud access token is not configured.")
