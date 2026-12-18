@@ -129,9 +129,9 @@ def _inventory_number(value: Any) -> str | None:
     # human-readable names such as 'Overture PLA 102'. Do not infer IDs
     # from arbitrary RFID values or Bambu's internal tray_info_idx.
     patterns = (
-        r"\\bF0*(\\d{3,5})\\b",
-        r"\\b(?:PLA|PETG|ASA|ABS|TPU|PA12|PE)[-_ ]+[A-Z0-9]+[-_ ]+[A-Z0-9]+[-_ ]+F0*(\\d{3,5})\\b",
-        r"\\b(?:PLA|PETG|ASA|ABS|TPU|PA12|PE)\\s+0*(\\d{3})\\b",
+        r"\bF0*(\d{3,5})\b",
+        r"\b(?:PLA|PETG|ASA|ABS|TPU|PA12|PE)[-_ ]+[A-Z0-9]+[-_ ]+[A-Z0-9]+[-_ ]+F0*(\d{3,5})\b",
+        r"\b(?:PLA|PETG|ASA|ABS|TPU|PA12|PE)\s+0*(\d{3})\b",
     )
     for pattern in patterns:
         match = re.search(pattern, value, re.IGNORECASE)
