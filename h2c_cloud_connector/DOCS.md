@@ -58,3 +58,8 @@ The add-on requires `hassio_api: true` to discover installed add-ons. It uses th
 - `POST /api/auth/verify`
 - `GET /api/auth/status`
 - `POST /api/auth/logout`
+
+
+### Supervisor permissions
+
+Automatic discovery reads the installed-app list from the Supervisor API. This requires `hassio_api: true` and `hassio_role: manager`; the connector only performs a GET request to list installed apps and does not start, stop, update, or modify any add-on.
