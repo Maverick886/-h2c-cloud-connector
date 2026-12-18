@@ -164,7 +164,8 @@ class Handler(BaseHTTPRequestHandler):
                     # Use the API-host email-code flow; avoids the separate website TFA
                     # endpoint that has had intermittent CSRF failures.
                     bambu_post("/v1/user-service/user/sendemail/code",
-                               {"email": account, "type": "codeLogin"}, session)
+                               {"email": account, "type": "codeLogin"}, session,
+                               expect_json=False)
                     challenge = secrets.token_urlsafe(24)
                     PENDING_LOGIN[challenge] = {"account": account}
                     self._send(200, {"status": "code_required", "challenge": challenge,
@@ -188,6 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(404, {"status": "not_found"})
         except ValueError as exc:
+            LOGGER.warning("Request rejected on %s: %s", path, str(exc))
             self._send(400, {"status": "error", "message": str(exc)})
         except requests.RequestException:
             self._send(502, {"status": "error", "message": "Bambu Cloud ist derzeit nicht erreichbar."})
