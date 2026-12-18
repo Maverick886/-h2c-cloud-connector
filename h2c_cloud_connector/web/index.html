@@ -4,8 +4,36 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>H2C Cloud Connector</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}body{margin:0;background:#11151b;color:#f4f6f8}
-main{max-width:560px;margin:32px auto;padding:20px}section{background:#1c232c;border:1px solid #394452;border-radius:16px;padding:22px;margin:16px 0}
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;--bg:#0b1118;--panel:#151f2b;--panel2:#1c2937;--line:#304153;--muted:#a9b8c8;--accent:#16b8d5;--green:#57d69a;--amber:#f4c46a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3448 0%,var(--bg) 58%);color:#f4f7fb}
+main{max-width:980px;margin:0 auto;padding:26px 18px 56px}
+section{background:linear-gradient(145deg,#182431,#121b25);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 12px 32px #0003}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 2px 18px}
+.brand{font-size:1.15rem;font-weight:800;letter-spacing:.02em}.eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.13em;color:var(--muted)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px}.hero h1{font-size:1.65rem;margin:0}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:.82rem}.pill.online{color:var(--green);border-color:#286b52;background:#153329}
+h2{font-size:1.25rem;margin:0 0 16px}h3{margin:0;font-size:1.05rem}
+p{color:var(--muted);line-height:1.5}label{display:block;margin:16px 0 6px}
+input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #536171;border-radius:10px;background:#0d151e;color:white;font-size:1rem}
+button{margin-top:14px;padding:13px 18px;border:0;border-radius:12px;background:var(--accent);color:#06202a;font-size:.98rem;font-weight:750;width:100%;cursor:pointer}
+button:disabled{opacity:.55}button.secondary{background:#344456;color:#f4f6f8}
+#status{white-space:pre-wrap;overflow-wrap:anywhere}small{color:var(--muted)}
+#devices{display:none}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.toolbar button{width:auto;margin:0}
+.device-label{color:var(--muted);font-size:.88rem}.ams-unit{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:#111b26}
+.ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.ams-head h3{font-size:1.12rem}.ams-meta{font-size:.85rem;color:var(--muted)}
+.slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.slot{padding:13px;border:1px solid #34485b;border-radius:13px;background:var(--panel2);min-width:0}
+.slot-top{display:flex;align-items:center;gap:8px;font-weight:750;margin-bottom:9px}
+.swatch{width:24px;height:24px;border-radius:50%;border:2px solid #9aabba;flex:none;box-shadow:0 0 0 2px #0003}
+.slot p{margin:5px 0;font-size:.86rem;overflow-wrap:anywhere}.slot .muted{color:var(--muted)}
+.match-panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#111b26}
+.match-panel h3{margin:0 0 10px}.match-row{padding:12px 0;border-top:1px solid #2b3b4b}
+.match-row p{margin:4px 0;font-size:.9rem}.match-ok{color:var(--green)}.match-warn{color:var(--amber)}
+.print-card{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{padding:14px;border:1px solid var(--line);border-radius:14px;background:#111b26}.metric strong{display:block;font-size:1.1rem;margin-top:5px}
+.progress{height:9px;background:#263545;border-radius:99px;overflow:hidden;margin-top:9px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#12aeca,#62dfad);width:0}
+.empty-state{padding:20px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+@media(max-width:700px){main{padding:12px 12px 36px}.slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:17px}.hero{align-items:flex-start;flex-direction:column}}
+@media(max-width:380px){.slot-grid{grid-template-columns:1fr}.print-card{grid-template-columns:1fr}}
 h1{font-size:1.55rem;margin:0 0 8px}p{color:#bdc7d2;line-height:1.5}label{display:block;margin:16px 0 6px}
 input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #536171;border-radius:9px;background:#10161d;color:white;font-size:1rem}
 button{margin-top:18px;padding:13px 20px;border:0;border-radius:10px;background:#00a5cf;color:#00141b;font-size:1rem;font-weight:700;width:100%}
@@ -24,7 +52,8 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 @media(max-width:420px){.slot-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main>
-<section><h1>H2C Cloud Connector</h1><p>Verbinde deinen Bambu-Account. Zugangsdaten werden nur für die Anmeldung verwendet; gespeichert wird ausschließlich das Cloud-Token auf Home Assistant.</p>
+<header><div><div class="eyebrow">Home Assistant · Cloud Integration</div><div class="brand">H2C CONTROL CENTER</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
+<section><div class="hero"><h1>Dein Drucker auf einen Blick</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Cloud-Verbindung, AMS und Spoolman zentral an einem Ort.</p>
 <div id="login">
 <label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username">
 <label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password">
@@ -34,7 +63,8 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 <p id="status" role="status">Verbindungsstatus wird geprüft …</p>
 <div id="connected" hidden><p class="match-ok">Bambu Cloud ist verbunden.</p><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
 </section>
-<section><h2>Verbindung</h2><button onclick="devices()">Drucker in der Cloud suchen</button><pre id="devices"></pre><div id="telemetry"></div><small>Nur lesender Zugriff. Es werden ausschließlich Statusdaten abgefragt.</small></section>
+<section><div class="toolbar"><h2>Live-Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div><small>Cloud-Livedaten · Nur lesender Zugriff</small></section>
+<section><h2>Einstellungen</h2><p>Die Verbindung zu Bambu Cloud und Spoolman wird automatisch geprüft. Weitere Optionen kommen hier zentral hinzu.</p></section>
 </main>
 <script>
 let challenge="";
@@ -43,6 +73,8 @@ function showConnected(connected){
  document.getElementById("verify").hidden=true;
  document.getElementById("connected").hidden=!connected;
  document.getElementById("status").textContent=connected?"":"Noch nicht verbunden.";
+ const top=document.getElementById("topState");top.textContent=connected?"Bambu Cloud verbunden":"Nicht verbunden";top.className="pill "+(connected?"online":"");
+ if(connected){devices()}else{document.getElementById("printerState").textContent="Nicht verbunden";document.getElementById("telemetry").innerHTML='<div class="empty-state">Bitte zuerst Bambu Cloud verbinden.</div>'}
 }
 async function authStatus(){
  try{const r=await fetch("api/auth/status");const j=await r.json();showConnected(j.status==="connected")}
@@ -57,7 +89,7 @@ async function logout(){
 async function call(path,data){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.message||"Anfrage fehlgeschlagen");return j}
 async function login(){const b=document.getElementById("loginBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Anmeldung läuft …";try{const j=await call("api/auth/login",{account:document.getElementById("account").value,password:document.getElementById("password").value});if(j.status==="code_required"){challenge=j.challenge;document.getElementById("verify").hidden=false;s.textContent=j.message}else{s.textContent=j.message;showConnected(true)}}catch(e){s.textContent=e.message}finally{b.disabled=false;document.getElementById("password").value=""}}
 async function verify(){const b=document.getElementById("verifyBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Code wird geprüft …";try{const j=await call("api/auth/verify",{challenge,code:document.getElementById("code").value});s.textContent=j.message;showConnected(true)}catch(e){s.textContent=e.message}finally{b.disabled=false}}
-async function devices(){const out=document.getElementById("devices");out.textContent="Suche …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");out.textContent=JSON.stringify(j.devices,null,2);const area=document.getElementById("telemetry");area.innerHTML="";(j.devices||[]).filter(d=>d.device_id).forEach(d=>{const b=document.createElement("button");b.textContent="Live-Status und AMS lesen: "+(d.name||d.device_id);b.onclick=()=>loadStatus(d.device_id);area.appendChild(b)})}catch(e){out.textContent=e.message}}
+async function devices(){const out=document.getElementById("devices"),state=document.getElementById("printerState"),area=document.getElementById("telemetry");state.textContent="Suche Drucker …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const list=(j.devices||[]).filter(d=>d.device_id);if(!list.length){state.textContent="Kein Drucker gefunden";area.innerHTML='<div class="empty-state">In deinem Bambu-Konto wurde kein Drucker gefunden.</div>';return}state.textContent=list.length===1?(list[0].name||"H2C")+" · Online":" "+list.length+" Drucker gefunden";out.replaceChildren();if(list.length>1){list.forEach(d=>{const b=document.createElement("button");b.className="secondary";b.textContent=d.name||d.device_id;b.onclick=()=>loadStatus(d.device_id);out.appendChild(b)})}await loadStatus(list[0].device_id)}catch(e){state.textContent="Verbindung prüfen";area.innerHTML='<div class="empty-state">'+e.message+'</div>'}}
 function colorCss(value){
  if(typeof value!=="string")return "#66717d";
  let hex=value.replace("#","");
@@ -144,9 +176,10 @@ async function loadStatus(id){
   await loadSpoolmanMatches(id,out);
   const print=document.createElement("div");print.className="ams-unit";
   const h=document.createElement("h3");h.textContent="Druckerstatus";print.appendChild(h);
-  const fields=[["Status",t.print?.gcode_state],["Fortschritt",t.print?.mc_percent!==undefined?t.print.mc_percent+"%":null],["Düse",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":null],["Druckbett",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":null]];
-  fields.forEach(([label,value])=>{if(value!==undefined&&value!==null){const p=document.createElement("p");p.textContent=label+": "+value;print.appendChild(p)}});
-  out.appendChild(print);
+  const metrics=document.createElement("div");metrics.className="print-card";
+  const fields=[["Status",t.print?.gcode_state||"—"],["Fortschritt",t.print?.mc_percent!==undefined?t.print.mc_percent+"%":"—"],["Düse",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":"—"],["Druckbett",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":"—"]];
+  fields.forEach(([label,value])=>{const m=document.createElement("div");m.className="metric";const l=document.createElement("span");l.className="ams-meta";l.textContent=label;const v=document.createElement("strong");v.textContent=value;m.append(l,v);if(label==="Fortschritt"){const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("span");fill.style.width=Math.max(0,Math.min(100,Number(t.print?.mc_percent)||0))+"%";bar.appendChild(fill);m.appendChild(bar)}metrics.appendChild(m)});
+  print.appendChild(metrics);out.appendChild(print);document.getElementById("printerState").textContent="Live verbunden";
  }catch(e){out.textContent=e.message}
 }
 authStatus();
