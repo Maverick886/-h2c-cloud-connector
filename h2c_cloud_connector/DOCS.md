@@ -4,7 +4,7 @@
 
 - Home Assistant ingress web panel for Bambu Cloud sign-in.
 - Bambu account password is submitted only for the login request and is not written to disk or logs.
-- Email verification challenge is supported through Bambu's observed API login flow.
+- Email verification challenge is supported through Bambu's observed API login flow. TOTP authenticator challenges are detected but not yet supported.
 - Access token is stored in the add-on's persistent data directory with owner-only file permissions.
 - Read-only bound-device discovery endpoint.
 - No printer-control commands are implemented.
