@@ -85,13 +85,11 @@ def _tags(spool: dict[str, Any]) -> set[str]:
 
 def _slot_uids(tray: dict[str, Any]) -> list[str]:
     result = []
-    # tray_uuid is Bambu's per-roll identifier; tag_uid is the RFID chip UID
-    # reported by some AMS firmware. Treat them as candidate IDs only, not
-    # proof of identity, until an exact Spoolman tag match exists.
-    for key in ("tag_uid", "tray_uuid"):
-        uid = _hex_uid(tray.get(key))
-        if uid and uid not in result:
-            result.append(uid)
+    # Only tag_uid is treated as the physical RFID UID. tray_uuid is Bambu's
+    # per-roll identifier and must not be confused with a Spoolman NFC tag.
+    uid = _hex_uid(tray.get("tag_uid"))
+    if uid:
+        result.append(uid)
     return result
 
 
