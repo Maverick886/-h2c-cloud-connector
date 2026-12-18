@@ -130,6 +130,7 @@ function renderAms(container,amsData){
  });
 }
 async function loadSpoolmanMatches(id,container){
+ container.querySelectorAll(".match-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel";
  const title=document.createElement("h3");title.textContent="Spoolman-Abgleich";panel.appendChild(title);
  const status=document.createElement("p");status.textContent="Lese Spoolman-Inventar …";panel.appendChild(status);container.appendChild(panel);
