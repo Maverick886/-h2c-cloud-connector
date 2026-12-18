@@ -64,10 +64,10 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 <div id="connected" hidden><p class="match-ok">Bambu Cloud ist verbunden.</p><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
 </section>
 <section><div class="toolbar"><h2>Live-Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div><small>Cloud-Livedaten · Nur lesender Zugriff</small></section>
-<section><h2>Einstellungen</h2><p>Die Verbindung zu Bambu Cloud und Spoolman wird automatisch geprüft. Weitere Optionen kommen hier zentral hinzu.</p></section>
+<section><h2>Systemdiagnose</h2><p>Prüft Bambu Cloud, Home Assistant und Spoolman. Zugangsdaten und Tokens werden nicht ausgegeben.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></section>
 </main>
 <script>
-let challenge="";
+let challenge="";let lastDiagnostics="";
 function showConnected(connected){
  document.getElementById("login").hidden=connected;
  document.getElementById("verify").hidden=true;
@@ -137,16 +137,27 @@ async function loadSpoolmanMatches(id,container){
   const r=await fetch("api/spoolman/match?device_id="+encodeURIComponent(id));
   const j=await r.json();if(!r.ok)throw new Error(j.message||"Spoolman-Abfrage fehlgeschlagen");
   status.textContent="Verbunden · "+j.spoolman.spools+" Spulen im Inventar · Nur lesender Abgleich";
+  const spoolList=await (await fetch("api/spoolman/spools")).json().catch(()=>({spools:[]}));
   (j.matches||[]).forEach(slot=>{
    const row=document.createElement("div");row.className="match-row";
    const h=document.createElement("p");h.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(h);
    const detail=document.createElement("p");
    if(slot.status==="empty"){detail.textContent="Leer / nicht belegt";detail.className="match-warn"}
-   else if(slot.status==="matched"){detail.textContent="RFID-Treffer: Spoolman #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-ok"}
+   else if(slot.status==="matched"){const method=slot.match_method==="rfid"?"RFID-Treffer":slot.match_method==="manual"?"Manuell zugeordnet":"Filamentnummer erkannt";detail.textContent=method+": Spoolman #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-ok"}
    else if(slot.status==="suggestion"){const s=slot.spool;detail.textContent="Vorschlag: Spoolman #"+s.id+" · "+(s.vendor||"")+" "+(s.name||"")+" · "+(s.remaining_weight??"—")+" g"}
    else if(slot.status==="ambiguous"){detail.textContent="Mehrere mögliche Spulen: "+(slot.candidates||[]).map(s=>"#"+s.id+" "+(s.name||"")).join(" / ");detail.className="match-warn"}
    else{detail.textContent="Keine sichere Spoolman-Zuordnung gefunden";detail.className="match-warn"}
    row.appendChild(detail);
+
+   if(slot.status!=="empty"){
+    const select=document.createElement("select");select.style.cssText="width:100%;margin-top:9px;padding:11px;border-radius:9px;background:#101923;color:white;border:1px solid #536171";
+    const blank=document.createElement("option");blank.value="";blank.textContent="Spule manuell zuordnen …";select.appendChild(blank);
+    (spoolList.spools||[]).forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent="#"+s.id+" · "+(s.vendor||"")+" "+(s.name||"")+" · "+(s.remaining_weight??"—")+" g";if(slot.match_method==="manual"&&String(slot.spool?.id)===String(s.id))o.selected=true;select.appendChild(o)});
+    const assign=document.createElement("button");assign.textContent="Zuordnung speichern";assign.onclick=async()=>{if(!select.value)return;assign.disabled=true;try{const result=await call("api/spoolman/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:select.value});status.textContent=result.message;await loadSpoolmanMatches(id,container)}catch(e){status.textContent=e.message}finally{assign.disabled=false}};
+    row.append(select,assign);
+    if(slot.match_method==="manual"){const clear=document.createElement("button");clear.className="secondary";clear.textContent="Manuelle Zuordnung lösen";clear.onclick=async()=>{try{await call("api/spoolman/unassign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id});await loadSpoolmanMatches(id,container)}catch(e){status.textContent=e.message}};row.appendChild(clear)}
+   }
+
    const ids=[];if(slot.tag_uid)ids.push("RFID UID "+slot.tag_uid);if(slot.tray_uuid)ids.push("Bambu-ID "+slot.tray_uuid);
    if(ids.length){const p=document.createElement("p");p.className="ams-meta";p.textContent=ids.join(" · ");row.appendChild(p)}
    panel.appendChild(row);
@@ -154,6 +165,18 @@ async function loadSpoolmanMatches(id,container){
   const note=document.createElement("p");note.className="ams-meta";note.textContent="Es wurden keine Spoolman-Daten verändert. RFID wird nur als Treffer gewertet, wenn die UID exakt zu einem verknüpften Tag passt.";panel.appendChild(note);
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
+
+async function runDiagnostics(){
+ const out=document.getElementById("diagnostics");out.textContent="Diagnose wird erstellt …";
+ try{const r=await fetch("api/diagnostics");const j=await r.json();lastDiagnostics=JSON.stringify(j,null,2);out.textContent=lastDiagnostics;document.getElementById("copyDiag").hidden=false}
+ catch(e){out.textContent="Diagnose fehlgeschlagen: "+e.message}
+}
+async function copyDiagnostics(){
+ if(!lastDiagnostics)return;
+ try{await navigator.clipboard.writeText(lastDiagnostics);document.getElementById("diagnostics").textContent="Diagnose kopiert. Du kannst sie hier im Chat einfügen."}
+ catch(e){document.getElementById("diagnostics").textContent="Kopieren nicht möglich. Bitte den Text markieren und kopieren.\n\n"+lastDiagnostics}
+}
+
 async function loadStatus(id){
  const out=document.getElementById("telemetry");
  out.textContent="Verbinde Cloud-MQTT und warte auf den ersten Druckerbericht …";
