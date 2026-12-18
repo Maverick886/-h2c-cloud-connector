@@ -9,7 +9,7 @@ main{max-width:560px;margin:32px auto;padding:20px}section{background:#1c232c;bo
 h1{font-size:1.55rem;margin:0 0 8px}p{color:#bdc7d2;line-height:1.5}label{display:block;margin:16px 0 6px}
 input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #536171;border-radius:9px;background:#10161d;color:white;font-size:1rem}
 button{margin-top:18px;padding:13px 20px;border:0;border-radius:10px;background:#00a5cf;color:#00141b;font-size:1rem;font-weight:700;width:100%}
-button:disabled{opacity:.55}#status{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#9eabb8}
+button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#status{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#9eabb8}
 .ams-unit{margin:18px 0;padding:16px;border:1px solid #43505f;border-radius:14px;background:#151c24}
 .ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .ams-head h3{margin:0;font-size:1.1rem}.ams-meta{font-size:.85rem;color:#aab7c5}
@@ -31,15 +31,32 @@ button:disabled{opacity:.55}#status{white-space:pre-wrap;overflow-wrap:anywhere}
 <button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
 <div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code">
 <button id="verifyBtn" onclick="verify()">Code bestätigen</button></div>
-<p id="status" role="status">Noch nicht verbunden.</p>
+<p id="status" role="status">Verbindungsstatus wird geprüft …</p>
+<div id="connected" hidden><p class="match-ok">Bambu Cloud ist verbunden.</p><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
 </section>
 <section><h2>Verbindung</h2><button onclick="devices()">Drucker in der Cloud suchen</button><pre id="devices"></pre><div id="telemetry"></div><small>Nur lesender Zugriff. Es werden ausschließlich Statusdaten abgefragt.</small></section>
 </main>
 <script>
 let challenge="";
+function showConnected(connected){
+ document.getElementById("login").hidden=connected;
+ document.getElementById("verify").hidden=true;
+ document.getElementById("connected").hidden=!connected;
+ document.getElementById("status").textContent=connected?"":"Noch nicht verbunden.";
+}
+async function authStatus(){
+ try{const r=await fetch("api/auth/status");const j=await r.json();showConnected(j.status==="connected")}
+ catch(e){document.getElementById("status").textContent="Verbindungsstatus konnte nicht geprüft werden."}
+}
+async function logout(){
+ const b=document.getElementById("logoutBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Abmeldung läuft …";
+ try{const j=await call("api/auth/logout",{});showConnected(false);s.textContent=j.message;document.getElementById("devices").textContent="";document.getElementById("telemetry").replaceChildren()}
+ catch(e){s.textContent=e.message}
+ finally{b.disabled=false}
+}
 async function call(path,data){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.message||"Anfrage fehlgeschlagen");return j}
-async function login(){const b=document.getElementById("loginBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Anmeldung läuft …";try{const j=await call("api/auth/login",{account:document.getElementById("account").value,password:document.getElementById("password").value});if(j.status==="code_required"){challenge=j.challenge;document.getElementById("verify").hidden=false;s.textContent=j.message}else{s.textContent=j.message;document.getElementById("login").hidden=true}}catch(e){s.textContent=e.message}finally{b.disabled=false;document.getElementById("password").value=""}}
-async function verify(){const b=document.getElementById("verifyBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Code wird geprüft …";try{const j=await call("api/auth/verify",{challenge,code:document.getElementById("code").value});s.textContent=j.message;document.getElementById("verify").hidden=true;document.getElementById("login").hidden=true}catch(e){s.textContent=e.message}finally{b.disabled=false}}
+async function login(){const b=document.getElementById("loginBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Anmeldung läuft …";try{const j=await call("api/auth/login",{account:document.getElementById("account").value,password:document.getElementById("password").value});if(j.status==="code_required"){challenge=j.challenge;document.getElementById("verify").hidden=false;s.textContent=j.message}else{s.textContent=j.message;showConnected(true)}}catch(e){s.textContent=e.message}finally{b.disabled=false;document.getElementById("password").value=""}}
+async function verify(){const b=document.getElementById("verifyBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Code wird geprüft …";try{const j=await call("api/auth/verify",{challenge,code:document.getElementById("code").value});s.textContent=j.message;showConnected(true)}catch(e){s.textContent=e.message}finally{b.disabled=false}}
 async function devices(){const out=document.getElementById("devices");out.textContent="Suche …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");out.textContent=JSON.stringify(j.devices,null,2);const area=document.getElementById("telemetry");area.innerHTML="";(j.devices||[]).filter(d=>d.device_id).forEach(d=>{const b=document.createElement("button");b.textContent="Live-Status und AMS lesen: "+(d.name||d.device_id);b.onclick=()=>loadStatus(d.device_id);area.appendChild(b)})}catch(e){out.textContent=e.message}}
 function colorCss(value){
  if(typeof value!=="string")return "#66717d";
@@ -132,4 +149,5 @@ async function loadStatus(id){
   out.appendChild(print);
  }catch(e){out.textContent=e.message}
 }
+authStatus();
 </script></body></html>
