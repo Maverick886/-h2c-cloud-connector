@@ -116,9 +116,18 @@ function renderAms(container,amsData){
    const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=colorCss(tray.tray_color||tray.cols?.[0]);
    const name=document.createElement("span");name.textContent="Slot "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
    top.append(swatch,name);slot.appendChild(top);
-   const filament=tray.tray_sub_brands||tray.tray_id_name||tray.tray_type||"Unbekanntes Filament";
-   const material=document.createElement("p");material.textContent=filament;slot.appendChild(material);
-   const type=document.createElement("p");type.className="muted";type.textContent="Material: "+(tray.tray_type||"—");slot.appendChild(type);
+   // Show each AMS metadata field separately. Do not collapse the product
+   // name/brand into a single fallback chain, which hid useful information.
+   const addDetail=(label,value)=>{
+    if(value===undefined||value===null||String(value).trim()===""||String(value)==="0")return;
+    const line=document.createElement("p");line.className="muted";
+    line.textContent=label+": "+String(value);slot.appendChild(line);
+   };
+   addDetail("Filamentname",tray.tray_id_name);
+   addDetail("Marke / Serie",tray.tray_sub_brands);
+   addDetail("Material",tray.tray_type);
+   addDetail("Profil",tray.ctype);
+   addDetail("Filamentkennung",tray.tray_info_idx);
    if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0"){const weight=document.createElement("p");weight.className="muted";weight.textContent="Spulengewicht: "+tray.tray_weight+" g";slot.appendChild(weight)}
    if(tray.remain!==undefined&&Number(tray.remain)>=0){const remain=document.createElement("p");remain.className="muted";remain.textContent="Rest: "+tray.remain+"%";slot.appendChild(remain)}
    const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
