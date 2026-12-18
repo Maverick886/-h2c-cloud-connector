@@ -108,6 +108,12 @@ class Handler(BaseHTTPRequestHandler):
                 "cloud_configured": bool(load_token()),
             })
             return
+        if path == "/api/auth/status":
+            self._send(200, {
+                "status": "connected" if load_token() else "disconnected",
+                "managed_by_addon": bool(CONFIG_TOKEN),
+            })
+            return
         if path == "/api/status":
             token = load_token()
             if not token:
@@ -178,6 +184,19 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             data = self._body()
+            if path == "/api/auth/logout":
+                if CONFIG_TOKEN:
+                    raise ValueError("Das Token ist in der Add-on-Konfiguration hinterlegt. Entferne es dort, um dich abzumelden.")
+                for client in list(TELEMETRY.values()):
+                    client.stop()
+                TELEMETRY.clear()
+                try:
+                    TOKEN_FILE.unlink(missing_ok=True)
+                except OSError:
+                    raise ValueError("Das gespeicherte Cloud-Token konnte nicht entfernt werden.")
+                PENDING_LOGIN.clear()
+                self._send(200, {"status": "disconnected", "message": "Du bist von Bambu Cloud abgemeldet."})
+                return
             if path == "/api/auth/code":
                 account = str(data.get("account", "")).strip()
                 provider = str(data.get("provider", "")).strip().lower()
