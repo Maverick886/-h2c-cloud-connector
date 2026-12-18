@@ -15,6 +15,9 @@ jobs:
           python-version: "3.13"
       - name: Compile Python sources
         run: python -m compileall -q h2c_cloud_connector/app
+      - name: Run unit tests
+        working-directory: h2c_cloud_connector
+        run: python -m unittest discover -s tests -v
       - name: Validate YAML files
         run: |
           python -m pip install PyYAML
