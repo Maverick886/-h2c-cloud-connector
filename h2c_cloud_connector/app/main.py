@@ -19,7 +19,8 @@ logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
 LOGGER = logging.getLogger("h2c_cloud_connector")
 CONFIG_TOKEN = os.getenv("BAMBU_ACCESS_TOKEN", "").strip()
 REGION = os.getenv("BAMBU_REGION", "global").strip().lower()
-SPOOLMAN_URL = os.getenv("SPOOLMAN_URL", "http://192.168.2.101:7912").strip()
+SPOOLMAN_URL = os.getenv("SPOOLMAN_URL", "").strip()
+SUPERVISOR_TOKEN = os.getenv("SUPERVISOR_TOKEN", "").strip()
 BASE_URL = "https://api.bambulab.cn" if REGION == "china" else "https://api.bambulab.com"
 DATA_DIR = Path("/data")
 TOKEN_FILE = DATA_DIR / "bambu_token.json"
@@ -68,6 +69,38 @@ def bambu_post(path, payload, session, expect_json=True):
         if not expect_json:
             return {}
         raise ValueError("Bambu Cloud hat eine unerwartete Antwort geliefert.") from exc
+
+
+def discover_spoolman_url() -> str:
+    """Use explicit URL if set; otherwise discover the Spoolman add-on via Supervisor."""
+    if SPOOLMAN_URL:
+        return SPOOLMAN_URL.rstrip("/")
+    if not SUPERVISOR_TOKEN:
+        raise SpoolmanError("Supervisor-Zugriff fehlt. Add-on-Berechtigung prüfen.")
+    try:
+        response = requests.get(
+            "http://supervisor/addons",
+            headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"},
+            timeout=6,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        addons = payload.get("data", {}).get("addons", [])
+        match = next((item for item in addons if
+                      str(item.get("name", "")).casefold() == "spoolman" or
+                      str(item.get("slug", "")).casefold().endswith("_spoolman")), None)
+        if not match:
+            raise SpoolmanError("Home Assistant konnte kein Spoolman-Add-on finden.")
+        slug = str(match.get("slug", "")).strip()
+        if not slug:
+            raise SpoolmanError("Home Assistant hat keine Spoolman-Kennung geliefert.")
+        # Supervisor add-on DNS aliases use the repository/slug identifier with hyphens.
+        return f"http://{slug.replace('_', '-')}:7912"
+    except SpoolmanError:
+        raise
+    except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
+        LOGGER.warning("Supervisor Spoolman discovery failed (%s).", type(exc).__name__)
+        raise SpoolmanError("Spoolman konnte über Home Assistant nicht automatisch gefunden werden.") from exc
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -151,14 +184,15 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(409, {"status": "not_ready", "message": "Bitte zuerst Live-Status und AMS lesen."})
                 return
             try:
-                client = SpoolmanClient(SPOOLMAN_URL)
+                spoolman_url = discover_spoolman_url()
+                client = SpoolmanClient(spoolman_url)
                 info = client.info()
                 spools = client.spools()
                 snapshot = telemetry.snapshot()
                 matches = match_ams_to_spools(snapshot.get("ams") or {}, spools)
                 self._send(200, {
                     "status": "ok",
-                    "spoolman": {"url": SPOOLMAN_URL, "version": info.get("version"), "spools": len(spools)},
+                    "spoolman": {"url": spoolman_url, "version": info.get("version"), "spools": len(spools)},
                     "matches": matches,
                     "write_enabled": False,
                 })
