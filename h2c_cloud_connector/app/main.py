@@ -120,6 +120,21 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             data = self._body()
+            if path == "/api/auth/code":
+                account = str(data.get("account", "")).strip()
+                provider = str(data.get("provider", "")).strip().lower()
+                if not account or len(account) > 320:
+                    raise ValueError("Bitte die E-Mail-Adresse deines Bambu-Kontos eingeben.")
+                if provider not in ("google", "apple"):
+                    raise ValueError("Unbekannter Anmeldeweg.")
+                session = requests.Session()
+                bambu_post("/v1/user-service/user/sendemail/code",
+                           {"email": account, "type": "codeLogin"}, session)
+                challenge = secrets.token_urlsafe(24)
+                PENDING_LOGIN[challenge] = {"account": account}
+                self._send(200, {"status": "code_required", "challenge": challenge,
+                                 "message": "Bambu hat einen Bestätigungscode angefordert. Bitte Posteingang prüfen."})
+                return
             if path == "/api/auth/login":
                 account = str(data.get("account", "")).strip()
                 password = str(data.get("password", ""))
