@@ -11,6 +11,7 @@ import requests
 
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
+from app.spoolman import SpoolmanClient, SpoolmanError, match_ams_to_spools
 
 LEVEL = os.getenv("LOG_LEVEL", "info").upper()
 logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
@@ -18,6 +19,7 @@ logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
 LOGGER = logging.getLogger("h2c_cloud_connector")
 CONFIG_TOKEN = os.getenv("BAMBU_ACCESS_TOKEN", "").strip()
 REGION = os.getenv("BAMBU_REGION", "global").strip().lower()
+SPOOLMAN_URL = os.getenv("SPOOLMAN_URL", "http://192.168.2.101:7912").strip()
 BASE_URL = "https://api.bambulab.cn" if REGION == "china" else "https://api.bambulab.com"
 DATA_DIR = Path("/data")
 TOKEN_FILE = DATA_DIR / "bambu_token.json"
@@ -127,6 +129,36 @@ class Handler(BaseHTTPRequestHandler):
                 TELEMETRY[serial] = client
                 client.start()
             self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
+            return
+        if path == "/api/spoolman/match":
+            token = load_token()
+            if not token:
+                self._send(503, {"status": "not_configured", "message": "Bitte zuerst Bambu Cloud verbinden."})
+                return
+            query = dict(part.split("=", 1) for part in urlparse(self.path).query.split("&") if "=" in part)
+            serial = query.get("device_id", "")
+            if not serial or len(serial) > 64:
+                self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
+                return
+            telemetry = TELEMETRY.get(serial)
+            if telemetry is None:
+                self._send(409, {"status": "not_ready", "message": "Bitte zuerst Live-Status und AMS lesen."})
+                return
+            try:
+                client = SpoolmanClient(SPOOLMAN_URL)
+                info = client.info()
+                spools = client.spools()
+                snapshot = telemetry.snapshot()
+                matches = match_ams_to_spools(snapshot.get("ams") or {}, spools)
+                self._send(200, {
+                    "status": "ok",
+                    "spoolman": {"url": SPOOLMAN_URL, "version": info.get("version"), "spools": len(spools)},
+                    "matches": matches,
+                    "write_enabled": False,
+                })
+            except SpoolmanError as exc:
+                LOGGER.warning("Spoolman match query failed: %s", exc)
+                self._send(502, {"status": "spoolman_error", "message": str(exc)})
             return
         if path == "/api/devices":
             token = load_token()
