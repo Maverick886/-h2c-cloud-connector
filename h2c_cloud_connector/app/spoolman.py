@@ -120,6 +120,26 @@ def _color_distance(left: str | None, right: str | None) -> float | None:
             (0.11 * (a[2] - b[2]) ** 2)) ** 0.5
 
 
+def _inventory_number(value: Any) -> str | None:
+    """Extract the user's unique inventory number from a filament label/name."""
+    import re
+    if not isinstance(value, str):
+        return None
+    # Match explicit inventory-style IDs, e.g. PLA-OV-BLK-F0102 or
+    # human-readable names such as 'Overture PLA 102'. Do not infer IDs
+    # from arbitrary RFID values or Bambu's internal tray_info_idx.
+    patterns = (
+        r"\\bF0*(\\d{3,5})\\b",
+        r"\\b(?:PLA|PETG|ASA|ABS|TPU|PA12|PE)[-_ ]+[A-Z0-9]+[-_ ]+[A-Z0-9]+[-_ ]+F0*(\\d{3,5})\\b",
+        r"\\b(?:PLA|PETG|ASA|ABS|TPU|PA12|PE)\\s+0*(\\d{3})\\b",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, value, re.IGNORECASE)
+        if match:
+            return str(int(match.group(1)))
+    return None
+
+
 def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) -> list[dict[str, Any]]:
     results = []
     units = ams_data.get("ams") if isinstance(ams_data, dict) else []
@@ -129,11 +149,14 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
         for tray_index, tray in enumerate(unit.get("tray") or []):
             if not isinstance(tray, dict):
                 continue
+            slot_name = str(tray.get("tray_sub_brands") or tray.get("tray_id_name") or tray.get("tray_type") or "")
+            slot_number = _inventory_number(slot_name)
             slot = {
                 "ams_id": str(unit.get("id", unit_index)),
                 "slot_id": str(tray.get("id", tray_index)),
                 "material": tray.get("tray_type"),
-                "filament_name": tray.get("tray_sub_brands") or tray.get("tray_id_name") or tray.get("tray_type"),
+                "filament_name": slot_name,
+                "inventory_number": slot_number,
                 "color": _color(tray.get("tray_color") or ((tray.get("cols") or [None])[0])),
                 "tray_weight": tray.get("tray_weight"),
                 "remain_percent": tray.get("remain"),
@@ -149,11 +172,9 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
                 results.append(slot)
                 continue
 
+            # 1) Exact physical RFID tag match takes precedence.
             uids = _slot_uids(tray)
-            tag_matches = []
-            for spool in spools:
-                if _tags(spool).intersection(uids):
-                    tag_matches.append(spool)
+            tag_matches = [spool for spool in spools if _tags(spool).intersection(uids)]
             if len(tag_matches) == 1:
                 slot["status"] = "matched"
                 slot["match_method"] = "rfid"
@@ -163,46 +184,36 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
             if len(tag_matches) > 1:
                 slot["status"] = "ambiguous"
                 slot["match_method"] = "rfid_conflict"
-                slot["candidates"] = [_spool_summary(s) for s in tag_matches]
+                slot["candidates"] = [_spool_summary(spool) for spool in tag_matches]
                 results.append(slot)
                 continue
 
-            # Strict material filter, then nearest color. Bambu sends RGBA hex
-            # while Spoolman commonly stores RGB; _color() removes the alpha byte.
-            scored = []
-            for spool in spools:
-                if spool.get("archived"):
-                    continue
-                filament = _filament(spool)
-                spool_material = _norm(filament.get("material"))
-                slot_material = _norm(slot["material"])
-                if not spool_material or not slot_material or spool_material != slot_material:
-                    continue
-                spool_color = _color(filament.get("color_hex"))
-                if slot["color"]:
-                    distance = _color_distance(slot["color"], spool_color)
-                    if distance is None or distance > 135:
+            # 2) Match the user's unique inventory number only when Bambu
+            # actually provides that number in its filament metadata.
+            if slot_number:
+                number_matches = []
+                for spool in spools:
+                    if spool.get("archived"):
                         continue
-                    scored.append((distance, spool))
-                else:
-                    spool_name = _norm(filament.get("name"))
-                    slot_name = _norm(slot["filament_name"])
-                    if spool_name and slot_name and spool_name == slot_name:
-                        scored.append((0.0, spool))
-
-            scored.sort(key=lambda item: item[0])
-            if scored:
-                best_distance = scored[0][0]
-                close = [item for item in scored if item[0] - best_distance < 18]
-                if len(close) == 1:
-                    slot["status"] = "suggestion"
-                    slot["match_method"] = "nearest_material_color" if slot["color"] else "exact_material_name"
-                    slot["spool"] = _spool_summary(close[0][1])
-                    slot["candidates"] = [slot["spool"]]
-                else:
+                    filament = _filament(spool)
+                    spool_number = _inventory_number(str(filament.get("name") or ""))
+                    if spool_number == slot_number:
+                        number_matches.append(spool)
+                if len(number_matches) == 1:
+                    slot["status"] = "matched"
+                    slot["match_method"] = "inventory_number"
+                    slot["spool"] = _spool_summary(number_matches[0])
+                elif len(number_matches) > 1:
                     slot["status"] = "ambiguous"
-                    slot["match_method"] = "nearest_material_color" if slot["color"] else "exact_material_name"
-                    slot["candidates"] = [_spool_summary(item[1]) for item in close[:5]]
+                    slot["match_method"] = "inventory_number_conflict"
+                    slot["candidates"] = [_spool_summary(spool) for spool in number_matches]
+                results.append(slot)
+                continue
+
+            # 3) No unique number or RFID was transmitted. Do not guess from
+            # material/color: multiple visually similar spools are common.
+            slot["status"] = "unmatched"
+            slot["match_method"] = "number_not_available_from_ams"
             results.append(slot)
     return results
 
