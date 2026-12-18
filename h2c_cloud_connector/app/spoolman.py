@@ -224,10 +224,32 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], 
                 results.append(slot)
                 continue
 
-            # 3) No unique number or RFID was transmitted. Do not guess from
-            # material/color: multiple visually similar spools are common.
-            slot["status"] = "unmatched"
-            slot["match_method"] = "number_not_available_from_ams"
+            # 3) If there is no unique RFID or inventory number, offer a
+            # non-binding suggestion only when material AND exact color match.
+            # Never mark this as an automatic match.
+            slot_material = _norm(tray.get("tray_type"))
+            slot_color = slot["color"]
+            suggestions = []
+            if slot_material and slot_color:
+                for spool in spools:
+                    if spool.get("archived"):
+                        continue
+                    filament = _filament(spool)
+                    spool_material = _norm(filament.get("material"))
+                    spool_color = _color(filament.get("color_hex"))
+                    if spool_material == slot_material and spool_color == slot_color:
+                        suggestions.append(spool)
+            if len(suggestions) == 1:
+                slot["status"] = "suggestion"
+                slot["match_method"] = "material_color_suggestion"
+                slot["spool"] = _spool_summary(suggestions[0])
+            elif len(suggestions) > 1:
+                slot["status"] = "ambiguous"
+                slot["match_method"] = "material_color_conflict"
+                slot["candidates"] = [_spool_summary(spool) for spool in suggestions]
+            else:
+                slot["status"] = "unmatched"
+                slot["match_method"] = "number_not_available_from_ams"
             results.append(slot)
     return results
 
