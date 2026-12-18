@@ -1,10 +1,21 @@
 # H2C Cloud Connector
 
-Home Assistant add-on scaffold for connecting a Bambu Lab H2C printer to cloud-backed status and filament workflows.
+Home Assistant add-on for cloud-first monitoring of a Bambu Lab H2C printer and its AMS units, with planned Spoolman integration.
 
-## Current status
+## Current status: 0.2.0
 
-This is the initial project structure. The add-on currently provides a small local health endpoint only. Bambu Cloud authentication, printer discovery, AMS handling, and Spoolman synchronization are **not implemented yet**.
+Implemented:
+- Home Assistant add-on scaffold for `aarch64` and `amd64`
+- Read-only Bambu Cloud device-list client
+- Health endpoint: `GET /health`
+- Device discovery endpoint: `GET /api/devices`
+- Access token is configured as a password option and is not logged or returned
+
+Not implemented yet:
+- Bambu Cloud MQTT real-time telemetry
+- AMS slot/filament normalization
+- Spoolman synchronization
+- Printer control commands
 
 ## Target environment
 
@@ -15,26 +26,25 @@ This is the initial project structure. The add-on currently provides a small loc
 - Bambu Cloud as the intended data source
 - Spoolman running as a Home Assistant add-on
 
-## Repository layout
+## Configuration
 
-```text
-h2c_cloud_connector/
-  config.yaml
-  Dockerfile
-  run.sh
-  requirements.txt
-  app/
-    main.py
-```
+The add-on configuration accepts a Bambu Cloud access token and region. Do not post the token in GitHub issues, screenshots, or chat messages. The token is a credential: keep it private.
+
+## Local API
+
+The add-on exposes port `8099/tcp`.
+
+- `GET /health` — service health and whether a token is configured
+- `GET /api/devices` — read-only list of printers bound to the Bambu account
 
 ## Installation
 
-The repository is not ready for installation yet. Once the first working release is available, add this GitHub repository URL to **Home Assistant → Settings → Add-ons → Add-on Store → ⋮ → Repositories**.
+The project is under active development and is not yet a validated release. Do not install it as a production add-on until the Docker build and Home Assistant installation have been tested.
 
 ## Development principles
 
-- Cloud-first; do not silently fall back to LAN-only operation.
-- Keep credentials out of source control and logs.
-- Make printer and AMS discovery read-only initially.
-- Add Spoolman write operations only after the mapping and usage logic have been tested.
+- Cloud-first; no silent LAN-only fallback.
+- Never log credentials or return them through the local API.
+- Start with read-only discovery and telemetry.
+- Add Spoolman write operations only after mapping and usage logic are tested.
 - Keep resource usage suitable for a Raspberry Pi 4 with 2 GB RAM.
