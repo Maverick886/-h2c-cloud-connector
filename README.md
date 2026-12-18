@@ -1,35 +1,24 @@
 # H2C Cloud Connector
 
-Home Assistant add-on for Bambu Lab H2C printers, AMS units, and Spoolman integration (planned).
+Home Assistant add-on for the Bambu Lab H2C, two AMS 2 Pro units and Spoolman.
 
-## Development status — 0.6.0
+## Development status — 0.8.0
 
-- Home Assistant ingress panel.
-- Bambu Cloud account sign-in with email verification code.
-- Locally stored cloud access token.
-- Read-only discovery of printers bound to the Bambu account.
-- Read-only Cloud MQTT telemetry receiver for the selected printer.
-- Visual dashboard for AMS units and filament slots, including colors, material and filament labels.
-- No printer-control commands.
-
-Still in development:
-- Verify Cloud MQTT authentication and report delivery on the H2C installation.
-- Confirm complete AMS 2 Pro slot decoding, especially multi-AMS topology and filament identity fields.
-- Spoolman synchronization and automatic spool assignment.
-- Durable reconnect/session handling and token refresh.
-
-Bambu's cloud API and MQTT authentication are undocumented and can change. Version 0.6.0 is a development release: printer discovery and Bambu sign-in were confirmed on one Home Assistant installation, but Cloud MQTT and AMS data must still be verified on the actual H2C.
+- Bambu Cloud sign-in and read-only printer discovery.
+- Cloud MQTT telemetry over TLS.
+- Visual AMS and eight-slot overview.
+- Read-only Spoolman inventory import.
+- Exact RFID UID matching where Spoolman has a linked tag.
+- Fallback spool suggestions based on filament name, material and color.
+- Shows manufacturer/vendor and remaining spool weight.
+- No automatic assignment or Spoolman write operations.
 
 ## Installation
 
-1. Add this repository in Home Assistant Apps → App Store → Repositories:
-   https://github.com/Maverick886/-h2c-cloud-connector
-2. Install or update **H2C Cloud Connector**.
-3. Start the add-on and open **H2C Cloud** from the Home Assistant sidebar.
-4. Sign in if needed.
-5. Select **Drucker in der Cloud suchen**.
-6. Select **Live-Status und AMS lesen** for the detected printer.
+Repository: https://github.com/Maverick886/-h2c-cloud-connector
 
-The MQTT connection uses TLS and subscribes only to the selected printer's report topic. It sends a status refresh request only; it does not start, pause, or stop prints.
+Install/update **H2C Cloud Connector** from the Home Assistant App Store. Configure `spoolman_url` if the default `http://192.168.2.101:7912` is not the correct address for your Spoolman instance.
 
-Never share passwords, access tokens, or verification codes.
+After starting the add-on, open **H2C Cloud**, find the printer and choose **Live-Status und AMS lesen**. The page shows the AMS slots and a read-only Spoolman comparison.
+
+The connector never writes to Spoolman in this release. Suggestions are not assignments; ambiguous matches require review.
