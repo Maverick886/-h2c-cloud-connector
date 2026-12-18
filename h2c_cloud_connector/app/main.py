@@ -87,8 +87,8 @@ def discover_spoolman_url() -> str:
         payload = response.json()
         addons = payload.get("data", {}).get("addons", [])
         match = next((item for item in addons if
-                      str(item.get("name", "")).casefold() == "spoolman" or
-                      str(item.get("slug", "")).casefold().endswith("_spoolman")), None)
+                      "spoolman" in str(item.get("name", "")).casefold() or
+                      str(item.get("slug", "")).casefold().endswith("spoolman")), None)
         if not match:
             raise SpoolmanError("Home Assistant konnte kein Spoolman-Add-on finden.")
         slug = str(match.get("slug", "")).strip()
