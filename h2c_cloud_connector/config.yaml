@@ -1,5 +1,5 @@
 name: H2C Cloud Connector
-version: 0.8.1
+version: 0.8.2
 slug: h2c_cloud_connector
 description: Cloud-first connector for Bambu Lab H2C printers, AMS units, and Spoolman.
 url: https://github.com/Maverick886/-h2c-cloud-connector
@@ -10,6 +10,7 @@ startup: services
 boot: auto
 init: false
 host_network: false
+hassio_api: true
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:printer-3d
@@ -21,9 +22,9 @@ options:
   log_level: info
   bambu_access_token: ""
   bambu_region: global
-  spoolman_url: "http://192.168.2.101:7912"
+  spoolman_url: ""
 schema:
   log_level: list(trace|debug|info|warning|error)
   bambu_access_token: password?
   bambu_region: list(global|china)
-  spoolman_url: str
+  spoolman_url: str?
