@@ -2,7 +2,9 @@
 
 Home Assistant add-on for the Bambu Lab H2C, two AMS 2 Pro units and Spoolman.
 
-## Development status — 0.8.0
+## Development status — 0.8.6
+
+The 0.8.6 release refreshes the mobile dashboard layout, simplifies printer discovery and presents AMS and print metrics in a more compact view.
 
 - Bambu Cloud sign-in and read-only printer discovery.
 - Cloud MQTT telemetry over TLS.
