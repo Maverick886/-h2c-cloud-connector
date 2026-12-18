@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from app.cloud import BambuCloudClient, BambuCloudError, _jwt_payload
+from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
 
 LEVEL = os.getenv("LOG_LEVEL", "info").upper()
@@ -116,10 +116,11 @@ class Handler(BaseHTTPRequestHandler):
             if not serial or len(serial) > 64:
                 self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
                 return
-            claims = _jwt_payload(token)
-            uid = next((str(claims.get(k)) for k in ("user_id", "uid", "sub") if claims.get(k) is not None), "")
-            if not uid:
-                self._send(502, {"status": "error", "message": "Die Benutzer-ID konnte nicht aus dem Cloud-Token gelesen werden."})
+            try:
+                uid = BambuCloudClient(token, REGION).get_user_id()
+            except BambuCloudError as exc:
+                LOGGER.warning("Bambu account UID lookup failed: %s", exc)
+                self._send(502, {"status": "error", "message": str(exc)})
                 return
             if serial not in TELEMETRY:
                 client = BambuCloudTelemetry(serial, uid, token, REGION)
