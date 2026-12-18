@@ -1,69 +1,32 @@
 # H2C Cloud Connector
 
-Home Assistant add-on repository for the Bambu Lab H2C, multiple AMS units, and planned Spoolman integration.
+Home Assistant add-on for the Bambu Lab H2C, two AMS 2 Pro units, and Spoolman.
 
-## Add this repository to Home Assistant
+## Current development status — 0.4.0
 
-1. Open **Settings → Apps** (called **Add-ons** on older Home Assistant versions).
-2. Open the **App store**.
-3. Open the three-dot menu in the top-right and choose **Repositories**.
-4. Paste this repository URL:
+The add-on now has a Home Assistant ingress panel for Bambu Cloud sign-in. The password and email verification code are submitted to Bambu Cloud but are not stored by the add-on. The resulting access token is stored locally in the add-on data directory.
 
-   `https://github.com/Maverick886/-h2c-cloud-connector`
+The current implementation is deliberately read-only and supports only:
+- Home Assistant ingress web panel
+- Bambu Cloud sign-in attempt with email verification-code flow
+- Read-only discovery of printers bound to the Bambu account
 
-5. Select **Add** and close the dialog.
-6. Find **H2C Cloud Connector** in the store and open it.
-7. Select **Install**. The Raspberry Pi builds the container locally on first installation; this can take several minutes.
-8. Do not start it until we have checked the add-on configuration together.
-
-## Current development status — 0.3.0
-
-The add-on package is prepared for local installation/build on Home Assistant OS for `aarch64` and `amd64`.
-
-Included:
-- Home Assistant add-on metadata and repository metadata
-- Dockerfile based on the architecture-specific Home Assistant Python base image
-- Health endpoint: `GET /health`
-- Initial read-only Bambu Cloud device-list client and endpoint: `GET /api/devices`
-- Password-type option for the Bambu Cloud access token
-
-Not yet verified on a real H2C:
-- Docker image build on the target Raspberry Pi
-- Bambu Cloud authentication and device-list response compatibility
-- Live cloud MQTT telemetry
-- AMS 2 Pro slot/filament decoding
+Not implemented yet:
+- H2C-specific AMS mapping and decoding
+- Telemetry/MQTT updates
 - Spoolman synchronization
+- Automatic spool assignment for the two AMS 2 Pro units
+- Printer control
 
-**Important:** Installing the add-on does not mean the Bambu Cloud integration is already proven. We will validate the build and service first, then test cloud access. No printer-control commands are implemented.
+Bambu's cloud API is undocumented and reverse-engineered. Authentication and device responses must be tested against a real account before the connector can be considered operational.
 
-## Target environment
+## Installation
 
-- Home Assistant OS on Raspberry Pi 4 (2 GB RAM)
-- Bambu Lab H2C
-- Two AMS 2 Pro units
-- Bambu Cloud as the intended data source
-- Spoolman running as a Home Assistant add-on
+1. Add this repository in Home Assistant Apps → App Store → Repositories:
+   https://github.com/Maverick886/-h2c-cloud-connector
+2. Install or update **H2C Cloud Connector**.
+3. Start the add-on.
+4. Open **H2C Cloud** from the Home Assistant sidebar.
+5. Sign in there. Do not send credentials or verification codes in chat.
 
-## Configuration
-
-The add-on has these options:
-- Log level
-- Bambu Cloud access token (password field)
-- Bambu Cloud region
-
-Do not post the access token in GitHub issues, screenshots, or chat messages. Keep it private. Leave it empty for the first installation and health check.
-
-## Local API
-
-The add-on exposes TCP port `8099`.
-
-- `GET /health` — service health and whether a token is configured
-- `GET /api/devices` — read-only query of devices bound to the Bambu account
-
-## Development principles
-
-- Cloud-first; no silent LAN-only fallback.
-- Never log credentials or return them through the local API.
-- Start with read-only discovery and telemetry.
-- Add Spoolman write operations only after mapping and usage logic are tested.
-- Keep resource usage suitable for a Raspberry Pi 4 with 2 GB RAM.
+See the add-on documentation at h2c_cloud_connector/DOCS.md.
