@@ -9,7 +9,7 @@ Home Assistant add-on for Bambu Lab H2C printers, AMS units, and Spoolman integr
 - Locally stored cloud access token.
 - Read-only discovery of printers bound to the Bambu account.
 - Read-only Cloud MQTT telemetry receiver for the selected printer.
-- Incremental telemetry merge and display of print status / AMS report data.
+- Visual dashboard for AMS units and filament slots, including colors, material and filament labels.
 - No printer-control commands.
 
 Still in development:
