@@ -3,6 +3,7 @@
 ## Current status (0.8.0)
 
 - Bambu Cloud sign-in and read-only printer discovery.
+- The login form is hidden automatically while a saved Bambu Cloud session exists; a sign-out button is shown instead. Signing out clears the locally stored token and stops active telemetry clients.
 - TLS Cloud MQTT telemetry for the H2C.
 - Visual AMS dashboard for both AMS units and their tray slots.
 - Read-only Spoolman inventory connection.
@@ -53,3 +54,5 @@ Native Spoolman tag lookup/linking is available in Spoolman v0.27.0 and newer. T
 - `GET /api/spoolman/match?device_id=SERIAL`
 - `POST /api/auth/login`
 - `POST /api/auth/verify`
+- `GET /api/auth/status`
+- `POST /api/auth/logout`
