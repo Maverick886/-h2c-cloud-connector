@@ -1,9 +1,13 @@
-"""H2C Cloud Connector HTTP service."""
+"""H2C Cloud Connector HTTP service with an authenticated Home Assistant ingress UI."""
 import json
 import logging
 import os
+import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlparse
+
+import requests
 
 from app.cloud import BambuCloudClient, BambuCloudError
 
@@ -11,50 +15,160 @@ LEVEL = os.getenv("LOG_LEVEL", "info").upper()
 logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
                     format="%(asctime)s %(levelname)s %(message)s")
 LOGGER = logging.getLogger("h2c_cloud_connector")
-ACCESS_TOKEN = os.getenv("BAMBU_ACCESS_TOKEN", "").strip()
+CONFIG_TOKEN = os.getenv("BAMBU_ACCESS_TOKEN", "").strip()
 REGION = os.getenv("BAMBU_REGION", "global").strip().lower()
+BASE_URL = "https://api.bambulab.cn" if REGION == "china" else "https://api.bambulab.com"
+DATA_DIR = Path("/data")
+TOKEN_FILE = DATA_DIR / "bambu_token.json"
+PENDING_LOGIN = {}
+USER_AGENT = "H2C-Cloud-Connector/0.4.0"
+
+
+def load_token():
+    if CONFIG_TOKEN:
+        return CONFIG_TOKEN
+    try:
+        stored = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+        return str(stored.get("accessToken", "")).strip()
+    except (OSError, ValueError, TypeError):
+        return ""
+
+
+def save_token(payload):
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    safe = {
+        "accessToken": payload.get("accessToken", ""),
+        "refreshToken": payload.get("refreshToken", ""),
+        "expiresIn": payload.get("expiresIn"),
+    }
+    temporary = TOKEN_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(safe), encoding="utf-8")
+    os.chmod(temporary, 0o600)
+    temporary.replace(TOKEN_FILE)
+    os.chmod(TOKEN_FILE, 0o600)
+
+
+def bambu_post(path, payload, session):
+    response = session.post(
+        f"{BASE_URL}{path}",
+        json=payload,
+        timeout=25,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    if not response.ok:
+        # Never log or return the submitted credentials or full server response.
+        raise ValueError(f"Bambu Cloud antwortete mit HTTP {response.status_code}.")
+    try:
+        return response.json()
+    except ValueError as exc:
+        raise ValueError("Bambu Cloud hat eine unerwartete Antwort geliefert.") from exc
 
 
 class Handler(BaseHTTPRequestHandler):
-    def _send_json(self, status: int, payload: dict) -> None:
-        body = json.dumps(payload).encode("utf-8")
+    def _send(self, status, payload, content_type="application/json; charset=utf-8"):
+        body = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
+    def _body(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 1 or length > 16384:
+                raise ValueError
+            value = json.loads(self.rfile.read(length))
+            if not isinstance(value, dict):
+                raise ValueError
+            return value
+        except (ValueError, json.JSONDecodeError):
+            raise ValueError("Ungültige Anfrage.")
+
     def do_GET(self):
         path = urlparse(self.path).path
-        if path in ("/", "/health"):
-            self._send_json(200, {
+        if path in ("/", "/index.html"):
+            try:
+                page = (Path(__file__).parent / "web" / "index.html").read_bytes()
+                self._send(200, page, "text/html; charset=utf-8")
+            except OSError:
+                self._send(500, {"status": "error", "message": "Weboberfläche fehlt."})
+            return
+        if path == "/health":
+            self._send(200, {
                 "status": "ok",
                 "service": "h2c-cloud-connector",
-                "cloud_configured": bool(ACCESS_TOKEN),
+                "cloud_configured": bool(load_token()),
             })
             return
         if path == "/api/devices":
-            if not ACCESS_TOKEN:
-                self._send_json(503, {
-                    "status": "not_configured",
-                    "message": "Add a Bambu Cloud access token in the add-on configuration.",
-                })
+            token = load_token()
+            if not token:
+                self._send(503, {"status": "not_configured", "message": "Bitte zuerst Bambu Cloud verbinden."})
                 return
             try:
-                client = BambuCloudClient(ACCESS_TOKEN, REGION)
-                devices = client.get_devices()
-                self._send_json(200, {
-                    "status": "ok",
-                    "user_id_available": bool(client.user_id),
-                    "devices": devices,
-                })
+                devices = BambuCloudClient(token, REGION).get_devices()
+                self._send(200, {"status": "ok", "devices": devices})
             except BambuCloudError as exc:
                 LOGGER.warning("Bambu Cloud device query failed: %s", exc)
-                self._send_json(502, {"status": "cloud_error", "message": str(exc)})
+                self._send(502, {"status": "cloud_error", "message": str(exc)})
             return
-        self._send_json(404, {"status": "not_found"})
+        self._send(404, {"status": "not_found"})
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        try:
+            data = self._body()
+            if path == "/api/auth/login":
+                account = str(data.get("account", "")).strip()
+                password = str(data.get("password", ""))
+                if not account or len(account) > 320 or len(password) > 1024:
+                    raise ValueError("Bitte Bambu-Konto und Passwort eingeben.")
+                session = requests.Session()
+                result = bambu_post("/v1/user-service/user/login",
+                                    {"account": account, "password": password, "apiError": ""},
+                                    session)
+                token = result.get("accessToken")
+                if token:
+                    save_token(result)
+                    self._send(200, {"status": "connected", "message": "Bambu Cloud ist verbunden."})
+                    return
+                login_type = result.get("loginType")
+                if login_type in ("verifyCode", "tfa") or not password:
+                    # Use the API-host email-code flow; avoids the separate website TFA
+                    # endpoint that has had intermittent CSRF failures.
+                    bambu_post("/v1/user-service/user/sendemail/code",
+                               {"email": account, "type": "codeLogin"}, session)
+                    challenge = secrets.token_urlsafe(24)
+                    PENDING_LOGIN[challenge] = {"account": account}
+                    self._send(200, {"status": "code_required", "challenge": challenge,
+                                     "message": "Bestätigungscode wurde angefordert. Bitte E-Mail prüfen."})
+                    return
+                raise ValueError("Anmeldung nicht bestätigt. Bitte Zugangsdaten prüfen.")
+            if path == "/api/auth/verify":
+                challenge = str(data.get("challenge", ""))
+                code = str(data.get("code", "")).strip()
+                pending = PENDING_LOGIN.get(challenge)
+                if not pending or len(code) < 4 or len(code) > 12:
+                    raise ValueError("Bestätigungscode oder Sitzung ist ungültig.")
+                result = bambu_post("/v1/user-service/user/login",
+                                    {"account": pending["account"], "code": code},
+                                    requests.Session())
+                if not result.get("accessToken"):
+                    raise ValueError("Bambu Cloud hat den Code nicht akzeptiert.")
+                save_token(result)
+                PENDING_LOGIN.pop(challenge, None)
+                self._send(200, {"status": "connected", "message": "Bambu Cloud ist verbunden."})
+                return
+            self._send(404, {"status": "not_found"})
+        except ValueError as exc:
+            self._send(400, {"status": "error", "message": str(exc)})
+        except requests.RequestException:
+            self._send(502, {"status": "error", "message": "Bambu Cloud ist derzeit nicht erreichbar."})
 
     def log_message(self, fmt, *args):
+        # Do not log request bodies; passwords and verification codes are sent via POST.
         LOGGER.info("%s - %s", self.address_string(), fmt % args)
 
 
