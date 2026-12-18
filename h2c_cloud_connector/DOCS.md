@@ -13,7 +13,7 @@
 
 ## Spoolman configuration
 
-The add-on option `spoolman_url` defaults to `http://192.168.2.101:7912`, based on the known Spoolman host in this installation. Change it in the add-on configuration if Spoolman is reachable at a different address.
+The connector now discovers the Spoolman add-on through the Home Assistant Supervisor API and connects through its internal add-on DNS name. The optional `spoolman_url` setting can override auto-discovery if needed.
 
 The connector reads:
 - `GET /api/v1/info`
@@ -52,6 +52,8 @@ Native Spoolman tag lookup/linking is available in Spoolman v0.27.0 and newer. T
 - `GET /api/devices`
 - `GET /api/status?device_id=SERIAL`
 - `GET /api/spoolman/match?device_id=SERIAL`
+
+The add-on requires `hassio_api: true` to discover installed add-ons. It uses the Supervisor token only for the read-only add-on listing.
 - `POST /api/auth/login`
 - `POST /api/auth/verify`
 - `GET /api/auth/status`
