@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(502, {"status": "spoolman_error", "message": str(exc)})
             return
         if path == "/api/diagnostics":
-            result = {"service": "H2C Cloud Connector", "version": "0.8.9",
+            result = {"service": "H2C Cloud Connector", "version": "0.9.0",
                       "region": REGION, "cloud_token_configured": bool(load_token()),
                       "supervisor_access_configured": bool(SUPERVISOR_TOKEN),
                       "telemetry_devices": [], "spoolman": {"reachable": False},
@@ -269,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
                     "spoolman": {"url": spoolman_url, "version": info.get("version"), "spools": len(spools)},
                     "matches": matches,
                     "write_enabled": False,
-                    "manual_assignments_enabled": True,
+                    "manual_assignments_enabled": False,
                 })
             except SpoolmanError as exc:
                 LOGGER.warning("Spoolman match query failed: %s", exc)
