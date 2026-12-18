@@ -153,32 +153,41 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
                 results.append(slot)
                 continue
 
+            # Strict matching: when Bambu supplies a color, never list every spool
+            # of the same material. Color is a hard filter, material is also required.
             scored = []
             for spool in spools:
                 if spool.get("archived"):
                     continue
                 filament = _filament(spool)
-                score = 0
-                material = _norm(filament.get("material"))
+                spool_material = _norm(filament.get("material"))
                 slot_material = _norm(slot["material"])
-                if material and slot_material and material == slot_material:
-                    score += 3
-                name = _norm(filament.get("name"))
-                slot_name = _norm(slot["filament_name"])
-                if name and slot_name and (name in slot_name or slot_name in name):
-                    score += 2
+                if not spool_material or not slot_material or spool_material != slot_material:
+                    continue
                 spool_color = _color(filament.get("color_hex"))
-                if slot["color"] and spool_color and slot["color"] == spool_color:
-                    score += 4
-                if score >= 3:
-                    scored.append((score, spool))
+                if slot["color"]:
+                    if not spool_color or spool_color != slot["color"]:
+                        continue
+                    score = 10
+                else:
+                    # Without a Bambu color, use exact filament-name match only.
+                    spool_name = _norm(filament.get("name"))
+                    slot_name = _norm(slot["filament_name"])
+                    if not spool_name or not slot_name or spool_name != slot_name:
+                        continue
+                    score = 5
+                scored.append((score, spool))
+
             scored.sort(key=lambda item: item[0], reverse=True)
-            if scored:
-                slot["status"] = "suggestion" if len(scored) == 1 or scored[0][0] > scored[1][0] else "ambiguous"
-                slot["match_method"] = "material_color_name"
+            if len(scored) == 1:
+                slot["status"] = "suggestion"
+                slot["match_method"] = "exact_material_color" if slot["color"] else "exact_material_name"
+                slot["spool"] = _spool_summary(scored[0][1])
+                slot["candidates"] = [slot["spool"]]
+            elif len(scored) > 1:
+                slot["status"] = "ambiguous"
+                slot["match_method"] = "exact_material_color" if slot["color"] else "exact_material_name"
                 slot["candidates"] = [_spool_summary(item[1]) for item in scored[:5]]
-                if slot["status"] == "suggestion":
-                    slot["spool"] = slot["candidates"][0]
             results.append(slot)
     return results
 
