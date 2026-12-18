@@ -144,6 +144,7 @@ async function loadSpoolmanMatches(id,container){
    const detail=document.createElement("p");
    if(slot.status==="empty"){detail.textContent="Leer / nicht belegt";detail.className="match-warn"}
    else if(slot.status==="matched"){const method=slot.match_method==="rfid"?"RFID-Treffer":"Inventarnummer erkannt";detail.textContent=method+": Spoolman #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-ok"}
+   else if(slot.status==="suggestion"){detail.textContent="Vorschlag (nicht automatisch zugeordnet): Spoolman #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-warn"}
    else if(slot.status==="ambiguous"){detail.textContent="Mehrere mögliche Spulen: "+(slot.candidates||[]).map(s=>"#"+s.id+" "+(s.name||"")).join(" / ");detail.className="match-warn"}
    else{detail.textContent="Keine eindeutige automatische Zuordnung gefunden";detail.className="match-warn"}
    row.appendChild(detail);
