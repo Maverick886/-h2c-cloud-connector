@@ -10,6 +10,15 @@ h1{font-size:1.55rem;margin:0 0 8px}p{color:#bdc7d2;line-height:1.5}label{displa
 input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #536171;border-radius:9px;background:#10161d;color:white;font-size:1rem}
 button{margin-top:18px;padding:13px 20px;border:0;border-radius:10px;background:#00a5cf;color:#00141b;font-size:1rem;font-weight:700;width:100%}
 button:disabled{opacity:.55}#status{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#9eabb8}
+.ams-unit{margin:18px 0;padding:16px;border:1px solid #43505f;border-radius:14px;background:#151c24}
+.ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.ams-head h3{margin:0;font-size:1.1rem}.ams-meta{font-size:.85rem;color:#aab7c5}
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slot{padding:12px;border:1px solid #3c4855;border-radius:10px;background:#202a35;min-width:0}
+.slot-top{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.swatch{width:20px;height:20px;border-radius:50%;border:1px solid #82909e;flex:none}
+.slot p{margin:4px 0;font-size:.88rem;overflow-wrap:anywhere}.slot .muted{color:#9eabb8}
+@media(max-width:420px){.slot-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main>
 <section><h1>H2C Cloud Connector</h1><p>Verbinde deinen Bambu-Account. Zugangsdaten werden nur für die Anmeldung verwendet; gespeichert wird ausschließlich das Cloud-Token auf Home Assistant.</p>
@@ -29,6 +38,45 @@ async function call(path,data){const r=await fetch(path,{method:"POST",headers:{
 async function login(){const b=document.getElementById("loginBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Anmeldung läuft …";try{const j=await call("api/auth/login",{account:document.getElementById("account").value,password:document.getElementById("password").value});if(j.status==="code_required"){challenge=j.challenge;document.getElementById("verify").hidden=false;s.textContent=j.message}else{s.textContent=j.message;document.getElementById("login").hidden=true}}catch(e){s.textContent=e.message}finally{b.disabled=false;document.getElementById("password").value=""}}
 async function verify(){const b=document.getElementById("verifyBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Code wird geprüft …";try{const j=await call("api/auth/verify",{challenge,code:document.getElementById("code").value});s.textContent=j.message;document.getElementById("verify").hidden=true;document.getElementById("login").hidden=true}catch(e){s.textContent=e.message}finally{b.disabled=false}}
 async function devices(){const out=document.getElementById("devices");out.textContent="Suche …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");out.textContent=JSON.stringify(j.devices,null,2);const area=document.getElementById("telemetry");area.innerHTML="";(j.devices||[]).filter(d=>d.device_id).forEach(d=>{const b=document.createElement("button");b.textContent="Live-Status und AMS lesen: "+(d.name||d.device_id);b.onclick=()=>loadStatus(d.device_id);area.appendChild(b)})}catch(e){out.textContent=e.message}}
+function colorCss(value){
+ if(typeof value!=="string")return "#66717d";
+ let hex=value.replace("#","");
+ if(hex.length===8)hex=hex.slice(0,6);
+ if(!/^[0-9a-fA-F]{6}$/.test(hex))return "#66717d";
+ return "#"+hex;
+}
+function renderAms(container,amsData){
+ container.replaceChildren();
+ const units=Array.isArray(amsData?.ams)?amsData.ams:(Array.isArray(amsData)?amsData:[]);
+ if(!units.length){const p=document.createElement("p");p.textContent="Noch keine AMS-Einheiten im Cloud-Bericht enthalten.";container.appendChild(p);return}
+ const heading=document.createElement("h2");heading.textContent="AMS-Übersicht";container.appendChild(heading);
+ units.forEach((unit,index)=>{
+  const card=document.createElement("div");card.className="ams-unit";
+  const head=document.createElement("div");head.className="ams-head";
+  const title=document.createElement("h3");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
+  const meta=document.createElement("span");meta.className="ams-meta";
+  const bits=[];if(unit.temp!==undefined)bits.push("Temperatur "+unit.temp+" °C");if(unit.humidity!==undefined)bits.push("Feuchtigkeit "+unit.humidity+"%");
+  meta.textContent=bits.join(" · ");head.append(title,meta);card.appendChild(head);
+  const grid=document.createElement("div");grid.className="slot-grid";
+  (Array.isArray(unit.tray)?unit.tray:[]).forEach((tray,slotIndex)=>{
+   const slot=document.createElement("div");slot.className="slot";
+   const top=document.createElement("div");top.className="slot-top";
+   const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=colorCss(tray.tray_color||tray.cols?.[0]);
+   const name=document.createElement("span");name.textContent="Slot "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
+   top.append(swatch,name);slot.appendChild(top);
+   const filament=tray.tray_sub_brands||tray.tray_id_name||tray.tray_type||"Unbekanntes Filament";
+   const material=document.createElement("p");material.textContent=filament;slot.appendChild(material);
+   const type=document.createElement("p");type.className="muted";type.textContent="Material: "+(tray.tray_type||"—");slot.appendChild(type);
+   if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0"){const weight=document.createElement("p");weight.className="muted";weight.textContent="Spulengewicht: "+tray.tray_weight+" g";slot.appendChild(weight)}
+   if(tray.remain!==undefined&&Number(tray.remain)>=0){const remain=document.createElement("p");remain.className="muted";remain.textContent="Rest: "+tray.remain+"%";slot.appendChild(remain)}
+   const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
+   grid.appendChild(slot);
+  });
+  card.appendChild(grid);
+  if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";card.appendChild(dry)}
+  container.appendChild(card);
+ });
+}
 async function loadStatus(id){
  const out=document.getElementById("telemetry");
  out.textContent="Verbinde Cloud-MQTT und warte auf den ersten Druckerbericht …";
@@ -42,18 +90,17 @@ async function loadStatus(id){
    if(t.error||t.last_message)break;
    if(attempt<5)await new Promise(resolve=>setTimeout(resolve,2000));
   }
-  const lines=[
-   "MQTT: "+(t.connected?"verbunden":"Verbindung wird aufgebaut"),
-   t.error||"",
-   "Letzter Datenempfang: "+(t.last_message?new Date(t.last_message*1000).toLocaleTimeString():"Noch keine Meldung"),
-   "",
-   "AMS-Daten:",
-   JSON.stringify(t.ams||{},null,2),
-   "",
-   "Druckstatus:",
-   JSON.stringify({gcode_state:t.print?.gcode_state,mc_percent:t.print?.mc_percent,nozzle_temper:t.print?.nozzle_temper,bed_temper:t.print?.bed_temper},null,2)
-  ];
-  out.textContent=lines.filter((v,i)=>v!==""||i===1).join("\n");
+  out.replaceChildren();
+  const status=document.createElement("p");
+  status.textContent="MQTT: "+(t.connected?"verbunden":"Verbindung wird aufgebaut")+" · Letzter Empfang: "+(t.last_message?new Date(t.last_message*1000).toLocaleTimeString():"noch keiner");
+  out.appendChild(status);
+  if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
+  renderAms(out,t.ams||{});
+  const print=document.createElement("div");print.className="ams-unit";
+  const h=document.createElement("h3");h.textContent="Druckerstatus";print.appendChild(h);
+  const fields=[["Status",t.print?.gcode_state],["Fortschritt",t.print?.mc_percent!==undefined?t.print.mc_percent+"%":null],["Düse",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":null],["Druckbett",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":null]];
+  fields.forEach(([label,value])=>{if(value!==undefined&&value!==null){const p=document.createElement("p");p.textContent=label+": "+value;print.appendChild(p)}});
+  out.appendChild(print);
  }catch(e){out.textContent=e.message}
 }
 </script></body></html>
