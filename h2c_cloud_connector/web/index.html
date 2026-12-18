@@ -138,11 +138,20 @@ async function loadSpoolmanMatches(id,container){
   const r=await fetch("api/spoolman/match?device_id="+encodeURIComponent(id));
   const j=await r.json();if(!r.ok)throw new Error(j.message||"Spoolman-Abfrage fehlgeschlagen");
   status.textContent="Verbunden · "+j.spoolman.spools+" Spulen im Inventar · Nur lesender Abgleich";
+  (j.matches||[]).forEach(slot=>{
+   const row=document.createElement("div");row.className="match-row";
+   const h=document.createElement("p");h.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(h);
+   const detail=document.createElement("p");
+   if(slot.status==="empty"){detail.textContent="Leer / nicht belegt";detail.className="match-warn"}
+   else if(slot.status==="matched"){const method=slot.match_method==="rfid"?"RFID-Treffer":"Inventarnummer erkannt";detail.textContent=method+": Spoolman #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-ok"}
+   else if(slot.status==="ambiguous"){detail.textContent="Mehrere mögliche Spulen: "+(slot.candidates||[]).map(s=>"#"+s.id+" "+(s.name||"")).join(" / ");detail.className="match-warn"}
+   else{detail.textContent="Keine eindeutige automatische Zuordnung gefunden";detail.className="match-warn"}
+   row.appendChild(detail);
    const ids=[];if(slot.tag_uid)ids.push("RFID UID "+slot.tag_uid);if(slot.tray_uuid)ids.push("Bambu-ID "+slot.tray_uuid);
    if(ids.length){const p=document.createElement("p");p.className="ams-meta";p.textContent=ids.join(" · ");row.appendChild(p)}
    panel.appendChild(row);
   });
-  const note=document.createElement("p");note.className="ams-meta";note.textContent="Nur lesender Abgleich. Automatische Zuordnung erfolgt ausschließlich bei eindeutigem RFID- oder Inventarnummer-Treffer.";panel.appendChild(note);
+  const note=document.createElement("p");note.className="ams-meta";note.textContent="Nur lesender Abgleich. Es gibt keine manuelle Slot-Zuordnung.";panel.appendChild(note);
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
 
