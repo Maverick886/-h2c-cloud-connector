@@ -140,8 +140,9 @@ def _inventory_number(value: Any) -> str | None:
     return None
 
 
-def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], manual_mappings: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     results = []
+    manual_mappings = manual_mappings or {}
     units = ams_data.get("ams") if isinstance(ams_data, dict) else []
     for unit_index, unit in enumerate(units if isinstance(units, list) else []):
         if not isinstance(unit, dict):
@@ -187,6 +188,19 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]]) 
                 slot["candidates"] = [_spool_summary(spool) for spool in tag_matches]
                 results.append(slot)
                 continue
+
+            # 2) Persistent mapping for this exact printer/AMS/slot.
+            mapped_id = manual_mappings.get(f"{slot['ams_id']}:{slot['slot_id']}")
+            if mapped_id is not None:
+                mapped = next((item for item in spools if str(item.get("id")) == str(mapped_id)
+                               and not item.get("archived")), None)
+                if mapped:
+                    slot["status"] = "matched"
+                    slot["match_method"] = "manual"
+                    slot["spool"] = _spool_summary(mapped)
+                    results.append(slot)
+                    continue
+                slot["mapping_stale"] = True
 
             # 2) Match the user's unique inventory number only when Bambu
             # actually provides that number in its filament metadata.
