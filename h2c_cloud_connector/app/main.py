@@ -135,7 +135,9 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, {"status": "connected", "message": "Bambu Cloud ist verbunden."})
                     return
                 login_type = result.get("loginType")
-                if login_type in ("verifyCode", "tfa") or not password:
+                if login_type == "tfa":
+                    raise ValueError("Bambu verlangt eine TOTP-Zwei-Faktor-Anmeldung. Diese Variante unterstützen wir noch nicht; bitte noch keinen Code eingeben.")
+                if login_type == "verifyCode" or not password:
                     # Use the API-host email-code flow; avoids the separate website TFA
                     # endpoint that has had intermittent CSRF failures.
                     bambu_post("/v1/user-service/user/sendemail/code",
