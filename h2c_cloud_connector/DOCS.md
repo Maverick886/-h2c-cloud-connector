@@ -1,41 +1,55 @@
 # H2C Cloud Connector
 
-## Current status (0.6.1)
+## Current status (0.8.0)
 
-- Home Assistant ingress panel and Bambu Cloud account sign-in.
-- Email verification-code sign-in has been confirmed on the user's Home Assistant installation.
-- Read-only printer discovery through Bambu Cloud.
-- Optional read-only Cloud MQTT telemetry for a selected bound printer. The MQTT account UID is retrieved from Bambu's account-preference API, not inferred from the access token.
-- MQTT reports are merged incrementally so AMS and print fields are retained between partial updates.
-- The panel now displays each AMS unit and its filament slots as visual cards, including color, material, filament label, spool weight (when available), and reported remaining percentage.
-- No print, motion, calibration, or other control commands are implemented.
+- Bambu Cloud sign-in and read-only printer discovery.
+- TLS Cloud MQTT telemetry for the H2C.
+- Visual AMS dashboard for both AMS units and their tray slots.
+- Read-only Spoolman inventory connection.
+- Slot-to-spool matching: exact RFID UID first; otherwise material, filament name, and color are used to produce suggestions.
+- Displays Spoolman spool ID, filament, material, vendor, color and remaining weight for matches/suggestions.
+- No Spoolman records are changed and no consumption is reported by this release.
+
+## Spoolman configuration
+
+The add-on option `spoolman_url` defaults to `http://192.168.2.101:7912`, based on the known Spoolman host in this installation. Change it in the add-on configuration if Spoolman is reachable at a different address.
+
+The connector reads:
+- `GET /api/v1/info`
+- `GET /api/v1/spool?limit=1000&allow_archived=true`
+
+It does not call any POST, PATCH, PUT or DELETE endpoint.
+
+## Matching rules
+
+1. A slot with an exact non-zero physical `tag_uid` can match a Spoolman spool whose native tag UID or supported extra-field UID is identical.
+2. Bambu `tray_uuid` is displayed as a separate Bambu roll identifier and is never treated as a physical NFC/RFID tag.
+3. Without an exact tag match, the connector scores candidates using material, filament name and color. A best candidate is shown as a suggestion, not silently assigned.
+4. Multiple equal candidates are marked ambiguous. Empty AMS slots are excluded.
+
+Native Spoolman tag lookup/linking is available in Spoolman v0.27.0 and newer. This connector currently only reads existing tag metadata; it never creates or links tags automatically.
 
 ## Setup
 
-1. Install or update the add-on from the H2C Cloud Connector repository.
-2. Start the add-on and open the **H2C Cloud** panel.
-3. Sign in with the Bambu account if not already connected.
-4. Select **Drucker in der Cloud suchen**.
-5. Under the detected printer, select **Live-Status und AMS lesen**.
-6. Allow a short time for the cloud MQTT connection and first status report.
+1. Update/install the add-on.
+2. Check the `spoolman_url` setting under add-on configuration.
+3. Start the add-on and open **H2C Cloud**.
+4. Sign in if needed, find the H2C, then select **Live-Status und AMS lesen**.
+5. The AMS overview is followed by a read-only Spoolman matching section.
 
-Choose the global region for accounts outside mainland China. Use china only for a mainland-China Bambu account.
+## Security and safety
 
-## Security notes
-
-- Never paste a Bambu password, access token, or verification code into a chat, GitHub issue, or screenshot.
-- The panel is served through Home Assistant ingress; port 8099 is not published directly.
-- Password and one-time code are not persisted by this add-on.
-- The access token is stored locally under /data/bambu_token.json with owner-only permissions.
-- Cloud MQTT uses TLS and the account access token. The connector subscribes only to the selected printer's report topic.
-- It sends only a status refresh request (pushall); no print or motion commands are sent.
-- Bambu Cloud endpoints and MQTT authentication are undocumented/reverse-engineered and may change.
-- H2C and AMS 2 Pro live data still need confirmation on the user's actual printer. If the broker rejects the session, check the add-on log for a safe connection error.
+- Never share Bambu passwords, access tokens or email codes.
+- Cloud MQTT uses TLS and subscribes to the selected printer's report topic.
+- The only MQTT publish is a status refresh request; no print or motion commands are sent.
+- Spoolman is read-only in this release. No spool, filament, tag, location, weight or consumption values are modified.
+- Bambu Cloud and MQTT APIs are undocumented and may change.
 
 ## API
 
-- GET /health — service health
-- GET /api/devices — read-only bound-device discovery
-- GET /api/status?device_id=SERIAL — starts/read snapshot of read-only cloud MQTT telemetry
-- POST /api/auth/login — start Bambu Cloud sign-in
-- POST /api/auth/verify — submit email verification code
+- `GET /health`
+- `GET /api/devices`
+- `GET /api/status?device_id=SERIAL`
+- `GET /api/spoolman/match?device_id=SERIAL`
+- `POST /api/auth/login`
+- `POST /api/auth/verify`
