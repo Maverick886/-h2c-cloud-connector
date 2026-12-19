@@ -77,5 +77,30 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaises(InventoryError):
             self.store.add_spool({"filament_id":fid,"initial_weight":500,"remaining_weight":600})
 
+    def test_bambu_spool_import_has_no_inventory_number_and_keeps_metadata(self):
+        sid=self.store.add_bambu_spool({"name":"Mistelzweig-Grün","material":"PLA","series":"Basic",
+            "color_hex":"82916D","bambu_profile_code":"GFA00",
+            "bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"})
+        item=self.store.spools()[0]
+        self.assertEqual(item["id"],sid)
+        self.assertIsNone(item["inventory_number"])
+        self.assertEqual(item["name"],"Mistelzweig-Grün")
+        self.assertEqual(item["material"],"PLA")
+        self.assertEqual(item["series"],"Basic")
+        self.assertEqual(item["bambu_profile_code"],"GFA00")
+        self.assertEqual(item["is_bambu"],1)
+    def test_bambu_spool_import_rejects_duplicate_tray_uuid(self):
+        data={"name":"Mistelzweig-Grün","material":"PLA","series":"Basic",
+              "bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"}
+        self.store.add_bambu_spool(data)
+        with self.assertRaises(InventoryError):
+            self.store.add_bambu_spool(data)
+    def test_bambu_spools_with_same_profile_can_be_imported(self):
+        data={"name":"PLA Basic Rot","material":"PLA","series":"Basic","bambu_profile_code":"GFA00"}
+        self.store.add_bambu_spool(data)
+        self.store.add_bambu_spool(data)
+        self.assertEqual(len(self.store.spools()),2)
+        self.assertEqual(sum(bool(x["bambu_profile_code"]) for x in self.store.spools()),1)
+
 if __name__=="__main__":
     unittest.main()
