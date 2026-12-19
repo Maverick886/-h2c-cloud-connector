@@ -6,7 +6,7 @@ Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
 - Bambu-Cloud-Anmeldung und Druckererkennung.
 - TLS-MQTT-Live-Telemetrie und AMS-Slot-Übersicht.
-- Eigenes lokales Filamentlager in SQLite unter `/data/roger_inventory.db`.
+- Eigenes lokales Filamentlager in SQLite unter `/data/filament_inventory.db`.
 - Verwaltung von Filament-Stammdaten und einzelnen Spulen.
 - Fremdfilamente werden über die Inventarnummer geführt.
 - Bambu-Spulen können über die exakte `tray_info_idx`-Profilkennung erkannt werden.
