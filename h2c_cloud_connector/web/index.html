@@ -146,7 +146,8 @@ function renderAms(container,amsData){
    addDetail("Marke / Serie",tray.tray_sub_brands);
    addDetail("Material",tray.tray_type);
    addDetail("Profil",tray.ctype);
-   addDetail("Filamentkennung",tray.tray_info_idx);\n   addDetail("Bambu-Spulenkennung",tray.tray_uuid);
+   addDetail("Filamentkennung",tray.tray_info_idx);
+   addDetail("Bambu-Spulenkennung",tray.tray_uuid);
    if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0"){const weight=document.createElement("p");weight.className="muted";weight.textContent="Spulengewicht: "+tray.tray_weight+" g";slot.appendChild(weight)}
    if(tray.remain!==undefined&&Number(tray.remain)>=0){const remain=document.createElement("p");remain.className="muted";remain.textContent="Rest: "+tray.remain+"%";slot.appendChild(remain)}
    const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
