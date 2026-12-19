@@ -71,12 +71,15 @@ class InventoryStore:
         if len(number)>32: raise InventoryError("Die Nummer darf höchstens 32 Zeichen haben.")
         if not manufacturer: raise InventoryError("Hersteller fehlt.")
         if not material: raise InventoryError("Material fehlt.")
-        with self.connect() as db:
-            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,is_bambu)
-              VALUES(?,?,?,?,?)""",(number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0))
-            fid=cur.lastrowid
-            spool=db.execute("INSERT INTO spools(filament_id) VALUES(?)",(fid,))
-            return spool.lastrowid
+        try:
+            with self.connect() as db:
+                cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,is_bambu)
+                  VALUES(?,?,?,?,?)""",(number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0))
+                fid=cur.lastrowid
+                spool=db.execute("INSERT INTO spools(filament_id) VALUES(?)",(fid,))
+                return spool.lastrowid
+        except sqlite3.IntegrityError as exc:
+            raise InventoryError("Diese Nummer ist bereits im Filamentlager vorhanden.") from exc
     def add_filament(self, data):
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
