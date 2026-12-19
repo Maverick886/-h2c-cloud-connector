@@ -63,7 +63,7 @@ class InventoryStore:
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
         number=str(data.get("inventory_number","")).strip() or None
-        if number and not re.fullmatch(r"\d{3,5}", number): raise InventoryError("Inventarnummer muss 3 bis 5 Ziffern haben.")
+        if number and not re.fullmatch(r"(?:F)?\d{3,5}", number): raise InventoryError("Inventarnummer muss 3 bis 5 Ziffern haben.")
         code=str(data.get("bambu_profile_code","")).strip() or None
         with self.connect() as db:
             cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,bambu_profile_code,is_bambu)
