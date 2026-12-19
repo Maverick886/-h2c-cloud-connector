@@ -111,6 +111,26 @@ button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow
 .match-slot.is-unmatched{border-left-color:#f4c46a;background:#1b1913}.match-slot.is-unmatched .match-state{background:#493719;color:#ffd17a}
 .match-slot.is-empty{opacity:.68;border-left-color:#68737b}
 .action-cell button{margin:3px 4px 3px 0}.action-cell .secondary{border:1px solid #a68a4e;color:#f1ce83;background:#282318}
+
+/* Mobile inventory: convert the wide desktop table into readable spool cards */
+@media(max-width:680px){
+ #page-inventory{min-width:0;max-width:100%}
+ #page-inventory section,#page-inventory .inventory-toolbar,#inventoryList{min-width:0;max-width:100%}
+ .inventory-toolbar{align-items:flex-start;flex-wrap:wrap}
+ .inventory-toolbar>div{min-width:0;flex:1 1 180px}
+ .inventory-toolbar h1{overflow-wrap:anywhere}
+ .inventory-toolbar>button{flex:0 0 auto;max-width:120px;padding:10px 12px}
+ .inventory-table{display:block;width:100%;border:0}
+ .inventory-table thead{display:none}
+ .inventory-table tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%}
+ .inventory-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:14px;border:1px solid #596047;border-radius:10px;background:linear-gradient(145deg,#20251e,#121619);min-width:0}
+ .inventory-table tbody td{display:block;min-width:0;padding:4px 2px;border:0;font-size:.88rem;overflow-wrap:anywhere;white-space:normal}
+ .inventory-table tbody td:before{content:attr(data-label);display:block;margin-bottom:5px;color:#aeb79f;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+ .inventory-table tbody td.number-cell{grid-column:1/-1;font-size:1.05rem}
+ .inventory-table tbody td.action-cell{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px;padding-top:10px;border-top:1px solid #3a4036}
+ .inventory-table .action-cell button{flex:1 1 130px;min-width:0;width:auto;margin:0;padding:11px 8px;font-size:.66rem;white-space:normal;line-height:1.25}
+ .material-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
 </style></head>
 <body><main>
 <header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
@@ -331,7 +351,7 @@ async function clearProfileAssignment(id,label){
  try{await call("api/inventory/profile-unmap",{spool_id:Number(id)});await loadInventory()}catch(e){alert(e.message)}
 }
 async function deleteItem(id){const row=window.inventoryItems.find(x=>Number(x.id)===Number(id));if(!row)return;if(!confirm("Spule "+row.inventory_number+" wirklich löschen?"))return;try{await call("api/inventory/delete",{id:Number(id)});await loadInventory()}catch(e){alert(e.message)}}
-async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];window.inventoryItems=items;const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["Nummer","Hersteller","Material","Aktionen"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const n=document.createElement("td");n.className="number-cell";n.textContent=item.is_bambu?(item.name||"Bambu-Spule"):(item.inventory_number||"—");const m=document.createElement("td");m.textContent=item.manufacturer||"—";const mat=document.createElement("td");const chip=document.createElement("span");chip.className="material-chip";chip.textContent=(item.material||"—")+(item.series?" · "+item.series:"");mat.appendChild(chip);const actions=document.createElement("td");actions.className="action-cell";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="Bearbeiten";edit.onclick=()=>editItem(item.id);const del=document.createElement("button");del.textContent="Löschen";del.className="delete-btn";del.onclick=()=>deleteItem(item.id);actions.append(edit);
+async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];window.inventoryItems=items;const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["Nummer","Hersteller","Material","Aktionen"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const n=document.createElement("td");n.dataset.label="Nummer";n.className="number-cell";n.textContent=item.is_bambu?(item.name||"Bambu-Spule"):(item.inventory_number||"—");const m=document.createElement("td");m.dataset.label="Hersteller";m.textContent=item.manufacturer||"—";const mat=document.createElement("td");mat.dataset.label="Material";const chip=document.createElement("span");chip.className="material-chip";chip.textContent=(item.material||"—")+(item.series?" · "+item.series:"");mat.appendChild(chip);const actions=document.createElement("td");actions.className="action-cell";actions.dataset.label="Aktionen";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="Bearbeiten";edit.onclick=()=>editItem(item.id);const del=document.createElement("button");del.textContent="Löschen";del.className="delete-btn";del.onclick=()=>deleteItem(item.id);actions.append(edit);
 if(item.bambu_profile_code){
  const unmap=document.createElement("button");unmap.className="secondary";unmap.textContent="Zuordnung aufheben";unmap.title="Gespeicherte AMS-Profilkennung entfernen";unmap.onclick=()=>clearProfileAssignment(item.id,item.name||item.inventory_number||"Spule");actions.appendChild(unmap);
 }
