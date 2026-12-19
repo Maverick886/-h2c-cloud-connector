@@ -150,8 +150,27 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], 
         for tray_index, tray in enumerate(unit.get("tray") or []):
             if not isinstance(tray, dict):
                 continue
-            slot_name = str(tray.get("tray_sub_brands") or tray.get("tray_id_name") or tray.get("tray_type") or "")
-            slot_number = _inventory_number(slot_name)
+            # Search every human-readable AMS metadata field. Bambu may
+            # place the product name, series, or material label in different
+            # fields depending on spool/vendor. Never parse tray_info_idx:
+            # it is an internal Bambu code, not the user's inventory number.
+            metadata_fields = (
+                "tray_id_name",
+                "tray_sub_brands",
+                "tray_type",
+                "ctype",
+            )
+            metadata_values = [
+                str(tray.get(key)).strip()
+                for key in metadata_fields
+                if tray.get(key) is not None and str(tray.get(key)).strip()
+            ]
+            slot_name = " · ".join(dict.fromkeys(metadata_values))
+            inventory_numbers = {
+                number for value in metadata_values
+                if (number := _inventory_number(value)) is not None
+            }
+            slot_number = next(iter(inventory_numbers)) if len(inventory_numbers) == 1 else None
             slot = {
                 "ams_id": str(unit.get("id", unit_index)),
                 "slot_id": str(tray.get("id", tray_index)),
