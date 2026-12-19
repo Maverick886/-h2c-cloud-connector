@@ -25,6 +25,11 @@ class InventoryTests(unittest.TestCase):
         self.store.add_spool({"filament_id":fid})
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA00"}]}]})
         self.assertEqual(matches[0]["match_method"],"bambu_profile")
+    def test_bambu_tray_uuid_exact_match(self):
+        fid=self.store.add_filament({"name":"Bambu PLA Matte","manufacturer":"Bambu Lab","is_bambu":True})
+        self.store.add_spool({"filament_id":fid,"bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"})
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"2","tray_uuid":"AABBCCDDEEFF00112233445566778899"}]}]})
+        self.assertEqual(matches[0]["match_method"],"bambu_tray_uuid")
     def test_invalid_weight_rejected(self):
         fid=self.store.add_filament({"name":"PLA"})
         with self.assertRaises(InventoryError):
