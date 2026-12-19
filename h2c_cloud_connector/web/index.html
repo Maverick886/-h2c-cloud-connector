@@ -157,33 +157,24 @@ function renderAms(container,amsData){
   container.appendChild(card);
  });
 }
-async function loadFilamentverwaltungMatches(id,container){
- container.querySelectorAll(".match-panel").forEach(old=>old.remove());
+async function loadInventoryMatches(id,container){
  const panel=document.createElement("div");panel.className="match-panel";
- const title=document.createElement("h3");title.textContent="Filamentverwaltung-Abgleich";panel.appendChild(title);
- const status=document.createElement("p");status.textContent="Lese Filamentverwaltung-Inventar …";panel.appendChild(status);container.appendChild(panel);
+ const title=document.createElement("h3");title.textContent="ROGER · Filament-Zuordnung";panel.appendChild(title);
+ const status=document.createElement("p");status.textContent="Prüfe lokale Filamentdatenbank …";panel.appendChild(status);container.appendChild(panel);
  try{
-  const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));
-  const j=await r.json();if(!r.ok)throw new Error(j.message||"Filamentverwaltung-Abfrage fehlgeschlagen");
-  status.textContent="Verbunden · "+j.inventory.spools+" Spulen im Inventar · Nur lesender Abgleich";
+  const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
+  status.textContent="Lokale Datenbank · "+(j.matches||[]).length+" AMS-Slots";
   (j.matches||[]).forEach(slot=>{
    const row=document.createElement("div");row.className="match-row";
-   const h=document.createElement("p");h.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(h);
-   const detail=document.createElement("p");
-   if(slot.status==="empty"){detail.textContent="Leer / nicht belegt";detail.className="match-warn"}
-   else if(slot.status==="matched"){const method=slot.match_method==="rfid"?"RFID-Treffer":"Inventarnummer erkannt";detail.textContent=method+": Filamentverwaltung #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-ok"}
-   else if(slot.status==="suggestion"){detail.textContent="Vorschlag (nicht automatisch zugeordnet): Filamentverwaltung #"+slot.spool.id+" · "+(slot.spool.vendor||"")+" "+(slot.spool.name||"")+" · "+(slot.spool.remaining_weight??"—")+" g";detail.className="match-warn"}
-   else if(slot.status==="ambiguous"){detail.textContent="Mehrere mögliche Spulen: "+(slot.candidates||[]).map(s=>"#"+s.id+" "+(s.name||"")).join(" / ");detail.className="match-warn"}
-   else{detail.textContent="Keine eindeutige automatische Zuordnung gefunden";detail.className="match-warn"}
-   row.appendChild(detail);
-   const ids=[];if(slot.tag_uid)ids.push("RFID UID "+slot.tag_uid);if(slot.tray_uuid)ids.push("Bambu-ID "+slot.tray_uuid);
-   if(ids.length){const p=document.createElement("p");p.className="ams-meta";p.textContent=ids.join(" · ");row.appendChild(p)}
-   panel.appendChild(row);
+   const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
+   const d=document.createElement("p");
+   if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
+   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.name+" · "+slot.spool.remaining_weight+" g";d.className="match-ok"}
+   else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
+   row.appendChild(d);panel.appendChild(row);
   });
-  const note=document.createElement("p");note.className="ams-meta";note.textContent="Nur lesender Abgleich. Es gibt keine manuelle Slot-Zuordnung.";panel.appendChild(note);
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
-
 async function runDiagnostics(){
  const out=document.getElementById("diagnostics");out.textContent="Diagnose wird erstellt …";
  try{const r=await fetch("api/diagnostics");const j=await r.json();lastDiagnostics=JSON.stringify(j,null,2);out.textContent=lastDiagnostics;document.getElementById("copyDiag").hidden=false}
@@ -214,7 +205,7 @@ async function loadStatus(id){
   out.appendChild(status);
   if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
   renderAms(out,t.ams||{});
-  await loadFilamentverwaltungMatches(id,out);
+  await loadInventoryMatches(id,out);
   const print=document.createElement("div");print.className="ams-unit";
   const h=document.createElement("h3");h.textContent="Druckerstatus";print.appendChild(h);
   const metrics=document.createElement("div");metrics.className="print-card";
