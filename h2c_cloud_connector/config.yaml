@@ -1,5 +1,5 @@
 name: H2C Cloud Connector
-version: 0.9.1
+version: 0.9.2
 slug: h2c_cloud_connector
 description: Cloud-first connector for Bambu Lab H2C printers, AMS units, and Spoolman.
 url: https://github.com/Maverick886/-h2c-cloud-connector
