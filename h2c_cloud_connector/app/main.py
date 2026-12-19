@@ -155,7 +155,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
             return
         if path == "/api/inventory/bambu-candidates":
-            existing={s.get("bambu_tray_uuid") for s in INVENTORY.spools() if s.get("bambu_tray_uuid")}\n            existing_rfid={s.get("rfid_uid") for s in INVENTORY.spools() if s.get("rfid_uid")}
+            existing={s.get("bambu_tray_uuid") for s in INVENTORY.spools() if s.get("bambu_tray_uuid")}
+            existing_rfid={s.get("rfid_uid") for s in INVENTORY.spools() if s.get("rfid_uid")}
             candidates=[]; seen=set()
             color_names={"Mistletoe Green":"Mistelzweig-Grün","Mistletoe Green Matte":"Mistelzweig-Grün Matt",
                          "Jade White":"Jadeweiß","Basic":"Basic"}
@@ -168,7 +169,9 @@ class Handler(BaseHTTPRequestHandler):
                         if not isinstance(tray,dict) or tray.get("state")==9: continue
                         raw_uuid=str(tray.get("tray_uuid") or "").replace(":","").replace("-","").strip().upper()
                         tray_uuid=raw_uuid if raw_uuid and set(raw_uuid)!={"0"} else None
-                        raw_rfid=str(tray.get("tag_uid") or "").replace(":","").replace("-","").strip().upper()\n                        rfid_uid=raw_rfid if raw_rfid and set(raw_rfid)!={"0"} else None\n                        if (tray_uuid and tray_uuid in existing) or (rfid_uid and rfid_uid in existing_rfid): continue
+                        raw_rfid=str(tray.get("tag_uid") or "").replace(":","").replace("-","").strip().upper()
+                        rfid_uid=raw_rfid if raw_rfid and set(raw_rfid)!={"0"} else None
+                        if (tray_uuid and tray_uuid in existing) or (rfid_uid and rfid_uid in existing_rfid): continue
                         key=tray_uuid or f"{serial}:{unit.get('id',ui)}:{tray.get('id',si)}"
                         if key in seen: continue
                         seen.add(key)
