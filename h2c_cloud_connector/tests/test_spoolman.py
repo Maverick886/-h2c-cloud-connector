@@ -8,6 +8,7 @@ class SpoolmanMatchingTests(unittest.TestCase):
         self.spools = [
             {
                 "id": 21,
+                "comment": "Pa304e06",
                 "remaining_weight": 480,
                 "initial_weight": 1000,
                 "tags": [{"uid": "BD98E33B00000100"}],
@@ -18,6 +19,7 @@ class SpoolmanMatchingTests(unittest.TestCase):
             },
             {
                 "id": 22,
+                "comment": "P1117752",
                 "remaining_weight": 950,
                 "initial_weight": 1000,
                 "tags": [],
@@ -48,15 +50,42 @@ class SpoolmanMatchingTests(unittest.TestCase):
         result = match_ams_to_spools(ams, self.spools)
         self.assertNotEqual(result[0]["match_method"], "rfid")
 
-    def test_color_and_material_create_suggestion(self):
+    def test_profile_code_matches_spoolman_comment_exactly(self):
+        ams = {"ams": [{"id": "1", "tray": [
+            {"id": "0", "state": 11, "tray_type": "PLA",
+             "tray_info_idx": "Pa304e06", "tray_color": "FFF144FF"}
+        ]}]}
+        result = match_ams_to_spools(ams, self.spools)
+        self.assertEqual(result[0]["status"], "matched")
+        self.assertEqual(result[0]["match_method"], "spoolman_comment_profile_code")
+        self.assertEqual(result[0]["spool"]["id"], 21)
+
+    def test_profile_code_matching_ignores_color_and_material(self):
         ams = {"ams": [{"id": "0", "tray": [{
-            "id": "1", "state": 11, "tray_type": "PLA",
-            "tray_sub_brands": "PLA Basic", "tray_color": "00A040FF",
-            "tag_uid": "0000000000000000"
+            "id": "2", "state": 11, "tray_type": "ABS",
+            "tray_info_idx": "P1117752", "tray_color": "000000FF"
         }]}]}
         result = match_ams_to_spools(ams, self.spools)
-        self.assertEqual(result[0]["status"], "suggestion")
         self.assertEqual(result[0]["spool"]["id"], 22)
+        self.assertEqual(result[0]["match_method"], "spoolman_comment_profile_code")
+
+    def test_duplicate_profile_codes_are_ambiguous(self):
+        duplicate = dict(self.spools[0], id=23)
+        ams = {"ams": [{"id": "0", "tray": [{
+            "id": "0", "state": 11, "tray_info_idx": "Pa304e06"
+        }]}]}
+        result = match_ams_to_spools(ams, self.spools + [duplicate])
+        self.assertEqual(result[0]["status"], "ambiguous")
+        self.assertEqual(result[0]["match_method"], "profile_code_conflict")
+
+    def test_no_profile_code_does_not_use_color_suggestion(self):
+        ams = {"ams": [{"id": "0", "tray": [{
+            "id": "1", "state": 11, "tray_type": "PLA",
+            "tray_color": "00A040FF"
+        }]}]}
+        result = match_ams_to_spools(ams, self.spools)
+        self.assertEqual(result[0]["status"], "unmatched")
+        self.assertEqual(result[0]["match_method"], "profile_code_unavailable")
 
     def test_empty_slot_is_not_matched(self):
         ams = {"ams": [{"id": "0", "tray": [{"id": "3", "state": 9}]}]}
