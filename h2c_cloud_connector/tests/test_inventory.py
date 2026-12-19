@@ -50,6 +50,19 @@ class InventoryTests(unittest.TestCase):
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tag_uid":"A1B2C3"}]}]})
         self.assertEqual(matches[0]["match_method"],"rfid")
 
+
+    def test_backfill_uses_stored_full_rfid_id_not_ams_profile_code(self):
+        sid=self.store.add_bambu_spool({"name":"A00-G2","color_name":"A00-G2","material":"PLA",
+            "bambu_profile_code":"GFA00","bambu_variant_code":"G2"})
+        changed=self.store.backfill_bambu_catalog({"A00-G2":{
+            "color_name":"Mistletoe Green","product":"PLA Basic","material":"PLA",
+            "color_hex":"3F8E43FF"}})
+        spool=next(x for x in self.store.spools() if x["id"]==sid)
+        self.assertEqual(changed,1)
+        self.assertEqual(spool["name"],"Mistletoe Green")
+        self.assertEqual(spool["color_name"],"Mistletoe Green")
+        self.assertEqual(spool["material"],"PLA Basic")
+
     def test_backfill_bambu_catalog_repairs_raw_variant_name_only(self):
         sid=self.store.add_bambu_spool({"name":"A00-G2","color_name":"A00-G2","material":"PLA",
             "bambu_profile_code":"A00","bambu_variant_code":"G2"})
