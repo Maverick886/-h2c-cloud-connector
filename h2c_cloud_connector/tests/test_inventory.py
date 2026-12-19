@@ -59,6 +59,19 @@ class InventoryTests(unittest.TestCase):
         self.store.add_spool({"filament_id":fid,"bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"})
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"2","tray_uuid":"AABBCCDDEEFF00112233445566778899"}]}]})
         self.assertEqual(matches[0]["match_method"],"bambu_tray_uuid")
+    def test_foreign_filament_profile_code_maps_once_and_auto_matches(self):
+        sid=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
+        self.store.map_profile_code(sid,"Pa304e06")
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tray_info_idx":"Pa304e06"}]}]})
+        self.assertEqual(matches[0]["status"],"matched")
+        self.assertEqual(matches[0]["spool"]["inventory_number"],"102")
+        self.assertEqual(matches[0]["match_method"],"bambu_profile")
+    def test_profile_code_cannot_be_assigned_twice(self):
+        first=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
+        second=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
+        self.store.map_profile_code(first,"Pa304e06")
+        with self.assertRaises(InventoryError):
+            self.store.map_profile_code(second,"Pa304e06")
     def test_invalid_weight_rejected(self):
         fid=self.store.add_filament({"name":"PLA"})
         with self.assertRaises(InventoryError):
