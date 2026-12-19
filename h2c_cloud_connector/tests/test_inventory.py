@@ -88,7 +88,7 @@ class InventoryTests(unittest.TestCase):
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tray_info_idx":"Pa304e06"}]}]})
         self.assertEqual(matches[0]["status"],"matched")
         self.assertEqual(matches[0]["spool"]["inventory_number"],"102")
-        self.assertEqual(matches[0]["match_method"],"bambu_profile")
+        self.assertEqual(matches[0]["match_method"],"bambu_profile_variant_color")
     def test_profile_code_cannot_be_assigned_twice(self):
         first=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
         second=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
