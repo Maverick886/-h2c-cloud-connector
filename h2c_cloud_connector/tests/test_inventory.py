@@ -55,24 +55,24 @@ class InventoryTests(unittest.TestCase):
         sid=self.store.add_bambu_spool({"name":"A00-G2","color_name":"A00-G2","material":"PLA",
             "bambu_profile_code":"GFA00","bambu_variant_code":"G2"})
         changed=self.store.backfill_bambu_catalog({"A00-G2":{
-            "color_name":"Mistletoe Green","product":"PLA Basic","material":"PLA",
+            "color_name":"Mistelzweig-Grün","product":"PLA Basic","material":"PLA",
             "color_hex":"3F8E43FF"}})
         spool=next(x for x in self.store.spools() if x["id"]==sid)
         self.assertEqual(changed,1)
-        self.assertEqual(spool["name"],"Mistletoe Green")
-        self.assertEqual(spool["color_name"],"Mistletoe Green")
+        self.assertEqual(spool["name"],"Mistelzweig-Grün")
+        self.assertEqual(spool["color_name"],"Mistelzweig-Grün")
         self.assertEqual(spool["material"],"PLA Basic")
 
     def test_backfill_bambu_catalog_repairs_raw_variant_name_only(self):
         sid=self.store.add_bambu_spool({"name":"A00-G2","color_name":"A00-G2","material":"PLA",
             "bambu_profile_code":"A00","bambu_variant_code":"G2"})
         changed=self.store.backfill_bambu_catalog({"A00-G2":{
-            "color_name":"Mistletoe Green","product":"PLA Basic","material":"PLA",
+            "color_name":"Mistelzweig-Grün","product":"PLA Basic","material":"PLA",
             "color_hex":"3F8E43FF"}})
         self.assertEqual(changed,1)
         spool=next(x for x in self.store.spools() if x["id"]==sid)
-        self.assertEqual(spool["name"],"Mistletoe Green")
-        self.assertEqual(spool["color_name"],"Mistletoe Green")
+        self.assertEqual(spool["name"],"Mistelzweig-Grün")
+        self.assertEqual(spool["color_name"],"Mistelzweig-Grün")
         self.assertEqual(spool["material"],"PLA Basic")
         self.assertEqual(spool["color_hex"],"3F8E43FF")
 
@@ -80,7 +80,7 @@ class InventoryTests(unittest.TestCase):
         sid=self.store.add_bambu_spool({"name":"My custom spool label","color_name":"My green",
             "material":"PLA","bambu_profile_code":"A00","bambu_variant_code":"G2"})
         changed=self.store.backfill_bambu_catalog({"A00-G2":{
-            "color_name":"Mistletoe Green","product":"PLA Basic","material":"PLA",
+            "color_name":"Mistelzweig-Grün","product":"PLA Basic","material":"PLA",
             "color_hex":"3F8E43FF"}})
         spool=next(x for x in self.store.spools() if x["id"]==sid)
         self.assertEqual(spool["name"],"My custom spool label")
