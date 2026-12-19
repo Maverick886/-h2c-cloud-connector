@@ -140,6 +140,16 @@ def _inventory_number(value: Any) -> str | None:
     return None
 
 
+def _comment_code(spool: dict[str, Any]) -> str | None:
+    """Return the exact Bambu tray profile code stored in the Spoolman spool comment."""
+    value = spool.get("comment")
+    if not isinstance(value, str):
+        return None
+    code = value.strip()
+    # Bambu profile identifiers are matched literally; no color/material inference.
+    return code or None
+
+
 def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], manual_mappings: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     results = []
     manual_mappings = manual_mappings or {}
@@ -150,33 +160,21 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], 
         for tray_index, tray in enumerate(unit.get("tray") or []):
             if not isinstance(tray, dict):
                 continue
-            # Search every human-readable AMS metadata field. Bambu may
-            # place the product name, series, or material label in different
-            # fields depending on spool/vendor. Never parse tray_info_idx:
-            # it is an internal Bambu code, not the user's inventory number.
-            metadata_fields = (
-                "tray_id_name",
-                "tray_sub_brands",
-                "tray_type",
-                "ctype",
-            )
+            profile_code = str(tray.get("tray_info_idx") or "").strip() or None
+            metadata_fields = ("tray_id_name", "tray_sub_brands", "tray_type", "ctype")
             metadata_values = [
                 str(tray.get(key)).strip()
                 for key in metadata_fields
                 if tray.get(key) is not None and str(tray.get(key)).strip()
             ]
             slot_name = " · ".join(dict.fromkeys(metadata_values))
-            inventory_numbers = {
-                number for value in metadata_values
-                if (number := _inventory_number(value)) is not None
-            }
-            slot_number = next(iter(inventory_numbers)) if len(inventory_numbers) == 1 else None
             slot = {
                 "ams_id": str(unit.get("id", unit_index)),
                 "slot_id": str(tray.get("id", tray_index)),
                 "material": tray.get("tray_type"),
                 "filament_name": slot_name,
-                "inventory_number": slot_number,
+                "inventory_number": None,
+                "profile_code": profile_code,
                 "color": _color(tray.get("tray_color") or ((tray.get("cols") or [None])[0])),
                 "tray_weight": tray.get("tray_weight"),
                 "remain_percent": tray.get("remain"),
@@ -192,7 +190,7 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], 
                 results.append(slot)
                 continue
 
-            # 1) Exact physical RFID tag match takes precedence.
+            # 1) Physical RFID is authoritative and remains unchanged.
             uids = _slot_uids(tray)
             tag_matches = [spool for spool in spools if _tags(spool).intersection(uids)]
             if len(tag_matches) == 1:
@@ -208,7 +206,7 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], 
                 results.append(slot)
                 continue
 
-            # 2) Persistent mapping for this exact printer/AMS/slot.
+            # 2) Explicit persistent slot mapping remains supported.
             mapped_id = manual_mappings.get(f"{slot['ams_id']}:{slot['slot_id']}")
             if mapped_id is not None:
                 mapped = next((item for item in spools if str(item.get("id")) == str(mapped_id)
@@ -221,57 +219,27 @@ def match_ams_to_spools(ams_data: dict[str, Any], spools: list[dict[str, Any]], 
                     continue
                 slot["mapping_stale"] = True
 
-            # 2) Match the user's unique inventory number only when Bambu
-            # actually provides that number in its filament metadata.
-            if slot_number:
-                number_matches = []
-                for spool in spools:
-                    if spool.get("archived"):
-                        continue
-                    filament = _filament(spool)
-                    spool_number = _inventory_number(str(filament.get("name") or ""))
-                    if spool_number == slot_number:
-                        number_matches.append(spool)
-                if len(number_matches) == 1:
+            # 3) Match Bambu's tray_info_idx against the Spoolman spool comment.
+            # Only exact, unique matches are accepted; color/material are ignored.
+            if profile_code:
+                code_matches = [
+                    spool for spool in spools
+                    if not spool.get("archived") and _comment_code(spool) == profile_code
+                ]
+                if len(code_matches) == 1:
                     slot["status"] = "matched"
-                    slot["match_method"] = "inventory_number"
-                    slot["spool"] = _spool_summary(number_matches[0])
-                elif len(number_matches) > 1:
+                    slot["match_method"] = "spoolman_comment_profile_code"
+                    slot["spool"] = _spool_summary(code_matches[0])
+                elif len(code_matches) > 1:
                     slot["status"] = "ambiguous"
-                    slot["match_method"] = "inventory_number_conflict"
-                    slot["candidates"] = [_spool_summary(spool) for spool in number_matches]
-                results.append(slot)
-                continue
-
-            # 3) If there is no unique RFID or inventory number, offer a
-            # non-binding suggestion only when material AND exact color match.
-            # Never mark this as an automatic match.
-            slot_material = _norm(tray.get("tray_type"))
-            slot_color = slot["color"]
-            suggestions = []
-            if slot_material and slot_color:
-                for spool in spools:
-                    if spool.get("archived"):
-                        continue
-                    filament = _filament(spool)
-                    spool_material = _norm(filament.get("material"))
-                    spool_color = _color(filament.get("color_hex"))
-                    if spool_material == slot_material and spool_color == slot_color:
-                        suggestions.append(spool)
-            if len(suggestions) == 1:
-                slot["status"] = "suggestion"
-                slot["match_method"] = "material_color_suggestion"
-                slot["spool"] = _spool_summary(suggestions[0])
-            elif len(suggestions) > 1:
-                slot["status"] = "ambiguous"
-                slot["match_method"] = "material_color_conflict"
-                slot["candidates"] = [_spool_summary(spool) for spool in suggestions]
+                    slot["match_method"] = "profile_code_conflict"
+                    slot["candidates"] = [_spool_summary(spool) for spool in code_matches]
+                else:
+                    slot["match_method"] = "profile_code_not_found"
             else:
-                slot["status"] = "unmatched"
-                slot["match_method"] = "number_not_available_from_ams"
+                slot["match_method"] = "profile_code_unavailable"
             results.append(slot)
     return results
-
 
 def _spool_summary(spool: dict[str, Any]) -> dict[str, Any]:
     filament = _filament(spool)
