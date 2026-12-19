@@ -261,16 +261,24 @@ async function loadInventoryMatches(id,container){
     (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||spool.name||"—")+" · "+(spool.manufacturer||"")+" · "+spool.material;select.appendChild(option)});
     const map=document.createElement("button");map.type="button";map.className="secondary";map.textContent="Profilkennung speichern";map.style.marginTop="8px";
     const mapStatus=document.createElement("p");mapStatus.className="match-slot-detail";mapStatus.setAttribute("role","status");
-    map.onclick=async(event)=>{
+    map.addEventListener("click",async(event)=>{
+     // This control is created dynamically inside the AMS view. Stop any
+     // surrounding click handlers and explicitly suppress native navigation
+     // or form submission on mobile WebViews.
      event.preventDefault();
+     event.stopPropagation();
+     if(typeof event.stopImmediatePropagation==="function")event.stopImmediatePropagation();
      if(!select.value){mapStatus.textContent="Bitte zuerst eine Spule auswählen.";return}
      map.disabled=true;map.textContent="Speichert …";mapStatus.textContent="Profilkennung wird gespeichert …";
      try{
       const result=await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});
-      mapStatus.textContent=result.message||"Profilkennung gespeichert. AMS-Abgleich wird aktualisiert …";
+      mapStatus.textContent=result.message||"Profilkennung gespeichert.";
       await loadInventoryMatches(id,container);
-     }catch(e){mapStatus.textContent="Speichern fehlgeschlagen: "+e.message;map.disabled=false;map.textContent="Erneut versuchen"}
-    };
+     }catch(e){
+      mapStatus.textContent="Speichern fehlgeschlagen: "+e.message;
+      map.disabled=false;map.textContent="Erneut versuchen";
+     }
+    },{capture:true});
     row.append(select,map,mapStatus);
    }
    data.group.appendChild(row);
