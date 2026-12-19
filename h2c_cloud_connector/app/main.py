@@ -159,7 +159,10 @@ class Handler(BaseHTTPRequestHandler):
             existing_rfid={s.get("rfid_uid") for s in INVENTORY.spools() if s.get("rfid_uid")}
             candidates=[]; seen=set()
             color_names={"Mistletoe Green":"Mistelzweig-Grün","Mistletoe Green Matte":"Mistelzweig-Grün Matt",
-                         "Jade White":"Jadeweiß","Basic":"Basic"}
+                         "Jade White":"Jadeweiß","Beige":"Beige","White":"Weiß","Black":"Schwarz",
+                         "Gray":"Grau","Dark Gray":"Dunkelgrau","Blue":"Blau","Red":"Rot",
+                         "Green":"Grün","Yellow":"Gelb","Orange":"Orange","Pink":"Rosa",
+                         "Purple":"Lila","Brown":"Braun","Silver":"Silber","Gold":"Gold"}
             for serial,client in list(TELEMETRY.items()):
                 ams=client.snapshot().get("ams") or {}
                 units=ams.get("ams",[]) if isinstance(ams,dict) else []
