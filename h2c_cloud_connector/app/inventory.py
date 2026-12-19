@@ -292,19 +292,30 @@ class InventoryStore:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1: match=hits[0]; method="rfid"
                     elif len(hits)>1: item["status"]="ambiguous"
-                # Profile matching is a fallback only for slots without a physical
-                # Bambu UUID. Never guess a foreign spool for a known Bambu tray.
+                # An explicit profile mapping on a foreign spool is a user decision.
+                # It must win over inferred variant/color filters, which can differ
+                # between Bambu's AMS metadata and third-party spool records.
+                # map_profile_code() enforces uniqueness for foreign spools.
                 if not match and not tray_uuid and item["status"]!="ambiguous" and code:
-                    candidates=[s for s in spools
-                                if str(s.get("bambu_profile_code") or "").upper()==code]
-                    if variant:
-                        candidates=[s for s in candidates
-                                    if str(s.get("bambu_variant_code") or "").upper()==variant]
-                    if color_hex:
-                        candidates=[s for s in candidates
-                                    if _normalize_color(s.get("color_hex"))==color_hex]
-                    if len(candidates)==1: match=candidates[0]; method="bambu_profile_variant_color"
-                    elif len(candidates)>1: item["status"]="ambiguous"
+                    manual_candidates=[s for s in spools
+                                       if not s.get("is_bambu")
+                                       and str(s.get("bambu_profile_code") or "").upper()==code]
+                    if len(manual_candidates)==1:
+                        match=manual_candidates[0]; method="manual_profile_code"
+                    elif len(manual_candidates)>1:
+                        item["status"]="ambiguous"
+                    # Keep the stricter inferred match for all non-manual cases.
+                    if not match and item["status"]!="ambiguous":
+                        candidates=[s for s in spools
+                                    if str(s.get("bambu_profile_code") or "").upper()==code]
+                        if variant:
+                            candidates=[s for s in candidates
+                                        if str(s.get("bambu_variant_code") or "").upper()==variant]
+                        if color_hex:
+                            candidates=[s for s in candidates
+                                        if _normalize_color(s.get("color_hex"))==color_hex]
+                        if len(candidates)==1: match=candidates[0]; method="bambu_profile_variant_color"
+                        elif len(candidates)>1: item["status"]="ambiguous"
                 if match:
                     item["status"]="matched"; item["match_method"]=method
                     item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
