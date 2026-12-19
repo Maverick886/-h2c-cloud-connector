@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>H2C Cloud Connector</title>
+<title>H2C Filamentverwaltung</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;--bg:#0b1118;--panel:#151f2b;--panel2:#1c2937;--line:#304153;--muted:#a9b8c8;--accent:#16b8d5;--green:#57d69a;--amber:#f4c46a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1d3448 0%,var(--bg) 58%);color:#f4f7fb}
@@ -133,20 +133,20 @@ button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow
 }
 </style></head>
 <body><main>
-<header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
-<nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Cockpit</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
-<section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Cockpit</h1></div>
+<header><div><div class="eyebrow">H2C · FILAMENTVERWALTUNG FÜR DEN H2C</div><div class="brand">H2C FILAMENTVERWALTUNG</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
+<nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Übersicht</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
+<section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Übersicht</h1></div>
 <div id="login"><label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
 <div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code"><button id="verifyBtn" onclick="verify()">Code bestätigen</button></div><p id="status" role="status">Verbindungsstatus wird geprüft …</p>
 <div id="connected" hidden><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
-<div class="toolbar"><h2>Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div>
+<div class="toolbar"><h2>Druckerübersicht</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div>
 <h2>Systemdiagnose</h2><p>Verbindungs- und Datenbankstatus.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></section>
-<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><div class="eyebrow">LOCAL SPOOL DATABASE</div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div><button style="width:auto" onclick="switchPage('create')">＋ Neu</button></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
-<section id="page-create" class="page"><div class="eyebrow">SPOOL REGISTRATION</div><h1>Spule anlegen</h1><p>Wähle zuerst, ob du eine Fremdspule oder eine Bambu-Spule eintragen möchtest.</p>
+<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><div class="eyebrow">LOKALE SPULENDATENBANK</div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div><button style="width:auto" onclick="switchPage('create')">＋ Neue Spule</button></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
+<section id="page-create" class="page"><div class="eyebrow">SPULENREGISTRIERUNG</div><h1>Spule anlegen</h1><p>Wähle zuerst, ob du eine Fremdspule oder eine Bambu-Spule eintragen möchtest.</p>
 <div id="spoolTypePicker" class="form-actions"><button type="button" onclick="selectSpoolType('foreign')">Fremdspule</button><button type="button" class="secondary" onclick="selectSpoolType('bambu')">Bambu-Spule</button></div>
 <div id="foreignForm" hidden><button type="button" class="secondary" onclick="resetSpoolType()">Andere Spulenart wählen</button><div class="form-grid"><div><label for="fNumber">Inventarnummer</label><input id="fNumber" placeholder="z. B. 101 oder F0007" autocomplete="off"></div><div><label for="fManufacturer">Hersteller</label><input id="fManufacturer" placeholder="z. B. Overture" autocomplete="organization"></div><div><label for="fMaterial">Material</label><input id="fMaterial" placeholder="z. B. PLA, PETG, ASA" autocomplete="off"></div></div>
 <div class="form-actions"><button id="saveSpoolButton" onclick="createItem()">Spule speichern</button><button id="cancelEditButton" class="secondary" onclick="cancelEdit()" hidden>Bearbeitung abbrechen</button></div></div>
-<div id="bambuForm" hidden><button type="button" class="secondary" onclick="resetSpoolType()">Andere Spulenart wählen</button><p>Es werden belegte AMS-Slots angezeigt, deren Bambu-Spule noch nicht im Lager gespeichert ist.</p><button class="secondary" onclick="loadBambuCandidates()">AMS-Spulen suchen</button><div id="bambuCandidates" class="match-panel"><p class="muted">Bitte zuerst den H2C mit Bambu Cloud verbinden und die AMS-Daten laden.</p></div></div>
+<div id="bambuForm" hidden><button type="button" class="secondary" onclick="resetSpoolType()">Andere Spulenart wählen</button><p>Es werden belegte AMS-Fächer angezeigt, deren Bambu-Spule noch nicht im Lager gespeichert ist.</p><button class="secondary" onclick="loadBambuCandidates()">AMS-Spulen suchen</button><div id="bambuCandidates" class="match-panel"><p class="muted">Bitte zuerst den H2C mit Bambu Cloud verbinden und die AMS-Daten laden.</p></div></div>
 <button class="secondary" onclick="switchPage('inventory')">Zurück zur Liste</button><p id="inventoryMessage" role="status"></p></section>
 </main>
 <script>
@@ -191,17 +191,17 @@ function renderAms(container,amsData){
   const title=document.createElement("strong");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
   const meta=document.createElement("span");meta.className="ams-meta";
   const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
-  meta.textContent=occupied+" belegte Slots · antippen";
+  meta.textContent=occupied+" belegte Fächer · antippen";
   head.append(title,meta);
   const content=document.createElement("div");content.className="ams-content";content.hidden=true;
-  head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Slots · "+(content.hidden?"antippen":"ausblenden")};
+  head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer · "+(content.hidden?"antippen":"ausblenden")};
   card.append(head,content);
   const grid=document.createElement("div");grid.className="slot-grid";
   (Array.isArray(unit.tray)?unit.tray:[]).forEach((tray,slotIndex)=>{
    const slot=document.createElement("div");slot.className="slot";
    const top=document.createElement("div");top.className="slot-top";
    const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=colorCss(tray.tray_color||tray.cols?.[0]);
-   const name=document.createElement("span");name.textContent="Slot "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
+   const name=document.createElement("span");name.textContent="Fach "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
    top.append(swatch,name);slot.appendChild(top);
    // Show each AMS metadata field separately. Do not collapse the product
    // name/brand into a single fallback chain, which hid useful information.
@@ -234,7 +234,7 @@ async function loadInventoryMatches(id,container){
  try{
   const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
   const invResponse=await fetch("api/inventory");const invData=await invResponse.json();
-  const matches=j.matches||[];status.textContent="AMS-Abgleich · "+matches.length+" Slots";
+  const matches=j.matches||[];status.textContent="AMS-Abgleich · "+matches.length+" Fächer";
   const groups=new Map();
   matches.forEach(slot=>{
    const ams=Number(slot.ams_id)+1;
@@ -248,7 +248,7 @@ async function loadInventoryMatches(id,container){
    }
    const data=groups.get(ams);const row=document.createElement("div");row.className="match-slot";
    const top=document.createElement("div");top.className="match-slot-top";
-   const slotName=document.createElement("strong");slotName.textContent="Slot "+(Number(slot.slot_id)+1);
+   const slotName=document.createElement("strong");slotName.textContent="Fach "+(Number(slot.slot_id)+1);
    const badge=document.createElement("span");badge.className="match-state";
    const detail=document.createElement("p");detail.className="match-slot-detail";
    if(slot.status==="empty"){row.classList.add("is-empty");badge.textContent="LEER";detail.textContent="Leer / nicht belegt";data.empty++}
@@ -358,14 +358,14 @@ async function loadBambuCandidates(){
  try{
   const r=await fetch("api/inventory/bambu-candidates");const j=await r.json();if(!r.ok)throw new Error(j.message||"AMS-Spulen konnten nicht geladen werden.");
   out.replaceChildren();
-  if(!(j.candidates||[]).length){const p=document.createElement("p");p.className="muted";p.textContent="Keine neuen Bambu-Spulen gefunden.";out.appendChild(p);if(j.scan_stats){const d=document.createElement("small");d.textContent="AMS-Suche: "+j.scan_stats.occupied+" belegte Slots · "+j.scan_stats.valid_uuid+" gültige Bambu-Kennungen · "+j.scan_stats.skipped_existing_uuid+" bereits im Lager · "+j.scan_stats.skipped_existing_rfid+" wegen RFID übersprungen · "+j.scan_stats.missing_uuid+" ohne Bambu-Kennung";out.appendChild(d)}return}
+  if(!(j.candidates||[]).length){const p=document.createElement("p");p.className="muted";p.textContent="Keine neuen Bambu-Spulen gefunden.";out.appendChild(p);if(j.scan_stats){const d=document.createElement("small");d.textContent="AMS-Suche: "+j.scan_stats.occupied+" belegte Fächer · "+j.scan_stats.valid_uuid+" gültige Bambu-Kennungen · "+j.scan_stats.skipped_existing_uuid+" bereits im Lager · "+j.scan_stats.skipped_existing_rfid+" wegen RFID übersprungen · "+j.scan_stats.missing_uuid+" ohne Bambu-Kennung";out.appendChild(d)}return}
   j.candidates.forEach(item=>{
    const card=document.createElement("div");card.className="match-row";
    const head=document.createElement("div");head.style.display="flex";head.style.alignItems="center";head.style.gap="12px";
    const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=colorCss(item.color_hex);
    const title=document.createElement("strong");title.textContent=(item.material||"Bambu-Filament")+" · "+(item.official_name||item.name||"Farbe nicht im Katalog");
    head.append(swatch,title);card.appendChild(head);
-   const info=document.createElement("p");info.className="muted";info.textContent="AMS "+(Number(item.ams_id)+1)+" · Slot "+(Number(item.slot_id)+1);card.appendChild(info);
+   const info=document.createElement("p");info.className="muted";info.textContent="AMS "+(Number(item.ams_id)+1)+" · Fach "+(Number(item.slot_id)+1);card.appendChild(info);
    if(item.profile_code){const code=document.createElement("p");code.className="muted";code.textContent="Technische Profilkennung: "+item.profile_code;card.appendChild(code)}
    const colorLabel=document.createElement("p");colorLabel.className="muted";colorLabel.textContent="Offizieller Bambu-Farbname: "+(item.official_name||"Nicht im Bambu-Katalog gefunden");card.appendChild(colorLabel);
    const save=document.createElement("button");save.textContent="Diese Bambu-Spule übernehmen";save.style.marginTop="8px";
