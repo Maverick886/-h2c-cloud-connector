@@ -49,11 +49,33 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(normalize_uid("A1 B2-C3"),"A1B2C3")
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tag_uid":"A1B2C3"}]}]})
         self.assertEqual(matches[0]["match_method"],"rfid")
-    def test_bambu_profile_match(self):
-        fid=self.store.add_filament({"name":"PLA Basic Red","manufacturer":"Bambu Lab","is_bambu":True,"bambu_profile_code":"GFA00"})
-        self.store.add_spool({"filament_id":fid})
-        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA00"}]}]})
-        self.assertEqual(matches[0]["match_method"],"bambu_profile")
+    def test_bambu_profile_variant_color_match(self):
+        self.store.add_bambu_spool({"name":"PLA Matte Elfenbeinweiß","color_name":"Elfenbeinweiß","material":"PLA Matte",
+            "color_hex":"FFFFFFFF","bambu_profile_code":"GFA01","bambu_variant_code":"W2"})
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA01",
+            "tray_id_name":"GFA01-W2","tray_color":"FFFFFFFF"}]}]})
+        self.assertEqual(matches[0]["match_method"],"bambu_profile_variant_color")
+        self.assertEqual(matches[0]["spool"]["color_name"],"Elfenbeinweiß")
+
+    def test_duplicate_bambu_spools_fail_closed_as_ambiguous(self):
+        data={"name":"PLA Matte Elfenbeinweiß","color_name":"Elfenbeinweiß","material":"PLA Matte",
+              "color_hex":"FFFFFFFF","bambu_profile_code":"GFA01","bambu_variant_code":"W2"}
+        self.store.add_bambu_spool(data)
+        self.store.add_bambu_spool(data)
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA01",
+            "tray_id_name":"GFA01-W2","tray_color":"FFFFFFFF"}]}]})
+        self.assertEqual(matches[0]["status"],"ambiguous")
+
+    def test_manual_slot_assignment_precedes_inference(self):
+        data={"name":"PLA Matte Elfenbeinweiß","color_name":"Elfenbeinweiß","material":"PLA Matte",
+              "color_hex":"FFFFFFFF","bambu_profile_code":"GFA01","bambu_variant_code":"W2"}
+        self.store.add_bambu_spool(data)
+        second=self.store.add_bambu_spool(data)
+        self.store.assign("printer-1","0","1",second)
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA01",
+            "tray_id_name":"GFA01-W2","tray_color":"FFFFFFFF"}]}]})
+        self.assertEqual(matches[0]["spool"]["id"],second)
+        self.assertEqual(matches[0]["match_method"],"manual_assignment")
     def test_bambu_tray_uuid_exact_match(self):
         fid=self.store.add_filament({"name":"Bambu PLA Matte","manufacturer":"Bambu Lab","is_bambu":True})
         self.store.add_spool({"filament_id":fid,"bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"})
@@ -100,7 +122,7 @@ class InventoryTests(unittest.TestCase):
         self.store.add_bambu_spool(data)
         self.store.add_bambu_spool(data)
         self.assertEqual(len(self.store.spools()),2)
-        self.assertEqual(sum(bool(x["bambu_profile_code"]) for x in self.store.spools()),1)
+        self.assertEqual(sum(bool(x["bambu_profile_code"]) for x in self.store.spools()),2)
 
 if __name__=="__main__":
     unittest.main()
