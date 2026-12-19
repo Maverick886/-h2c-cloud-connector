@@ -26,7 +26,7 @@ TOKEN_FILE = DATA_DIR / "bambu_token.json"
 PENDING_LOGIN = {}
 TELEMETRY = {}
 USER_AGENT = "H2C-Filament-Manager/1.0.0"
-INVENTORY = InventoryStore(str(DATA_DIR / "roger_inventory.db"))
+INVENTORY = InventoryStore(str(DATA_DIR / "filament_inventory.db"))
 
 
 def load_token():
