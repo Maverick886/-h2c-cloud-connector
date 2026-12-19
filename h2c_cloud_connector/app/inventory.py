@@ -35,6 +35,8 @@ class InventoryStore:
               remaining_weight REAL NOT NULL DEFAULT 1000,
               rfid_uid TEXT UNIQUE,
               bambu_tray_uuid TEXT UNIQUE,
+              bambu_profile_code TEXT,
+              bambu_variant_code TEXT NOT NULL DEFAULT '',
               notes TEXT NOT NULL DEFAULT '',
               active INTEGER NOT NULL DEFAULT 1,
               created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -53,6 +55,13 @@ class InventoryStore:
             columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
             if "bambu_tray_uuid" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
+            if "bambu_profile_code" not in columns:
+                db.execute("ALTER TABLE spools ADD COLUMN bambu_profile_code TEXT")
+            if "bambu_variant_code" not in columns:
+                db.execute("ALTER TABLE spools ADD COLUMN bambu_variant_code TEXT NOT NULL DEFAULT ''")
+            db.execute("""UPDATE spools SET bambu_profile_code=(
+                SELECT bambu_profile_code FROM filaments WHERE filaments.id=spools.filament_id
+                ) WHERE bambu_profile_code IS NULL""")
     def connect(self):
         db=sqlite3.connect(self.path, timeout=10)
         db.row_factory=sqlite3.Row
@@ -64,7 +73,8 @@ class InventoryStore:
     def spools(self):
         with self.connect() as db:
             return [dict(r) for r in db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
-              f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu, f.bambu_profile_code
+              f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu,
+              COALESCE(s.bambu_profile_code, f.bambu_profile_code) AS bambu_profile_code, s.bambu_variant_code
               FROM spools s JOIN filaments f ON f.id=s.filament_id
               WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")]
     def create_item(self, data):
@@ -160,7 +170,8 @@ class InventoryStore:
         tray_uuid=normalize_uid(data.get("bambu_tray_uuid"))
         rfid_uid=normalize_uid(data.get("rfid_uid"))
         series=str(data.get("series","")).strip()
-        profile=str(data.get("bambu_profile_code","")).strip() or None
+        profile=str(data.get("bambu_profile_code","")).strip().upper() or None
+        variant=str(data.get("bambu_variant_code","")).strip().upper()
         if not name or not material:
             raise InventoryError("Bambu-Filamentname oder Material fehlt.")
         if tray_uuid:
@@ -176,17 +187,13 @@ class InventoryStore:
                 if existing:
                     raise InventoryError("Diese RFID-Spule ist bereits im Filamentlager.")
         with self.connect() as db:
-            # Profile codes identify filament types, not always individual physical rolls.
-            # Store them on the filament only when not already used; tray_uuid identifies the roll.
-            profile_to_store=profile
-            if profile and db.execute("SELECT 1 FROM filaments WHERE bambu_profile_code=?",(profile,)).fetchone():
-                profile_to_store=None
-            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,series,bambu_profile_code,is_bambu)
-                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,?,1)""",
-                           (name,material,color_name,color_hex,series,profile_to_store))
+            # Product identity belongs on each physical spool, not a unique filament row.
+            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,series,is_bambu)
+                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,1)""",
+                           (name,material,color_name,color_hex,series))
             fid=cur.lastrowid
-            spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid)
-                                VALUES(?,?,?)""",(fid,rfid_uid,tray_uuid))
+            spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid,bambu_profile_code,bambu_variant_code)
+                                VALUES(?,?,?,?,?)""",(fid,rfid_uid,tray_uuid,profile,variant))
             return spool.lastrowid
 
     def add_filament(self, data):
@@ -224,6 +231,9 @@ class InventoryStore:
         spools=self.spools()
         result=[]
         units=ams_data.get("ams",[]) if isinstance(ams_data,dict) else []
+        with self.connect() as db:
+            assignments={(r["ams_id"],r["slot_id"]):r["spool_id"] for r in db.execute(
+                "SELECT ams_id,slot_id,spool_id FROM slot_assignments WHERE device_id=?",(device,))}
         for ui,unit in enumerate(units if isinstance(units,list) else []):
             if not isinstance(unit,dict): continue
             for si,tray in enumerate(unit.get("tray") or []):
@@ -231,41 +241,48 @@ class InventoryStore:
                 aid=str(unit.get("id",ui)); sid=str(tray.get("id",si))
                 uid=normalize_uid(tray.get("tag_uid"))
                 tray_uuid=normalize_uid(tray.get("tray_uuid"))
-                code=str(tray.get("tray_info_idx") or "").strip()
+                code=str(tray.get("tray_info_idx") or "").strip().upper()
+                raw_name=str(tray.get("tray_id_name") or "").strip()
+                variant=raw_name.rsplit("-",1)[-1].upper() if "-" in raw_name else ""
+                color_hex=_normalize_color(tray.get("tray_color") or ((tray.get("cols") or [""])[0]))
                 item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"tray_uuid":tray_uuid,
-                      "profile_code":code or None,"status":"unmatched","spool":None}
+                      "profile_code":code or None,"variant_code":variant or None,
+                      "status":"unmatched","spool":None}
                 if tray.get("state")==9:
                     item["status"]="empty"; result.append(item); continue
-                match=None
-                method=None
-                # A physical Bambu tray UUID is authoritative. Never fall back to another spool.
-                if tray_uuid:
-                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_tray_uuid")==tray_uuid]
-                    if len(hits)==1:
-                        match=hits[0]; method="bambu_tray_uuid"
-                    elif len(hits)>1:
-                        item["status"]="ambiguous"
-                # RFID is only a fallback for non-Bambu / third-party spools when no Bambu tray UUID exists.
-                elif uid:
+                match=None; method=None
+                # Explicit user assignment wins over inferred matches.
+                assigned_id=assignments.get((aid,sid))
+                if assigned_id:
+                    match=next((s for s in spools if s.get("id")==assigned_id),None)
+                    if match: method="manual_assignment"
+                # RFID identifies a physical roll; tray UUID remains supplemental metadata.
+                if not match and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
-                    if len(hits)==1:
-                        match=hits[0]; method="rfid"
-                    elif len(hits)>1:
-                        item["status"]="ambiguous"
-                # An explicitly saved profile mapping is a deliberate user choice,
-                # not an inferred physical identity. Use it only when no tray UUID
-                # exists and no physical RFID match was found.
-                if not match and not tray_uuid and code and item["status"]!="ambiguous":
-                    hits=[s for s in spools if s.get("bambu_profile_code")==code]
-                    if len(hits)==1:
-                        match=hits[0]; method="bambu_profile"
-                    elif len(hits)>1:
-                        item["status"]="ambiguous"
+                    if len(hits)==1: match=hits[0]; method="rfid"
+                    elif len(hits)>1: item["status"]="ambiguous"
+                if not match and item["status"]!="ambiguous" and code:
+                    candidates=[s for s in spools
+                                if str(s.get("bambu_profile_code") or "").upper()==code]
+                    if variant:
+                        exact=[s for s in candidates if str(s.get("bambu_variant_code") or "").upper()==variant]
+                        if exact: candidates=exact
+                    if color_hex:
+                        exact=[s for s in candidates if _normalize_color(s.get("color_hex"))==color_hex]
+                        if exact: candidates=exact
+                    if len(candidates)==1: match=candidates[0]; method="bambu_profile_variant_color"
+                    elif len(candidates)>1: item["status"]="ambiguous"
                 if match:
                     item["status"]="matched"; item["match_method"]=method
                     item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
                 result.append(item)
         return result
+
+def _normalize_color(value):
+    """Normalize AMS/catalog colors to uppercase RRGGBB; ignore alpha."""
+    raw=str(value or "").strip().lstrip("#").upper()
+    if len(raw)==8: raw=raw[:6]
+    return raw if re.fullmatch(r"[0-9A-F]{6}",raw) else None
 
 def normalize_uid(value: Any):
     if not isinstance(value,str): return None
