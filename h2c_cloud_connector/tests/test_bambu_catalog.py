@@ -31,7 +31,9 @@ class BambuCatalogTests(unittest.TestCase):
         expected = {"color_name": "Elfenbeinweiß", "material": "PLA Matte"}
         item = resolve_bambu_color("A01-W2", "GFA01", "W2", "FFFFFFFF", {},
                                    {("GFA01", "W2"): expected})
-        self.assertEqual(item, expected)
+        self.assertEqual(item["color_name"], expected["color_name"])
+        self.assertEqual(item["color_name_original"], expected["color_name"])
+        self.assertEqual(item["material"], expected["material"])
 
     def test_unknown_variant_returns_no_guessed_name(self):
         self.assertIsNone(resolve_bambu_color("UNKNOWN-X1", "GFA00", "X1",
