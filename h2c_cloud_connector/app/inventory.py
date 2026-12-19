@@ -8,7 +8,7 @@ class InventoryError(ValueError):
     pass
 
 class InventoryStore:
-    def __init__(self, path: str = "/data/roger_inventory.db"):
+    def __init__(self, path: str = "/data/filament_inventory.db"):
         self.path = path
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
