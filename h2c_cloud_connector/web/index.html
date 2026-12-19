@@ -265,9 +265,116 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--accent);border-c
  .pill{align-self:flex-start}
 }
 
+
+/* ── STRUCTURAL RED-CARBON COCKPIT ── */
+:root{--accent:#ff202a;--bg:#050607;--panel:#101315;--panel2:#171b1e;--line:#45494c;--muted:#aeb3b7;--green:#57e0a1;--amber:#ffc45f}
+html,body{background:#050607!important}
+body{
+ background:
+  radial-gradient(ellipse at 50% 12%,#431015 0,transparent 34%),
+  repeating-linear-gradient(128deg,#ffffff0a 0 1px,transparent 1px 3px),
+  repeating-linear-gradient(42deg,#ffffff05 0 1px,transparent 1px 6px),
+  linear-gradient(160deg,#111416,#030405 70%)!important;
+ color:#f4f5f6;
+}
+main{max-width:1180px;padding:0 16px 58px}
+.cockpit-header{display:block;position:relative;margin:0 -16px 16px;padding:0 16px 14px;overflow:hidden;border-bottom:1px solid #7e2027;background:linear-gradient(180deg,#0d0f11,#050607)}
+.cockpit-topline{min-height:64px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 4px;border-bottom:1px solid #4d171c;background:repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 4px)}
+.cockpit-topline .eyebrow{color:#ff4650;letter-spacing:.22em;font-size:.68rem}
+.cockpit-topline .brand{font-weight:950;letter-spacing:.12em;font-style:italic;font-size:1.08rem}
+.cockpit-topline .brand em{color:#ff303a;font-style:italic}
+.cockpit-topline .pill{margin-left:auto}
+.car-nose{height:170px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#7d0b13aa,transparent 50%),linear-gradient(180deg,#070809,#151719 48%,#030405);border-bottom:1px solid #66141b}
+.car-nose:before,.car-nose:after{content:"";position:absolute;top:0;bottom:0;width:18%;background:repeating-linear-gradient(135deg,#ffffff0a 0 1px,transparent 1px 4px);opacity:.7}
+.car-nose:before{left:0;clip-path:polygon(0 0,100% 0,60% 100%,0 100%)}
+.car-nose:after{right:0;clip-path:polygon(0 0,100% 0,100% 100%,40% 100%)}
+.car-nose svg{position:relative;z-index:1;width:100%;height:100%;filter:drop-shadow(0 5px 15px #ff101d55)}
+.car-glow{position:absolute;bottom:0;left:8%;right:8%;height:2px;background:#ff2633;box-shadow:0 0 12px 3px #ff263388}
+.cockpit-status{display:flex;align-items:center;gap:18px;padding:12px 10px 4px;background:linear-gradient(90deg,#090b0c,#1b1e20,#090b0c);border-bottom:1px solid #33383a}
+.cockpit-status span{display:flex;align-items:center;gap:9px;color:#e8eaeb;font-size:1rem}
+.cockpit-status small{display:block;color:#aab0b3;font-size:.72rem}
+.cockpit-status .status-link{color:#53e28b}
+.cockpit-status .status-link b,.cockpit-status .status-printer b{color:#f3f4f5}
+.status-divider{height:34px;width:1px;background:#555}
+.cockpit-status .status-bars{margin-left:auto;color:#ff2732;font-size:2rem;font-weight:900;letter-spacing:-.12em}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.nav button{margin:0;width:100%;min-height:58px;padding:12px 8px;font-size:.76rem}
+button{border:1px solid #ff303a;border-radius:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));background:linear-gradient(145deg,#fa303a,#8e0710 90%);color:#fff;font-weight:950;letter-spacing:.1em;box-shadow:inset 0 1px #ffffff55,0 0 14px #ff182a22,0 8px 18px #000b}
+button.secondary{background:linear-gradient(145deg,#34393c,#090b0d);border-color:#9ca1a4;color:#f2f3f4;box-shadow:inset 0 1px #ffffff35,0 7px 16px #000a}
+.nav button.active{background:linear-gradient(145deg,#ff3944,#a90813);outline:1px solid #ff5b64;outline-offset:3px;color:#fff}
+section{position:relative;overflow:hidden;border-radius:2px;border:1px solid #555b5e;background:linear-gradient(145deg,#202426eF,#0a0c0e 70%),repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 4px);box-shadow:0 16px 38px #000c,inset 0 1px #ffffff14}
+section:before{width:160px;height:4px;background:linear-gradient(90deg,#ff2633,#ff263300);box-shadow:0 0 14px #ff263388}
+h1,h2,h3{text-transform:uppercase;letter-spacing:.1em;font-weight:950}
+h1{font-style:italic;font-size:1.7rem}
+h2{font-style:italic;font-size:1.05rem}
+.toolbar{padding:12px 0;border-top:1px solid #3b4144;border-bottom:1px solid #3b4144}
+.toolbar button{min-width:145px}
+.ams-unit{display:inline-block;vertical-align:top;width:calc(50% - 9px);margin:14px 12px 8px 0;padding:13px;border:1px solid #ff343d;border-radius:2px;background:repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 4px),linear-gradient(145deg,#191d20,#080a0b);box-shadow:0 0 16px #ff172022,inset 0 1px #ffffff14}
+.ams-unit:nth-of-type(even){margin-right:0}
+.ams-head{min-height:66px;padding:13px 14px;border:1px solid #6c7377;background:linear-gradient(110deg,#303639,#0c0f11);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%);color:#f5f6f7}
+.ams-head strong{font-size:1.18rem;font-style:italic}
+.ams-meta{color:#b7bdc1}
+.ams-content{padding-top:12px}
+.slot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.slot{padding:11px;border:1px solid #4a5155;border-left:3px solid #ff303a;border-radius:1px;background:linear-gradient(145deg,#202528,#0a0c0e);box-shadow:inset 0 1px #ffffff0d}
+.slot-top{font-size:.92rem}
+.swatch{width:28px;height:28px;border-radius:1px;border:1px solid #e6e8e8;box-shadow:0 0 8px #fff3}
+.match-panel{border:1px solid #5b6266;border-radius:2px;background:linear-gradient(145deg,#1b2022,#090b0c)}
+.match-ams-group{display:inline-block;vertical-align:top;width:calc(50% - 9px);margin:10px 12px 8px 0;padding:12px;border:1px solid #ff303a;border-radius:2px;background:repeating-linear-gradient(135deg,#ffffff08 0 1px,transparent 1px 4px),#101315;box-shadow:0 0 15px #ff172022}
+.match-ams-group:nth-child(even){margin-right:0}
+.match-ams-heading{border-bottom:1px solid #853039;color:#fff}
+.match-slot{border-radius:1px;background:#0a0d0f;border-color:#42494d}
+.match-state{border-radius:0}
+.metric{border-radius:1px;border:1px solid #565d61;background:linear-gradient(145deg,#252a2d,#0a0c0e)}
+.progress{border-radius:0;background:#34393d}.progress span{background:linear-gradient(90deg,#a80812,#ff303a);box-shadow:0 0 10px #ff303a}
+input,select,textarea{border-radius:0;background:#080a0c;border-color:#656d70}
+.inventory-toolbar{border-bottom:1px solid #6a2028;padding-bottom:14px}
+.inventory-table th{color:#ff737a;border-color:#6b242b}
+.inventory-table td{border-color:#343a3d}
+.material-chip{border-color:#a63840;color:#ffb5ba}
+@media(max-width:700px){
+ main{padding:0 10px 36px}
+ .cockpit-header{margin:0 -10px 12px;padding:0 10px 12px}
+ .cockpit-topline{gap:7px;padding:8px 2px}
+ .cockpit-topline .eyebrow{font-size:.57rem}
+ .cockpit-topline .brand{font-size:.9rem}
+ .cockpit-topline .pill{margin-left:0}
+ .car-nose{height:120px}
+ .cockpit-status{gap:8px;padding:9px 3px}
+ .cockpit-status span{font-size:.8rem;gap:5px}
+ .cockpit-status small{font-size:.62rem}
+ .cockpit-status .status-bars{font-size:1.45rem}
+ .nav{gap:6px;margin:12px 0 16px}
+ .nav button{font-size:.63rem;min-height:54px;padding:9px 5px;letter-spacing:.04em}
+ section{padding:14px}
+ .ams-unit,.match-ams-group{display:block;width:100%;margin:12px 0}
+ .slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar{align-items:stretch;flex-direction:column}
+ .toolbar button{width:100%;max-width:none}
+}
+@media(max-width:380px){.slot-grid{grid-template-columns:1fr}.cockpit-status .status-bars{display:none}}
+
 </style></head>
 <body><main>
-<header><div><div class="eyebrow">H2C · FILAMENTVERWALTUNG FÜR DEN H2C</div><div class="brand">H2C FILAMENTVERWALTUNG</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
+<header class="cockpit-header">
+ <div class="cockpit-topline"><span class="eyebrow">H2C · PERFORMANCE FILAMENT CONTROL</span><span class="brand">H2C <em>FILAMENTVERWALTUNG</em></span><span class="pill" id="topState">Verbindung wird geprüft</span></div>
+ <div class="car-nose" aria-hidden="true">
+  <svg viewBox="0 0 900 210" role="presentation" focusable="false">
+   <defs><linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#34383a"/><stop offset=".45" stop-color="#101214"/><stop offset="1" stop-color="#030405"/></linearGradient><linearGradient id="lamp" x1="0" x2="1"><stop stop-color="#ffb5b5"/><stop offset=".45" stop-color="#ff1d2b"/><stop offset="1" stop-color="#8b0009"/></linearGradient></defs>
+   <path d="M75 26 L240 8 355 24 450 78 545 24 660 8 825 26 900 98 830 166 640 186 520 156 450 178 380 156 260 186 70 166 0 98Z" fill="url(#hood)" stroke="#4a4e50" stroke-width="3"/>
+   <path d="M240 8 L355 24 450 78 545 24 660 8 580 92 450 112 320 92Z" fill="#171a1c" stroke="#65696b" stroke-width="2"/>
+   <path d="M72 76 L205 54 305 88 250 112 112 106Z" fill="#050607" stroke="#ff2633" stroke-width="4"/>
+   <path d="M828 76 L695 54 595 88 650 112 788 106Z" fill="#050607" stroke="#ff2633" stroke-width="4"/>
+   <path d="M95 83 L205 64 278 89 245 98 130 98Z" fill="url(#lamp)"/>
+   <path d="M805 83 L695 64 622 89 655 98 770 98Z" fill="url(#lamp)"/>
+   <path d="M305 90 L450 114 595 90 560 154 450 178 340 154Z" fill="#080a0b" stroke="#44494b" stroke-width="2"/>
+   <path d="M450 115 L450 172 M350 142 L450 155 550 142" stroke="#ff2633" stroke-width="2" fill="none" opacity=".9"/>
+   <path d="M30 132 L190 164 280 172 M870 132 L710 164 620 172" stroke="#ff2633" stroke-width="3" fill="none"/>
+  </svg>
+  <div class="car-glow"></div>
+ </div>
+ <div class="cockpit-status"><span class="status-link">● <b>H2C + 2 × AMS</b><small>Systemverbindung</small></span><span class="status-divider"></span><span class="status-printer">▣ <b>H2C</b><small>Bambu Lab</small></span><span class="status-bars">///</span></div>
+</header>
 <nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Übersicht</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
 <section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Übersicht</h1></div>
 <div id="login"><label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
