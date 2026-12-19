@@ -1,0 +1,34 @@
+import tempfile
+import unittest
+from pathlib import Path
+from app.inventory import InventoryStore, normalize_uid, InventoryError
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.store=InventoryStore(str(Path(self.tmp.name)/"inventory.db"))
+    def tearDown(self):
+        self.tmp.cleanup()
+    def test_inventory_number_and_spool(self):
+        fid=self.store.add_filament({"inventory_number":"101","manufacturer":"Test","name":"PLA Black","material":"PLA"})
+        sid=self.store.add_spool({"filament_id":fid,"initial_weight":1000,"remaining_weight":750})
+        self.assertEqual(self.store.spools()[0]["id"],sid)
+        self.assertEqual(self.store.spools()[0]["remaining_weight"],750)
+    def test_rfid_exact_match(self):
+        fid=self.store.add_filament({"name":"Bambu PLA Basic","manufacturer":"Bambu Lab","is_bambu":True})
+        self.store.add_spool({"filament_id":fid,"rfid_uid":"A1:B2:C3"})
+        self.assertEqual(normalize_uid("A1 B2-C3"),"A1B2C3")
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tag_uid":"A1B2C3"}]}]})
+        self.assertEqual(matches[0]["match_method"],"rfid")
+    def test_bambu_profile_match(self):
+        fid=self.store.add_filament({"name":"PLA Basic Red","manufacturer":"Bambu Lab","is_bambu":True,"bambu_profile_code":"GFA00"})
+        self.store.add_spool({"filament_id":fid})
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA00"}]}]})
+        self.assertEqual(matches[0]["match_method"],"bambu_profile")
+    def test_invalid_weight_rejected(self):
+        fid=self.store.add_filament({"name":"PLA"})
+        with self.assertRaises(InventoryError):
+            self.store.add_spool({"filament_id":fid,"initial_weight":500,"remaining_weight":600})
+
+if __name__=="__main__":
+    unittest.main()
