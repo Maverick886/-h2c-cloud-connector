@@ -262,8 +262,8 @@ class InventoryStore:
                     if len(hits)==1: match=hits[0]; method="rfid"
                     elif len(hits)>1: item["status"]="ambiguous"
                 if not match and item["status"]!="ambiguous" and code:
-                    candidates=[s for s in spools if s.get("is_bambu")
-                                and str(s.get("bambu_profile_code") or "").upper()==code]
+                    candidates=[s for s in spools
+                                if str(s.get("bambu_profile_code") or "").upper()==code]
                     if variant:
                         exact=[s for s in candidates if str(s.get("bambu_variant_code") or "").upper()==variant]
                         if exact: candidates=exact
