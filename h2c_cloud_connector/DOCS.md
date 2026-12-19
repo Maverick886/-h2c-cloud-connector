@@ -28,3 +28,11 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 1. Im Home Assistant Add-on-Store das Repository aktualisieren.
 2. Add-on auf die neue Version aktualisieren und neu starten.
 3. Im Add-on die Ansichten **Cockpit**, **Filamentlager** und **Spule anlegen** verwenden.
+
+
+## Spulen bearbeiten und löschen (1.2.0)
+
+- In der Filamentlager-Liste kann jede Spule über **Bearbeiten** geändert werden.
+- Bearbeitet werden Nummer, Hersteller und Material.
+- **Löschen** fragt vor der endgültigen Entfernung nach.
+- Beim Löschen werden die Spule, ihr nicht mehr verwendeter Filament-Stammdatensatz und alle manuellen AMS-Slot-Zuordnungen entfernt.
