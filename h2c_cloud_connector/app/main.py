@@ -204,12 +204,7 @@ class Handler(BaseHTTPRequestHandler):
                     "slots": [{"ams_id": str(unit.get("id", index)),
                                "slot_ids": [str(t.get("id", ti)) for ti, t in enumerate(unit.get("tray") or [])
                                             if isinstance(t, dict)],
-                               "slot_data": [{key: tray.get(key) for key in (
-                                   "id", "tray_type", "tray_sub_brands", "tray_id_name",
-                                   "tray_color", "cols", "tag_uid", "tray_uuid", "tray_weight",
-                                   "remain", "state", "tray_info_idx", "setting_id", "ctype",
-                                   "tray_diameter", "nozzle_temp_min", "nozzle_temp_max"
-                               ) if key in tray}
+                               "slot_data": [dict(tray)
                                    for tray in (unit.get("tray") or []) if isinstance(tray, dict)]}
                               for index, unit in enumerate(units) if isinstance(unit, dict)]})
             try:
