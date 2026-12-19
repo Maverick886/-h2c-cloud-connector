@@ -202,7 +202,7 @@ async function loadInventoryMatches(id,container){
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
    const d=document.createElement("p");
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent="Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
+   else if(slot.status==="matched"){d.textContent=slot.spool.is_bambu?"Automatisch erkannt: "+(slot.spool.name||"Bambu-Spule")+" · "+slot.spool.material+(slot.spool.series?" · "+slot.spool.series:""):"Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
    else{d.textContent="Profilkennung "+(slot.profile_code||"nicht verfügbar")+" ist noch keiner Spule zugeordnet.";d.className="match-warn"}
    row.appendChild(d);
    if(slot.status!=="empty"&&slot.status!=="matched"&&slot.profile_code){
