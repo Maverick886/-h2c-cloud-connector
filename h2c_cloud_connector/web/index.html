@@ -215,7 +215,7 @@ function renderAms(container,amsData){
   const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
   meta.textContent=occupied+" belegte Fächer · ausblenden";
   head.append(title,meta);
-  const content=document.createElement("div");content.className="ams-content";content.hidden=true;
+  const content=document.createElement("div");content.className="ams-content";content.hidden=false;
   head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer · "+(content.hidden?"antippen":"ausblenden")};
   card.append(head,content);
   const grid=document.createElement("div");grid.className="slot-grid";
