@@ -97,12 +97,20 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(matches[0]["status"],"matched")
         self.assertEqual(matches[0]["spool"]["inventory_number"],"102")
         self.assertEqual(matches[0]["match_method"],"bambu_profile_variant_color")
-    def test_profile_code_cannot_be_assigned_twice(self):
+    def test_profile_code_cannot_be_assigned_twice_to_foreign_spools(self):
         first=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
         second=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
         self.store.map_profile_code(first,"Pa304e06")
         with self.assertRaises(InventoryError):
             self.store.map_profile_code(second,"Pa304e06")
+
+    def test_same_profile_code_is_allowed_on_multiple_native_bambu_spools(self):
+        data={"name":"PLA Basic Rot","material":"PLA","series":"Basic","bambu_profile_code":"GFA00"}
+        first=self.store.add_bambu_spool(data)
+        second=self.store.add_bambu_spool(data)
+        self.store.map_profile_code(first,"GFA00")
+        self.store.map_profile_code(second,"GFA00")
+        self.assertEqual(sum(x["bambu_profile_code"]=="GFA00" for x in self.store.spools()),2)
     def test_invalid_weight_rejected(self):
         fid=self.store.add_filament({"name":"PLA"})
         with self.assertRaises(InventoryError):
