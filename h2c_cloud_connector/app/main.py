@@ -185,21 +185,24 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/inventory/item":
                 sid=INVENTORY.create_item(data)
                 self._send(201,{"status":"ok","id":sid}); return
+            if path == "/api/inventory/update":
+                sid=int(data.get("id",0))
+                INVENTORY.update_item(sid,data)
+                self._send(200,{"status":"ok","message":"Spule wurde aktualisiert."}); return
+            if path == "/api/inventory/delete":
+                sid=int(data.get("id",0))
+                INVENTORY.delete_item(sid)
+                self._send(200,{"status":"ok","message":"Spule wurde gelöscht."}); return
+            if path == "/api/inventory/profile-map":
+                sid=int(data.get("spool_id",0))
+                INVENTORY.map_profile_code(sid,data.get("profile_code"))
+                self._send(200,{"status":"ok","message":"Profilkennung wurde dauerhaft zugeordnet."}); return
             if path == "/api/inventory/filament":
                 fid=INVENTORY.add_filament(data)
                 self._send(201,{"status":"ok","id":fid}); return
             if path == "/api/inventory/spool":
                 sid=INVENTORY.add_spool(data)
                 self._send(201,{"status":"ok","id":sid}); return
-            if path == "/api/inventory/assign":
-                serial=str(data.get("device_id","")).strip()
-                ams=str(data.get("ams_id","")).strip(); slot=str(data.get("slot_id","")).strip()
-                if not serial or len(serial)>64 or not ams.isdigit() or not slot.isdigit(): raise ValueError("Drucker, AMS oder Slot ist ungültig.")
-                INVENTORY.assign(serial,ams,slot,int(data.get("spool_id",0)))
-                self._send(200,{"status":"ok","message":"Slot-Zuordnung gespeichert."}); return
-            if path == "/api/inventory/unassign":
-                INVENTORY.unassign(str(data.get("device_id","")),str(data.get("ams_id","")),str(data.get("slot_id","")))
-                self._send(200,{"status":"ok","message":"Slot-Zuordnung entfernt."}); return
             if path == "/api/auth/logout":
                 if CONFIG_TOKEN:
                     raise ValueError("Das Token ist in der Add-on-Konfiguration hinterlegt. Entferne es dort, um dich abzumelden.")

@@ -66,9 +66,38 @@ label{color:#d7dbd0;font-size:.92rem}.nav{display:flex;gap:8px;flex-wrap:wrap;ma
 .inventory-count{font-size:.8rem;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
 .inventory-table{width:100%;border-collapse:collapse}.inventory-table th{text-align:left;color:#b8c0aa;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;padding:13px 10px;border-bottom:1px solid #555c4b}
 .inventory-table td{padding:15px 10px;border-bottom:1px solid #34393a;font-size:.94rem}.inventory-table tr:hover td{background:#252a20}
-.number-cell{font-weight:900;color:var(--accent);letter-spacing:.06em}.material-chip{display:inline-block;border:1px solid #69704e;color:#e5efb9;padding:4px 8px;font-size:.75rem;letter-spacing:.08em}
+.number-cell{font-weight:900;color:var(--accent);letter-spacing:.06em}.action-cell button{width:auto;margin:2px;padding:8px 10px;font-size:.7rem}.delete-btn{background:#3a2020;color:#ffb6ae;border:1px solid #88433d}.material-chip{display:inline-block;border:1px solid #69704e;color:#e5efb9;padding:4px 8px;font-size:.75rem;letter-spacing:.08em}
 .empty-state{border:1px dashed #596047;border-radius:3px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.form-actions{max-width:420px}
-@media(max-width:600px){.form-grid{grid-template-columns:1fr}.inventory-table th,.inventory-table td{padding:12px 6px;font-size:.82rem}}</style></head>
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.inventory-table th,.inventory-table td{padding:12px 6px;font-size:.82rem}}
+/* Lamborghini-inspired control surfaces */
+button{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid #d7ff00;border-radius:2px;
+ background:linear-gradient(135deg,#eaff65 0%,#d7ff00 48%,#a8c900 100%);
+ color:#101307;font-weight:900;letter-spacing:.09em;text-transform:uppercase;
+ box-shadow:0 0 0 1px #d7ff0020 inset,0 5px 16px #0008;
+ clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px));
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+button:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 25%,#fff8 48%,transparent 65%);transform:translateX(-130%);transition:transform .45s ease}
+button:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 0 18px #d7ff0055,0 7px 18px #0009}
+button:hover:before{transform:translateX(130%)}
+button:active{transform:translateY(0) scale(.985)}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button:disabled{filter:grayscale(.7);box-shadow:none;transform:none}
+button.secondary{
+ border:1px solid #70786a;background:linear-gradient(145deg,#343a35,#191d1b);
+ color:#e7eddf;box-shadow:0 0 0 1px #ffffff08 inset,0 5px 14px #0007;
+}
+button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow:0 0 14px #d7ff0030,0 7px 18px #0009}
+.inventory-table .action-cell{white-space:nowrap}
+.inventory-table .action-cell button{width:auto;margin:3px;padding:9px 12px;font-size:.68rem}
+.inventory-table .action-cell .edit-btn{border-color:#9da78c;background:linear-gradient(145deg,#41483e,#252a24);color:#eff5e4}
+.inventory-table .action-cell .delete-btn{border:1px solid #9a4941;background:linear-gradient(145deg,#542a27,#281817);color:#ffc0b8;box-shadow:0 4px 12px #0008}
+.inventory-table .action-cell .delete-btn:hover{border-color:#ff7468;color:#fff;box-shadow:0 0 15px #ff4d4038}
+@media(max-width:600px){.inventory-table .action-cell button{padding:8px 9px;font-size:.62rem}}
+
+</style></head>
 <body><main>
 <header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
 <nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Cockpit</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
@@ -81,10 +110,10 @@ label{color:#d7dbd0;font-size:.92rem}.nav{display:flex;gap:8px;flex-wrap:wrap;ma
 <section id="page-inventory" class="page"><div class="inventory-toolbar"><div><div class="eyebrow">LOCAL SPOOL DATABASE</div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div><button style="width:auto" onclick="switchPage('create')">＋ Neu</button></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
 <section id="page-create" class="page"><div class="eyebrow">NEW SPOOL REGISTRATION</div><h1>Spule anlegen</h1><p>Ein Datensatz pro physischer Spule. Nummer, Hersteller und Material – mehr brauchst du jetzt nicht.</p>
 <div class="form-grid"><div><label for="fNumber">Nummer</label><input id="fNumber" placeholder="z. B. 101 oder F0007" autocomplete="off"></div><div><label for="fManufacturer">Hersteller</label><input id="fManufacturer" placeholder="z. B. Bambu Lab / Overture" autocomplete="organization"></div><div><label for="fMaterial">Material</label><input id="fMaterial" placeholder="z. B. PLA, PETG, ASA" autocomplete="off"></div></div>
-<div class="form-actions"><button onclick="createItem()">Spule speichern</button><button class="secondary" onclick="switchPage('inventory')">Zurück zur Liste</button></div><p id="inventoryMessage" role="status"></p></section>
+<div class="form-actions"><button id="saveSpoolButton" onclick="createItem()">Spule speichern</button><button id="cancelEditButton" class="secondary" onclick="cancelEdit()" hidden>Bearbeitung abbrechen</button><button class="secondary" onclick="switchPage('inventory')">Zurück zur Liste</button></div><p id="inventoryMessage" role="status"></p></section>
 </main>
 <script>
-let challenge="";let lastDiagnostics="";
+let challenge="";let lastDiagnostics="";let editingSpoolId=null;
 function showConnected(connected){
  document.getElementById("login").hidden=connected;
  document.getElementById("verify").hidden=true;
@@ -159,27 +188,27 @@ function renderAms(container,amsData){
 async function loadInventoryMatches(id,container){
  container.querySelectorAll(".match-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel";
- const title=document.createElement("h3");title.textContent="H2C Filament Manager · Filament-Zuordnung";panel.appendChild(title);
- const status=document.createElement("p");status.textContent="Prüfe lokale Filamentdatenbank …";panel.appendChild(status);container.appendChild(panel);
+ const title=document.createElement("h3");title.textContent="Automatische Filamenterkennung";panel.appendChild(title);
+ const status=document.createElement("p");status.textContent="Gleiche Profilkennungen mit deinem Filamentlager ab …";panel.appendChild(status);container.appendChild(panel);
  try{
   const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
-  status.textContent="Lokale Datenbank · "+(j.matches||[]).length+" AMS-Slots";
   const invResponse=await fetch("api/inventory");const invData=await invResponse.json();
+  status.textContent="AMS-Abgleich · "+(j.matches||[]).length+" Slots";
   (j.matches||[]).forEach(slot=>{
    const row=document.createElement("div");row.className="match-row";
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
    const d=document.createElement("p");
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
-   else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
+   else if(slot.status==="matched"){d.textContent="Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
+   else{d.textContent="Profilkennung "+(slot.profile_code||"nicht verfügbar")+" ist noch keiner Spule zugeordnet.";d.className="match-warn"}
    row.appendChild(d);
-   if(slot.status!=="empty"){
-    const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.borderRadius="8px";select.style.background="#0d151e";select.style.color="white";
-    const blank=document.createElement("option");blank.value="";blank.textContent="Spule manuell zuordnen …";select.appendChild(blank);
-    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
-    const assign=document.createElement("button");assign.className="secondary";assign.textContent="Zuordnen";assign.style.marginTop="8px";
-    assign.onclick=async()=>{if(!select.value)return;try{await call("api/inventory/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:Number(select.value)});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message}};
-    row.append(select,assign);
+   if(slot.status!=="empty"&&slot.status!=="matched"&&slot.profile_code){
+    const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.background="#0d0f10";select.style.color="white";
+    const blank=document.createElement("option");blank.value="";blank.textContent="Einmalig einer Spule zuordnen …";select.appendChild(blank);
+    (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||"—")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
+    const map=document.createElement("button");map.className="secondary";map.textContent="Profilkennung speichern";map.style.marginTop="8px";
+    map.onclick=async()=>{if(!select.value)return;map.disabled=true;try{await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message;map.disabled=false}};
+    row.append(select,map);
    }
    panel.appendChild(row);
   });
@@ -227,6 +256,10 @@ async function loadStatus(id){
 authStatus();loadInventory();
 
 function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory()}
-async function createItem(){const msg=document.getElementById("inventoryMessage");const data={number:document.getElementById("fNumber").value,manufacturer:document.getElementById("fManufacturer").value,material:document.getElementById("fMaterial").value};try{const j=await call("api/inventory/item",data);msg.textContent="Spule gespeichert · Datensatz #"+j.id;document.getElementById("fNumber").value="";document.getElementById("fManufacturer").value="";document.getElementById("fMaterial").value="";await loadInventory();switchPage("inventory")}catch(e){msg.textContent=e.message}}
-async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt. Über „Spule anlegen“ startest du dein Lager.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["Nummer","Hersteller","Material"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const n=document.createElement("td");n.className="number-cell";n.textContent=item.inventory_number||"—";const m=document.createElement("td");m.textContent=item.manufacturer||"—";const mat=document.createElement("td");const chip=document.createElement("span");chip.className="material-chip";chip.textContent=item.material||"—";mat.appendChild(chip);row.append(n,m,mat);tbody.appendChild(row)});table.appendChild(tbody);out.appendChild(table)}catch(e){document.getElementById("inventoryList").textContent=e.message}}
-</script></body></html>
+function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory()}
+function resetSpoolForm(){editingSpoolId=null;["fNumber","fManufacturer","fMaterial"].forEach(id=>document.getElementById(id).value="");document.getElementById("saveSpoolButton").textContent="Spule speichern";document.getElementById("cancelEditButton").hidden=true;document.querySelector("#page-create h1").textContent="Spule anlegen"}
+function cancelEdit(){resetSpoolForm();switchPage("inventory")}
+function editItem(id){const row=window.inventoryItems.find(x=>Number(x.id)===Number(id));if(!row)return;editingSpoolId=Number(id);document.getElementById("fNumber").value=row.inventory_number||"";document.getElementById("fManufacturer").value=row.manufacturer||"";document.getElementById("fMaterial").value=row.material||"";document.getElementById("saveSpoolButton").textContent="Änderungen speichern";document.getElementById("cancelEditButton").hidden=false;document.querySelector("#page-create h1").textContent="Spule bearbeiten";switchPage("create")}
+async function createItem(){const msg=document.getElementById("inventoryMessage");const data={number:document.getElementById("fNumber").value,manufacturer:document.getElementById("fManufacturer").value,material:document.getElementById("fMaterial").value};try{if(editingSpoolId){await call("api/inventory/update",{...data,id:editingSpoolId});msg.textContent="Änderungen gespeichert"}else{const j=await call("api/inventory/item",data);msg.textContent="Spule gespeichert · Datensatz #"+j.id}resetSpoolForm();await loadInventory();switchPage("inventory")}catch(e){msg.textContent=e.message}}
+async function deleteItem(id){const row=window.inventoryItems.find(x=>Number(x.id)===Number(id));if(!row)return;if(!confirm("Spule "+row.inventory_number+" wirklich löschen?"))return;try{await call("api/inventory/delete",{id:Number(id)});await loadInventory()}catch(e){alert(e.message)}}
+async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];window.inventoryItems=items;const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["Nummer","Hersteller","Material","Aktionen"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const n=document.createElement("td");n.className="number-cell";n.textContent=item.inventory_number||"—";const m=document.createElement("td");m.textContent=item.manufacturer||"—";const mat=document.createElement("td");const chip=document.createElement("span");chip.className="material-chip";chip.textContent=item.material||"—";mat.appendChild(chip);const actions=document.createElement("td");actions.className="action-cell";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent="Bearbeiten";edit.onclick=()=>editItem(item.id);const del=document.createElement("button");del.textContent="Löschen";del.className="delete-btn";del.onclick=()=>deleteItem(item.id);actions.append(edit,del);row.append(n,m,mat,actions);tbody.appendChild(row)});table.appendChild(tbody);out.appendChild(table)}catch(e){document.getElementById("inventoryList").textContent=e.message}}</script></body></html>

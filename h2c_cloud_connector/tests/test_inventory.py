@@ -25,6 +25,24 @@ class InventoryTests(unittest.TestCase):
     def test_create_item_requires_three_fields(self):
         with self.assertRaises(InventoryError):
             self.store.create_item({"number":"102","manufacturer":"Bambu Lab"})
+    def test_update_item(self):
+        sid=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        self.store.update_item(sid,{"number":"F0007","manufacturer":"Overture","material":"PETG"})
+        item=self.store.spools()[0]
+        self.assertEqual((item["inventory_number"],item["manufacturer"],item["material"]),("F0007","Overture","PETG"))
+    def test_delete_item_removes_spool_filament_and_assignments(self):
+        sid=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        self.store.assign("printer-1","0","0",sid)
+        self.store.delete_item(sid)
+        self.assertEqual(self.store.spools(),[])
+        self.assertEqual(self.store.filaments(),[])
+        with self.store.connect() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM slot_assignments").fetchone()[0],0)
+    def test_update_rejects_duplicate_number(self):
+        first=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        self.store.create_item({"number":"102","manufacturer":"Bambu Lab","material":"PETG"})
+        with self.assertRaises(InventoryError):
+            self.store.update_item(first,{"number":"102","manufacturer":"Bambu Lab","material":"PLA"})
     def test_rfid_exact_match(self):
         fid=self.store.add_filament({"name":"Bambu PLA Basic","manufacturer":"Bambu Lab","is_bambu":True})
         self.store.add_spool({"filament_id":fid,"rfid_uid":"A1:B2:C3"})
@@ -41,6 +59,19 @@ class InventoryTests(unittest.TestCase):
         self.store.add_spool({"filament_id":fid,"bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"})
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"2","tray_uuid":"AABBCCDDEEFF00112233445566778899"}]}]})
         self.assertEqual(matches[0]["match_method"],"bambu_tray_uuid")
+    def test_foreign_filament_profile_code_maps_once_and_auto_matches(self):
+        sid=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
+        self.store.map_profile_code(sid,"Pa304e06")
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tray_info_idx":"Pa304e06"}]}]})
+        self.assertEqual(matches[0]["status"],"matched")
+        self.assertEqual(matches[0]["spool"]["inventory_number"],"102")
+        self.assertEqual(matches[0]["match_method"],"bambu_profile")
+    def test_profile_code_cannot_be_assigned_twice(self):
+        first=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
+        second=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
+        self.store.map_profile_code(first,"Pa304e06")
+        with self.assertRaises(InventoryError):
+            self.store.map_profile_code(second,"Pa304e06")
     def test_invalid_weight_rejected(self):
         fid=self.store.add_filament({"name":"PLA"})
         with self.assertRaises(InventoryError):

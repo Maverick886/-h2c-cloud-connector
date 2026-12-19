@@ -80,6 +80,44 @@ class InventoryStore:
                 return spool.lastrowid
         except sqlite3.IntegrityError as exc:
             raise InventoryError("Diese Nummer ist bereits im Filamentlager vorhanden.") from exc
+    def update_item(self, spool_id, data):
+        number=str(data.get("number", data.get("inventory_number",""))).strip()
+        manufacturer=str(data.get("manufacturer","")).strip()
+        material=str(data.get("material","")).strip().upper()
+        if not number: raise InventoryError("Nummer fehlt.")
+        if len(number)>32: raise InventoryError("Die Nummer darf höchstens 32 Zeichen haben.")
+        if not manufacturer: raise InventoryError("Hersteller fehlt.")
+        if not material: raise InventoryError("Material fehlt.")
+        try:
+            with self.connect() as db:
+                row=db.execute("SELECT filament_id FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone()
+                if not row: raise InventoryError("Spule wurde nicht gefunden.")
+                db.execute("""UPDATE filaments SET inventory_number=?, manufacturer=?, name=?, material=?, is_bambu=?
+                              WHERE id=?""",(number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0,row["filament_id"]))
+        except sqlite3.IntegrityError as exc:
+            raise InventoryError("Diese Nummer wird bereits von einer anderen Spule verwendet.") from exc
+
+    def delete_item(self, spool_id):
+        with self.connect() as db:
+            row=db.execute("SELECT filament_id FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone()
+            if not row: raise InventoryError("Spule wurde nicht gefunden.")
+            db.execute("DELETE FROM spools WHERE id=?",(spool_id,))
+            # Remove the associated filament record only when no other spool uses it.
+            db.execute("DELETE FROM filaments WHERE id=? AND NOT EXISTS (SELECT 1 FROM spools WHERE filament_id=?)",
+                       (row["filament_id"],row["filament_id"]))
+
+    def map_profile_code(self, spool_id, profile_code):
+        code=str(profile_code or '').strip()
+        if not code or len(code)>64:
+            raise InventoryError('Profilkennung fehlt oder ist ungültig.')
+        try:
+            with self.connect() as db:
+                row=db.execute('SELECT f.id FROM spools s JOIN filaments f ON f.id=s.filament_id WHERE s.id=? AND s.active=1',(spool_id,)).fetchone()
+                if not row: raise InventoryError('Spule wurde nicht gefunden.')
+                db.execute('UPDATE filaments SET bambu_profile_code=? WHERE id=?',(code,row['id']))
+        except sqlite3.IntegrityError as exc:
+            raise InventoryError('Diese Profilkennung ist bereits einer anderen Spule zugeordnet.') from exc
+
     def add_filament(self, data):
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
@@ -113,8 +151,6 @@ class InventoryStore:
         with self.connect() as db: db.execute("DELETE FROM slot_assignments WHERE device_id=? AND ams_id=? AND slot_id=?",(device,ams,slot))
     def match(self, device, ams_data):
         spools=self.spools()
-        with self.connect() as db:
-            assignments={(r["ams_id"],r["slot_id"]):r["spool_id"] for r in db.execute("SELECT * FROM slot_assignments WHERE device_id=?",(device,))}
         result=[]
         units=ams_data.get("ams",[]) if isinstance(ams_data,dict) else []
         for ui,unit in enumerate(units if isinstance(units,list) else []):
@@ -127,9 +163,8 @@ class InventoryStore:
                 code=str(tray.get("tray_info_idx") or "").strip()
                 item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"profile_code":code or None,"status":"unmatched","spool":None}
                 if tray.get("state")==9: item["status"]="empty"; result.append(item); continue
-                assigned=assignments.get((aid,sid))
-                match=next((s for s in spools if s["id"]==assigned),None) if assigned else None
-                method="manual" if match else None
+                match=None
+                method=None
                 if not match and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1: match=hits[0]; method="rfid"
@@ -138,7 +173,7 @@ class InventoryStore:
                     if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
                     elif len(hits)>1: item["status"]="ambiguous"
                 if not match and code:
-                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_profile_code")==code]
+                    hits=[s for s in spools if s.get("bambu_profile_code")==code]
                     if len(hits)==1: match=hits[0]; method="bambu_profile"
                     elif len(hits)>1: item["status"]="ambiguous"
                 if match:

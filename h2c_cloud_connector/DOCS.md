@@ -28,3 +28,22 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 1. Im Home Assistant Add-on-Store das Repository aktualisieren.
 2. Add-on auf die neue Version aktualisieren und neu starten.
 3. Im Add-on die Ansichten **Cockpit**, **Filamentlager** und **Spule anlegen** verwenden.
+
+
+## Spulen bearbeiten und löschen (1.2.0)
+
+- In der Filamentlager-Liste kann jede Spule über **Bearbeiten** geändert werden.
+- Bearbeitet werden Nummer, Hersteller und Material.
+- **Löschen** fragt vor der endgültigen Entfernung nach.
+- Beim Löschen werden die Spule, ihr nicht mehr verwendeter Filament-Stammdatensatz und alle manuellen AMS-Slot-Zuordnungen entfernt.
+
+
+## Automatische Fremdfilament-Erkennung
+
+- Jede Spule wird weiterhin mit Nummer, Hersteller und Material angelegt.
+- Das AMS liefert `tray_info_idx` als Profilkennung, sofern das Profil diese Kennung übermittelt.
+- Eine neue Profilkennung kann einmalig einer bereits angelegten Spule zugeordnet werden.
+- Die Kennung wird dauerhaft am Spulendatensatz gespeichert und bei späteren AMS-Berichten automatisch erkannt.
+- Eine Profilkennung kann nur einer Spule zugeordnet werden. Doppelte Zuordnungen werden abgewiesen.
+- Es gibt keine manuelle AMS-Slot-Zuweisung. Ohne passende Kennung bleibt ein Slot als nicht erkannt markiert.
+- Profilkennungen identifizieren ein Filamentprofil, nicht zwingend eine einzelne physische Rolle. Zwei Spulen mit identischem Profilcode sind technisch nicht unterscheidbar.
