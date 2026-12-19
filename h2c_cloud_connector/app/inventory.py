@@ -122,6 +122,14 @@ class InventoryStore:
         except sqlite3.IntegrityError as exc:
             raise InventoryError('Diese Profilkennung ist bereits einer anderen Spule zugeordnet.') from exc
 
+    def unmap_profile_code(self, profile_code):
+        code=str(profile_code or "").strip()
+        if not code or len(code)>64:
+            raise InventoryError("Profilkennung fehlt oder ist ungültig.")
+        with self.connect() as db:
+            cur=db.execute("UPDATE filaments SET bambu_profile_code=NULL WHERE bambu_profile_code=?",(code,))
+            return cur.rowcount
+
     def add_bambu_spool(self, data):
         """Create a Bambu spool from live AMS metadata without an inventory number."""
         name=str(data.get("name","")).strip()
