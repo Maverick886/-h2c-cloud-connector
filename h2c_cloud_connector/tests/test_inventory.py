@@ -25,6 +25,24 @@ class InventoryTests(unittest.TestCase):
     def test_create_item_requires_three_fields(self):
         with self.assertRaises(InventoryError):
             self.store.create_item({"number":"102","manufacturer":"Bambu Lab"})
+    def test_update_item(self):
+        sid=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        self.store.update_item(sid,{"number":"F0007","manufacturer":"Overture","material":"PETG"})
+        item=self.store.spools()[0]
+        self.assertEqual((item["inventory_number"],item["manufacturer"],item["material"]),("F0007","Overture","PETG"))
+    def test_delete_item_removes_spool_filament_and_assignments(self):
+        sid=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        self.store.assign("printer-1","0","0",sid)
+        self.store.delete_item(sid)
+        self.assertEqual(self.store.spools(),[])
+        self.assertEqual(self.store.filaments(),[])
+        with self.store.connect() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM slot_assignments").fetchone()[0],0)
+    def test_update_rejects_duplicate_number(self):
+        first=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        self.store.create_item({"number":"102","manufacturer":"Bambu Lab","material":"PETG"})
+        with self.assertRaises(InventoryError):
+            self.store.update_item(first,{"number":"102","manufacturer":"Bambu Lab","material":"PLA"})
     def test_rfid_exact_match(self):
         fid=self.store.add_filament({"name":"Bambu PLA Basic","manufacturer":"Bambu Lab","is_bambu":True})
         self.store.add_spool({"filament_id":fid,"rfid_uid":"A1:B2:C3"})
