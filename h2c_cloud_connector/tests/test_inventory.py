@@ -72,7 +72,7 @@ class InventoryTests(unittest.TestCase):
         spool=next(x for x in self.store.spools() if x["id"]==sid)
         self.assertEqual(spool["name"],"My custom spool label")
         self.assertEqual(spool["color_name"],"My green")
-        self.assertEqual(spool["material"],"PLA")
+        self.assertEqual(spool["material"],"PLA Basic")
         self.assertEqual(changed,1)
 
     def test_bambu_profile_variant_color_match(self):
