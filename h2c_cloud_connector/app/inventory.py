@@ -118,6 +118,36 @@ class InventoryStore:
         except sqlite3.IntegrityError as exc:
             raise InventoryError('Diese Profilkennung ist bereits einer anderen Spule zugeordnet.') from exc
 
+    def add_bambu_spool(self, data):
+        """Create a Bambu spool from live AMS metadata without an inventory number."""
+        name=str(data.get("name","")).strip()
+        material=str(data.get("material","")).strip().upper()
+        color_name=str(data.get("color_name","")).strip()
+        color_hex=str(data.get("color_hex","")).strip().lstrip("#").upper()
+        tray_uuid=normalize_uid(data.get("bambu_tray_uuid"))
+        rfid_uid=normalize_uid(data.get("rfid_uid"))
+        profile=str(data.get("bambu_profile_code","")).strip() or None
+        if not name or not material:
+            raise InventoryError("Bambu-Filamentname oder Material fehlt.")
+        if tray_uuid:
+            with self.connect() as db:
+                existing=db.execute("SELECT id FROM spools WHERE bambu_tray_uuid=?",(tray_uuid,)).fetchone()
+                if existing:
+                    raise InventoryError("Diese Bambu-Spule ist bereits im Filamentlager.")
+        with self.connect() as db:
+            # Profile codes identify filament types, not always individual physical rolls.
+            # Store them on the filament only when not already used; tray_uuid identifies the roll.
+            profile_to_store=profile
+            if profile and db.execute("SELECT 1 FROM filaments WHERE bambu_profile_code=?",(profile,)).fetchone():
+                profile_to_store=None
+            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,bambu_profile_code,is_bambu)
+                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,?,1)""",
+                           (name,material,color_name,color_hex,profile_to_store))
+            fid=cur.lastrowid
+            spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid)
+                                VALUES(?,?,?)""",(fid,rfid_uid,tray_uuid))
+            return spool.lastrowid
+
     def add_filament(self, data):
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
