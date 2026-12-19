@@ -219,4 +219,8 @@ def resolve_bambu_color(raw_name, profile_code, variant_code, tray_hex,
                      if str(entry.get("profile", "")).upper() == str(profile_code or "").upper()
                      and str(entry.get("color_hex", "")).lstrip("#").upper() in
                          (normalized_hex, normalized_hex[:6], normalized_hex[:8])), None)
+    if item and item.get("color_name"):
+        item = dict(item)
+        item["color_name_original"] = item["color_name"]
+        item["color_name"] = german_color_name(item["color_name"])
     return item
