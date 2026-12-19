@@ -4,6 +4,18 @@ from app.bambu_catalog import resolve_bambu_color
 
 
 class BambuCatalogTests(unittest.TestCase):
+
+    def test_exact_rfid_variant_returns_german_color_name(self):
+        item = resolve_bambu_color(
+            "A00-G2", "GFA00", "G2", "3F8E43FF",
+            {"A00-G2": {"id": "A00-G2", "color_name": "Mistletoe Green",
+                        "product": "PLA Basic", "material": "PLA",
+                        "color_hex": "3F8E43FF"}},
+            {})
+        self.assertEqual(item["color_name"], "Mistelzweig-Grün")
+        self.assertEqual(item["color_name_original"], "Mistletoe Green")
+        self.assertEqual(item["material"], "PLA Basic")
+
     def test_exact_rfid_variant_resolves_name_and_product(self):
         item = resolve_bambu_color(
             "S05-C0", "GFS05", "C0", "00000000",
