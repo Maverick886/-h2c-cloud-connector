@@ -138,6 +138,133 @@ button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow
  .inventory-table .action-cell button{flex:1 1 130px;min-width:0;width:auto;margin:0;padding:11px 8px;font-size:.66rem;white-space:normal;line-height:1.25}
  .material-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* ── AVENTADOR COCKPIT THEME · forged carbon / sharp geometry ── */
+:root{
+ --bg:#070809;--panel:#111416;--panel2:#191e20;--line:#454b48;
+ --muted:#aeb5b0;--accent:#d7ff00;--green:#57e0a1;--amber:#ffc45f;
+ color-scheme:dark;
+}
+html{background:#070809}
+body{
+ color:#f2f4ed;
+ background:
+  radial-gradient(ellipse at 50% -18%,#343b20 0%,transparent 42%),
+  repeating-linear-gradient(132deg,#ffffff06 0 1px,transparent 1px 5px),
+  repeating-linear-gradient(42deg,#ffffff04 0 1px,transparent 1px 7px),
+  linear-gradient(145deg,#111416 0%,#070809 68%,#141816 100%);
+ background-attachment:fixed;
+}
+main{max-width:1120px;padding:18px 18px 54px}
+header{
+ position:relative;align-items:flex-end;border-bottom:1px solid #59604b;
+ background:linear-gradient(110deg,#161a19dd,#080a0bdd);
+ padding:16px 18px 20px;margin:0 0 20px;
+}
+header:after{content:"";position:absolute;left:18px;bottom:-2px;width:110px;height:3px;background:var(--accent);box-shadow:0 0 14px #d7ff0080}
+.brand{font-size:1.12rem;font-weight:950;letter-spacing:.24em;text-transform:uppercase}
+.eyebrow{color:var(--accent);font-size:.68rem;font-weight:900;letter-spacing:.24em}
+section{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:
+  linear-gradient(135deg,#ffffff08 0%,transparent 28%),
+  repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 4px),
+  linear-gradient(145deg,#1b2020 0%,#101314 58%,#171b19 100%);
+ border:1px solid #485047;border-radius:3px;
+ box-shadow:0 18px 44px #000b,inset 0 1px #ffffff12;
+}
+section:before{width:92px;height:3px;background:var(--accent);box-shadow:0 0 15px #d7ff0066}
+h1,h2,h3{color:#f3f5ed;text-transform:uppercase;letter-spacing:.09em;font-weight:900}
+h1{letter-spacing:.12em}
+h2{font-size:1.02rem;letter-spacing:.17em}
+p{color:#c0c7c1}
+.pill{
+ border-radius:2px;border:1px solid #7d8b63;
+ background:linear-gradient(145deg,#242b22,#101411);
+ color:#e4edcf;letter-spacing:.04em;
+}
+.pill.online{border-color:#3a9c70;background:#102b20;color:#73efb4}
+nav.nav{padding:8px 0 14px;border-bottom:1px solid #343a35}
+.nav button{
+ width:auto;margin:0;padding:12px 17px;font-size:.73rem;
+}
+.nav button.active{
+ background:linear-gradient(145deg,#f3f6e8,#c9d1b6);color:#11150c;
+ outline:1px solid var(--accent);outline-offset:3px;
+}
+button{
+ position:relative;isolation:isolate;overflow:hidden;
+ width:100%;margin-top:14px;padding:14px 20px;
+ border:1px solid #e0ff19;border-radius:0;
+ clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,13px 100%,0 calc(100% - 13px));
+ background:linear-gradient(115deg,#f0ff78 0%,#d7ff00 38%,#a7c900 100%);
+ color:#101307;font-size:.86rem;font-weight:950;letter-spacing:.13em;
+ text-transform:uppercase;text-shadow:0 1px #ffffff55;
+ box-shadow:inset 0 1px #ffffff80,inset 0 -3px 0 #53650066,0 7px 18px #000a,0 0 18px #d7ff0018;
+ transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+button:before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:linear-gradient(115deg,transparent 22%,#ffffff66 48%,transparent 62%);
+ transform:translateX(-130%);transition:transform .42s ease;
+}
+button:hover{filter:brightness(1.13);transform:translateY(-2px);box-shadow:inset 0 1px #fff9,0 9px 22px #000b,0 0 20px #d7ff0055}
+button:hover:before{transform:translateX(130%)}
+button:active{transform:translateY(0) scale(.99)}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+button.secondary{
+ border:1px solid #7b8678;
+ background:linear-gradient(145deg,#424a45 0%,#202623 48%,#111614 100%);
+ color:#e8eee2;text-shadow:0 1px #000;
+ box-shadow:inset 0 1px #ffffff25,inset 0 -2px #0008,0 6px 16px #0009;
+}
+button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 1px #ffffff25,0 0 18px #d7ff0033}
+input,select,textarea{
+ color:#f2f5eb;background:
+  repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 5px),#0b0e0d;
+ border:1px solid #606b5b;border-radius:0;
+ box-shadow:inset 0 3px 9px #000b;
+}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+.ams-unit,.match-panel,.metric,.slot{
+ border-radius:2px;border:1px solid #4d5948;
+ background:
+  repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 5px),
+  linear-gradient(145deg,#202720,#101513);
+ box-shadow:inset 0 1px #ffffff0c,0 8px 20px #0005;
+}
+.ams-head{
+ border-radius:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);
+ border:1px solid #64704f;background:linear-gradient(110deg,#2c3524,#171d18);
+}
+.match-ams-group{border-radius:2px;border-color:#59634a;background:linear-gradient(145deg,#20261e,#0c100e)}
+.match-slot{border-radius:2px;background:#0c1110;border-color:#3e4942}
+.match-state{border-radius:2px;letter-spacing:.12em}
+.match-slot.is-matched{border-left-color:var(--green)}
+.match-slot.is-unmatched{border-left-color:var(--amber)}
+.progress{border-radius:0;background:#252d27}
+.progress span{background:linear-gradient(90deg,#91ad00,var(--accent));box-shadow:0 0 12px #d7ff0066}
+.swatch{border-radius:2px}
+.empty-state{border-radius:2px;border-color:#65705b}
+.inventory-table th{color:#d7e2c2;border-color:#58614e}
+.inventory-table td{border-color:#343b35}
+.inventory-table tr:hover td{background:#242b22}
+.material-chip{border-radius:0;border-color:#8b9b5b;color:#e5f5a8}
+.toolbar{gap:12px;min-width:0}
+.toolbar h2{min-width:0}
+.toolbar button{flex:0 0 auto;max-width:190px}
+@media(max-width:600px){
+ main{padding:10px 12px 36px}
+ header{align-items:flex-start;flex-direction:column;gap:10px;padding:14px 8px 18px}
+ .brand{font-size:1rem;letter-spacing:.16em}
+ section{padding:16px}
+ .toolbar{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .toolbar h2,.toolbar button{width:100%;max-width:100%;min-width:0}
+ .toolbar button{margin:0}
+ .nav button{flex:1 1 auto;padding:11px 10px}
+ .pill{align-self:flex-start}
+}
+
 </style></head>
 <body><main>
 <header><div><div class="eyebrow">H2C · FILAMENTVERWALTUNG FÜR DEN H2C</div><div class="brand">H2C FILAMENTVERWALTUNG</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
