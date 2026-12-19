@@ -1,0 +1,5889 @@
+[
+  {
+    "id": "A00-A0",
+    "sku": "10300",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Orange",
+    "color_hex": "FF6A13FF",
+    "color_hexes": [
+      "FF6A13FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-A00",
+    "sku": "10300",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Orange",
+    "color_hex": "FF6A13FF",
+    "color_hexes": [
+      "FF6A13FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-A01",
+    "sku": "10301",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Pumpkin Orange",
+    "color_hex": "FF9016FF",
+    "color_hexes": [
+      "FF9016FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-A1",
+    "sku": "10301",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Pumpkin Orange",
+    "color_hex": "FF9016FF",
+    "color_hexes": [
+      "FF9016FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B0",
+    "sku": "10603",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cyan",
+    "color_hex": "0086D6FF",
+    "color_hexes": [
+      "0086D6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 220
+  },
+  {
+    "id": "A00-B01",
+    "sku": "10602",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Blue Gray",
+    "color_hex": "5B6579FF",
+    "color_hexes": [
+      "5B6579FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B03",
+    "sku": "10604",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cobalt Blue",
+    "color_hex": "0056B8FF",
+    "color_hexes": [
+      "0056B8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B05",
+    "sku": "10605",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Turquoise",
+    "color_hex": "00B1B7FF",
+    "color_hexes": [
+      "00B1B7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B08",
+    "sku": "10603",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cyan",
+    "color_hex": "0086D6FF",
+    "color_hexes": [
+      "0086D6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B09",
+    "sku": "10601",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Blue",
+    "color_hex": "0A2989FF",
+    "color_hexes": [
+      "0A2989FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B1",
+    "sku": "10602",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Blue Gray",
+    "color_hex": "5B6579FF",
+    "color_hexes": [
+      "5B6579FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B3",
+    "sku": "10604",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cobalt Blue",
+    "color_hex": "0056B8FF",
+    "color_hexes": [
+      "0056B8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B5",
+    "sku": "10605",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Turquoise",
+    "color_hex": "00B1B7FF",
+    "color_hexes": [
+      "00B1B7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B8",
+    "sku": "10603",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cyan",
+    "color_hex": "0086D6FF",
+    "color_hexes": [
+      "0086D6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-B9",
+    "sku": "10601",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Blue",
+    "color_hex": "0A2989FF",
+    "color_hexes": [
+      "0A2989FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D0",
+    "sku": "10103",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Gray",
+    "color_hex": "8E9089FF",
+    "color_hexes": [
+      "8E9089FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D00",
+    "sku": "10103",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Gray",
+    "color_hex": "8E9089FF",
+    "color_hexes": [
+      "8E9089FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D01",
+    "sku": "10102",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Silver",
+    "color_hex": "A6A9AAFF",
+    "color_hexes": [
+      "A6A9AAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D02",
+    "sku": "10104",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Light Gray",
+    "color_hex": "D1D3D5FF",
+    "color_hexes": [
+      "D1D3D5FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D03",
+    "sku": "10105",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Dark Gray",
+    "color_hex": "545454FF",
+    "color_hexes": [
+      "545454FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D1",
+    "sku": "10102",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Silver",
+    "color_hex": "A6A9AAFF",
+    "color_hexes": [
+      "A6A9AAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D2",
+    "sku": "10104",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Light Gray",
+    "color_hex": "D1D3D5FF",
+    "color_hexes": [
+      "D1D3D5FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-D3",
+    "sku": "10105",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Dark Gray",
+    "color_hex": "545454FF",
+    "color_hexes": [
+      "545454FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G0",
+    "sku": "10500",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Green",
+    "color_hex": "005F61FF",
+    "color_hexes": [
+      "005F61FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G02",
+    "sku": "10502",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Mistletoe Green",
+    "color_hex": "3F8E43FF",
+    "color_hexes": [
+      "3F8E43FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G06",
+    "sku": "10501",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Bambu Green",
+    "color_hex": "00AE42FF",
+    "color_hexes": [
+      "00AE42FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G1",
+    "sku": "10501",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Bambu Green",
+    "color_hex": "00AE42FF",
+    "color_hexes": [
+      "00AE42FF"
+    ],
+    "weight": 250,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G2",
+    "sku": "10502",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Mistletoe Green",
+    "color_hex": "3F8E43FF",
+    "color_hexes": [
+      "3F8E43FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G3",
+    "sku": "10503",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Bright Green",
+    "color_hex": "BECF00FF",
+    "color_hexes": [
+      "BECF00FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-G6",
+    "sku": "10501",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Bambu Green",
+    "color_hex": "00AE42FF",
+    "color_hexes": [
+      "00AE42FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-K0",
+    "sku": "10101",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-K00",
+    "sku": "10101",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M0",
+    "sku": "10900",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Arctic Whisper",
+    "color_hex": "9CDBD9FF",
+    "color_hexes": [
+      "9CDBD9FF",
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M02",
+    "sku": "10902",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Ocean to Meadow",
+    "color_hex": "307FE2FF",
+    "color_hexes": [
+      "307FE2FF",
+      "54FF9BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M1",
+    "sku": "10901",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Solar Breeze",
+    "color_hex": "E94B3CFF",
+    "color_hexes": [
+      "E94B3CFF",
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M2",
+    "sku": "10902",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Ocean to Meadow",
+    "color_hex": "307FE2FF",
+    "color_hexes": [
+      "307FE2FF",
+      "54FF9BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M3",
+    "sku": "10903",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Pink Citrus",
+    "color_hex": "F78F77FF",
+    "color_hexes": [
+      "F78F77FF",
+      "E4505AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M4",
+    "sku": "10904",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Mint Lime",
+    "color_hex": "B6FF43FF",
+    "color_hexes": [
+      "B6FF43FF",
+      "4EC939FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M5",
+    "sku": "10905",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Blueberry Bubblegum",
+    "color_hex": "6FCAEFFF",
+    "color_hexes": [
+      "6FCAEFFF",
+      "8573DDFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M6",
+    "sku": "10906",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Dusk Glare",
+    "color_hex": "CE4406FF",
+    "color_hexes": [
+      "CE4406FF",
+      "ED9558FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-M7",
+    "sku": "10907",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cotton Candy Cloud",
+    "color_hex": "E7C1D5FF",
+    "color_hexes": [
+      "E7C1D5FF",
+      "8EC9E9FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-N0",
+    "sku": "10800",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Brown",
+    "color_hex": "9D432CFF",
+    "color_hexes": [
+      "9D432CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-N00",
+    "sku": "10800",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Brown",
+    "color_hex": "9D432CFF",
+    "color_hexes": [
+      "9D432CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-N1",
+    "sku": "10802",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Cocoa Brown",
+    "color_hex": "6F5034FF",
+    "color_hexes": [
+      "6F5034FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P0",
+    "sku": "10201",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Beige",
+    "color_hex": "F7E6DEFF",
+    "color_hexes": [
+      "F7E6DEFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P00",
+    "sku": "10201",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Beige",
+    "color_hex": "F7E6DEFF",
+    "color_hexes": [
+      "F7E6DEFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P01",
+    "sku": "10203",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Pink",
+    "color_hex": "F55A74FF",
+    "color_hexes": [
+      "F55A74FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P02",
+    "sku": "10701",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Indigo Purple",
+    "color_hex": "482960FF",
+    "color_hexes": [
+      "482960FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P05",
+    "sku": "10700",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Purple",
+    "color_hex": "5E43B7FF",
+    "color_hexes": [
+      "5E43B7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P06",
+    "sku": "10202",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Magenta",
+    "color_hex": "EC008CFF",
+    "color_hexes": [
+      "EC008CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P1",
+    "sku": "10203",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Pink",
+    "color_hex": "F55A74FF",
+    "color_hexes": [
+      "F55A74FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P2",
+    "sku": "10701",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Indigo Purple",
+    "color_hex": "482960FF",
+    "color_hexes": [
+      "482960FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P5",
+    "sku": "10700",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Purple",
+    "color_hex": "5E43B7FF",
+    "color_hexes": [
+      "5E43B7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-P6",
+    "sku": "10202",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Magenta",
+    "color_hex": "EC008CFF",
+    "color_hexes": [
+      "EC008CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-R0",
+    "sku": "10200",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Red",
+    "color_hex": "C12E1FFF",
+    "color_hexes": [
+      "C12E1FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-R00",
+    "sku": "10200",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Red",
+    "color_hex": "C12E1FFF",
+    "color_hexes": [
+      "C12E1FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-R02",
+    "sku": "10205",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Maroon Red",
+    "color_hex": "9D2235FF",
+    "color_hexes": [
+      "9D2235FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-R03",
+    "sku": "10204",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Hot Pink",
+    "color_hex": "F5547CFF",
+    "color_hexes": [
+      "F5547CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-R2",
+    "sku": "10205",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Maroon Red",
+    "color_hex": "9D2235FF",
+    "color_hexes": [
+      "9D2235FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-R3",
+    "sku": "10204",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Hot Pink",
+    "color_hex": "F5547CFF",
+    "color_hexes": [
+      "F5547CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-W01",
+    "sku": "10100",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Jade White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-W1",
+    "sku": "10100",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Jade White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y0",
+    "sku": "10400",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Yellow",
+    "color_hex": "F4EE2AFF",
+    "color_hexes": [
+      "F4EE2AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y00",
+    "sku": "10400",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Yellow",
+    "color_hex": "F4EE2AFF",
+    "color_hexes": [
+      "F4EE2AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y02",
+    "sku": "10402",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Sunflower Yellow",
+    "color_hex": "FEC600FF",
+    "color_hexes": [
+      "FEC600FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y03",
+    "sku": "10801",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Bronze",
+    "color_hex": "847D48FF",
+    "color_hexes": [
+      "847D48FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y04",
+    "sku": "10401",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Gold",
+    "color_hex": "E4BD68FF",
+    "color_hexes": [
+      "E4BD68FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y2",
+    "sku": "10402",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Sunflower Yellow",
+    "color_hex": "FEC600FF",
+    "color_hexes": [
+      "FEC600FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y3",
+    "sku": "10801",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Bronze",
+    "color_hex": "847D48FF",
+    "color_hexes": [
+      "847D48FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A00-Y4",
+    "sku": "10401",
+    "material": "PLA",
+    "product": "PLA Basic",
+    "color_name": "Gold",
+    "color_hex": "E4BD68FF",
+    "color_hexes": [
+      "E4BD68FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-A2",
+    "sku": "11300",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Mandarin Orange",
+    "color_hex": "F99963FF",
+    "color_hexes": [
+      "F99963FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B0",
+    "sku": "11603",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Sky Blue",
+    "color_hex": "56B7E6FF",
+    "color_hexes": [
+      "56B7E6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B00",
+    "sku": "11603",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Sky Blue",
+    "color_hex": "56B7E6FF",
+    "color_hexes": [
+      "56B7E6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B04",
+    "sku": "11601",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Ice Blue",
+    "color_hex": "A3D8E1FF",
+    "color_hexes": [
+      "A3D8E1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B06",
+    "sku": "11602",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Blue",
+    "color_hex": "042F56FF",
+    "color_hexes": [
+      "042F56FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B3",
+    "sku": "11600",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Marine Blue",
+    "color_hex": "0078BFFF",
+    "color_hexes": [
+      "0078BFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B4",
+    "sku": "11601",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Ice Blue",
+    "color_hex": "A3D8E1FF",
+    "color_hexes": [
+      "A3D8E1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-B6",
+    "sku": "11602",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Blue",
+    "color_hex": "042F56FF",
+    "color_hexes": [
+      "042F56FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-D0",
+    "sku": "11104",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Nardo Gray",
+    "color_hex": "757575FF",
+    "color_hexes": [
+      "757575FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-D03",
+    "sku": "11102",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Ash Gray",
+    "color_hex": "9B9EA0FF",
+    "color_hexes": [
+      "9B9EA0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-D3",
+    "sku": "11102",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Ash Gray",
+    "color_hex": "9B9EA0FF",
+    "color_hexes": [
+      "9B9EA0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-G0",
+    "sku": "11502",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Apple Green",
+    "color_hex": "C2E189FF",
+    "color_hexes": [
+      "C2E189FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-G07",
+    "sku": "11501",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Green",
+    "color_hex": "68724DFF",
+    "color_hexes": [
+      "68724DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-G1",
+    "sku": "11500",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Grass Green",
+    "color_hex": "61C680FF",
+    "color_hexes": [
+      "61C680FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-G7",
+    "sku": "11501",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Green",
+    "color_hex": "68724DFF",
+    "color_hexes": [
+      "68724DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-K01",
+    "sku": "11101",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Charcoal",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-K1",
+    "sku": "11101",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Charcoal",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-N0",
+    "sku": "11802",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Chocolate",
+    "color_hex": "4D3324FF",
+    "color_hexes": [
+      "4D3324FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-N00",
+    "sku": "11802",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Chocolate",
+    "color_hex": "4D3324FF",
+    "color_hexes": [
+      "4D3324FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-N01",
+    "sku": "11800",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Latte Brown",
+    "color_hex": "D3B7A7FF",
+    "color_hexes": [
+      "D3B7A7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-N1",
+    "sku": "11800",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Latte Brown",
+    "color_hex": "D3B7A7FF",
+    "color_hexes": [
+      "D3B7A7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-N2",
+    "sku": "11801",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Brown",
+    "color_hex": "7D6556FF",
+    "color_hexes": [
+      "7D6556FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-N3",
+    "sku": "11803",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Caramel",
+    "color_hex": "AE835BFF",
+    "color_hexes": [
+      "AE835BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-P03",
+    "sku": "11201",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Sakura Pink",
+    "color_hex": "E8AFCFFF",
+    "color_hexes": [
+      "E8AFCFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-P3",
+    "sku": "11201",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Sakura Pink",
+    "color_hex": "E8AFCFFF",
+    "color_hexes": [
+      "E8AFCFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-P4",
+    "sku": "11700",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Lilac Purple",
+    "color_hex": "AE96D4FF",
+    "color_hexes": [
+      "AE96D4FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-R01",
+    "sku": "11200",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Scarlet Red",
+    "color_hex": "DE4343FF",
+    "color_hexes": [
+      "DE4343FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-R1",
+    "sku": "11200",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Scarlet Red",
+    "color_hex": "DE4343FF",
+    "color_hexes": [
+      "DE4343FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-R2",
+    "sku": "11203",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Terracotta",
+    "color_hex": "B15533FF",
+    "color_hexes": [
+      "B15533FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-R3",
+    "sku": "11204",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Plum",
+    "color_hex": "950051FF",
+    "color_hexes": [
+      "950051FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-R4",
+    "sku": "11202",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Dark Red",
+    "color_hex": "BB3D43FF",
+    "color_hexes": [
+      "BB3D43FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-W02",
+    "sku": "11100",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Ivory White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-W2",
+    "sku": "11100",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Ivory White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-W3",
+    "sku": "11103",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Bone White",
+    "color_hex": "CBC6B8FF",
+    "color_hexes": [
+      "CBC6B8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-Y03",
+    "sku": "11401",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Desert Tan",
+    "color_hex": "E8DBB7FF",
+    "color_hexes": [
+      "E8DBB7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-Y2",
+    "sku": "11400",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Lemon Yellow",
+    "color_hex": "F7D959FF",
+    "color_hexes": [
+      "F7D959FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A01-Y3",
+    "sku": "11401",
+    "material": "PLA",
+    "product": "PLA Matte",
+    "color_name": "Desert Tan",
+    "color_hex": "E8DBB7FF",
+    "color_hexes": [
+      "E8DBB7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-B2",
+    "sku": "13600",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Cobalt Blue Metallic",
+    "color_hex": "39699EFF",
+    "color_hexes": [
+      "39699EFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-D2",
+    "sku": "13100",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Iron Gray Metallic",
+    "color_hex": "43403DFF",
+    "color_hexes": [
+      "43403DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-G2",
+    "sku": "13500",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Oxide Green Metallic",
+    "color_hex": "1D7C6AFF",
+    "color_hexes": [
+      "1D7C6AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-N03",
+    "sku": "13800",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Copper Brown Metallic",
+    "color_hex": "AA6443FF",
+    "color_hexes": [
+      "AA6443FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-N3",
+    "sku": "13800",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Copper Brown Metallic",
+    "color_hex": "AA6443FF",
+    "color_hexes": [
+      "AA6443FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-Y01",
+    "sku": "13400",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Iridium Gold Metallic",
+    "color_hex": "B39B84FF",
+    "color_hexes": [
+      "B39B84FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A02-Y1",
+    "sku": "13400",
+    "material": "PLA",
+    "product": "PLA Metal",
+    "color_name": "Iridium Gold Metallic",
+    "color_hex": "B39B84FF",
+    "color_hexes": [
+      "B39B84FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-B0",
+    "sku": "13601",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Blue",
+    "color_hex": "147BD1FF",
+    "color_hexes": [
+      "147BD1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-D1",
+    "sku": "13104",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Silver",
+    "color_hex": "EAECEBFF",
+    "color_hexes": [
+      "EAECEBFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-G1",
+    "sku": "13502",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Green",
+    "color_hex": "4CE4A0FF",
+    "color_hexes": [
+      "4CE4A0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-M1",
+    "sku": "13906",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "South Beach",
+    "color_hex": "F772A4FF",
+    "color_hexes": [
+      "F772A4FF",
+      "00918BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-M4",
+    "sku": "13909",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Aurora Purple",
+    "color_hex": "7F3696FF",
+    "color_hexes": [
+      "7F3696FF",
+      "006EC9FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-M8",
+    "sku": "13912",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Dawn Radiance",
+    "color_hex": "EC984CFF",
+    "color_hexes": [
+      "EC984CFF",
+      "6CD4BCFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-N4",
+    "sku": "13300",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Copper",
+    "color_hex": "5E4B3CFF",
+    "color_hexes": [
+      "5E4B3CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A05-P3",
+    "sku": "13202",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Pink",
+    "color_hex": "EEB1C1FF",
+    "color_hexes": [
+      "EEB1C1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-P5",
+    "sku": "13701",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Purple",
+    "color_hex": "854CE4FF",
+    "color_hexes": [
+      "854CE4FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T1",
+    "sku": "13901",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Gilded Rose",
+    "color_hex": "FF9425FF",
+    "color_hexes": [
+      "FF9425FF",
+      "C16784FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T2",
+    "sku": "13902",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Midnight Blaze",
+    "color_hex": "0047BBFF",
+    "color_hexes": [
+      "0047BBFF",
+      "7D1B49FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T3",
+    "sku": "13902",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Midnight Blaze",
+    "color_hex": "0047BBFF",
+    "color_hexes": [
+      "0047BBFF",
+      "BB22A3FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T4",
+    "sku": "13904",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Blue Hawaii",
+    "color_hex": "418FDEFF",
+    "color_hexes": [
+      "418FDEFF",
+      "70C884FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T5",
+    "sku": "13905",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Velvet Eclipse (Black-Red)",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF",
+      "A34342FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T7",
+    "sku": "13913",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Mystic Magenta",
+    "color_hex": "720062FF",
+    "color_hexes": [
+      "720062FF",
+      "3A913FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-T9",
+    "sku": "13916",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Phantom Blue",
+    "color_hex": "00629BFF",
+    "color_hexes": [
+      "00629BFF",
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-W0",
+    "sku": "13105",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A05-Y4",
+    "sku": "13401",
+    "material": "PLA",
+    "product": "PLA Silk",
+    "color_name": "Gold",
+    "color_hex": "E5B03DFF",
+    "color_hexes": [
+      "E5B03DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 230
+  },
+  {
+    "id": "A06-B0",
+    "sku": "13603",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Baby Blue",
+    "color_hex": "A8C6EEFF",
+    "color_hexes": [
+      "A8C6EEFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-B00",
+    "sku": "13603",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Baby Blue",
+    "color_hex": "A8C6EEFF",
+    "color_hexes": [
+      "A8C6EEFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-B01",
+    "sku": "13604",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Blue",
+    "color_hex": "008BDAFF",
+    "color_hexes": [
+      "008BDAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-B1",
+    "sku": "13604",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Blue",
+    "color_hex": "008BDAFF",
+    "color_hexes": [
+      "008BDAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-D0",
+    "sku": "13108",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Titan Gray",
+    "color_hex": "5F6367FF",
+    "color_hexes": [
+      "5F6367FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-D00",
+    "sku": "13108",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Titan Gray",
+    "color_hex": "5F6367FF",
+    "color_hexes": [
+      "5F6367FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-D01",
+    "sku": "13109",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Silver",
+    "color_hex": "C8C8C8FF",
+    "color_hexes": [
+      "C8C8C8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-D1",
+    "sku": "13109",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Silver",
+    "color_hex": "C8C8C8FF",
+    "color_hexes": [
+      "C8C8C8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-G0",
+    "sku": "13506",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Candy Green",
+    "color_hex": "018814FF",
+    "color_hexes": [
+      "018814FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-G00",
+    "sku": "13506",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Candy Green",
+    "color_hex": "018814FF",
+    "color_hexes": [
+      "018814FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-G01",
+    "sku": "13507",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Mint",
+    "color_hex": "96DCB9FF",
+    "color_hexes": [
+      "96DCB9FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-G1",
+    "sku": "13507",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Mint",
+    "color_hex": "96DCB9FF",
+    "color_hexes": [
+      "96DCB9FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-P0",
+    "sku": "13702",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Purple",
+    "color_hex": "8671CBFF",
+    "color_hexes": [
+      "8671CBFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-P00",
+    "sku": "13702",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Purple",
+    "color_hex": "8671CBFF",
+    "color_hexes": [
+      "8671CBFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-R0",
+    "sku": "13205",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Candy Red",
+    "color_hex": "D02727FF",
+    "color_hexes": [
+      "D02727FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-R00",
+    "sku": "13205",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Candy Red",
+    "color_hex": "D02727FF",
+    "color_hexes": [
+      "D02727FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-R01",
+    "sku": "13206",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Rose Gold",
+    "color_hex": "BA9594FF",
+    "color_hexes": [
+      "BA9594FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-R1",
+    "sku": "13206",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Rose Gold",
+    "color_hex": "BA9594FF",
+    "color_hexes": [
+      "BA9594FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-R2",
+    "sku": "13207",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Pink",
+    "color_hex": "F7ADA6FF",
+    "color_hexes": [
+      "F7ADA6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-W0",
+    "sku": "13110",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-W00",
+    "sku": "13110",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-Y0",
+    "sku": "13404",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Champagne",
+    "color_hex": "F3CFB2FF",
+    "color_hexes": [
+      "F3CFB2FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-Y00",
+    "sku": "13404",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Champagne",
+    "color_hex": "F3CFB2FF",
+    "color_hexes": [
+      "F3CFB2FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-Y01",
+    "sku": "13405",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Gold",
+    "color_hex": "F4A925FF",
+    "color_hexes": [
+      "F4A925FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A06-Y1",
+    "sku": "13405",
+    "material": "PLA",
+    "product": "PLA Silk+",
+    "color_name": "Gold",
+    "color_hex": "F4A925FF",
+    "color_hexes": [
+      "F4A925FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A07-D04",
+    "sku": "13103",
+    "material": "PLA",
+    "product": "PLA Marble",
+    "color_name": "White Marble",
+    "color_hex": "F7F3F0FF",
+    "color_hexes": [
+      "F7F3F0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A07-D4",
+    "sku": "13103",
+    "material": "PLA",
+    "product": "PLA Marble",
+    "color_name": "White Marble",
+    "color_hex": "F7F3F0FF",
+    "color_hexes": [
+      "F7F3F0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A07-R5",
+    "sku": "13201",
+    "material": "PLA",
+    "product": "PLA Marble",
+    "color_name": "Red Granite",
+    "color_hex": "AD4E38FF",
+    "color_hexes": [
+      "AD4E38FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-B7",
+    "sku": "13700",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Royal Purple Sparkle",
+    "color_hex": "483D8BFF",
+    "color_hexes": [
+      "483D8BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-D5",
+    "sku": "13102",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Slate Gray Sparkle",
+    "color_hex": "8E9089FF",
+    "color_hexes": [
+      "8E9089FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-G3",
+    "sku": "13501",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Alpine Green Sparkle",
+    "color_hex": "3F5443FF",
+    "color_hexes": [
+      "3F5443FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-K02",
+    "sku": "13101",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Onyx Black Sparkle",
+    "color_hex": "2D2B28FF",
+    "color_hexes": [
+      "2D2B28FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-K2",
+    "sku": "13101",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Onyx Black Sparkle",
+    "color_hex": "2D2B28FF",
+    "color_hexes": [
+      "2D2B28FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-R2",
+    "sku": "13200",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Crimson Red Sparkle",
+    "color_hex": "792B36FF",
+    "color_hexes": [
+      "792B36FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A08-Y1",
+    "sku": "13402",
+    "material": "PLA",
+    "product": "PLA Sparkle",
+    "color_name": "Classic Gold Sparkle",
+    "color_hex": "CEA629FF",
+    "color_hexes": [
+      "CEA629FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-A0",
+    "sku": "12300",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Orange",
+    "color_hex": "FF7F41FF",
+    "color_hexes": [
+      "FF7F41FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-B4",
+    "sku": "12600",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Light Blue",
+    "color_hex": "0085ADFF",
+    "color_hexes": [
+      "0085ADFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-B5",
+    "sku": "12700",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Lavender Blue",
+    "color_hex": "6667ABFF",
+    "color_hexes": [
+      "6667ABFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-D0",
+    "sku": "12102",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Gray",
+    "color_hex": "515A6CFF",
+    "color_hexes": [
+      "515A6CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-D1",
+    "sku": "12103",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Silver",
+    "color_hex": "898D8DFF",
+    "color_hexes": [
+      "898D8DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-G4",
+    "sku": "12500",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Pine Green",
+    "color_hex": "00482BFF",
+    "color_hexes": [
+      "00482BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-K0",
+    "sku": "12101",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Black",
+    "color_hex": "25282AFF",
+    "color_hexes": [
+      "25282AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-R3",
+    "sku": "12200",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Vermilion Red",
+    "color_hex": "C00D1EFF",
+    "color_hexes": [
+      "C00D1EFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-W3",
+    "sku": "12100",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "White",
+    "color_hex": "F9F7F4FF",
+    "color_hexes": [
+      "F9F7F4FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A09-Y0",
+    "sku": "12400",
+    "material": "PLA",
+    "product": "PLA Tough",
+    "color_name": "Yellow",
+    "color_hex": "FEDB00FF",
+    "color_hexes": [
+      "FEDB00FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A10-A0",
+    "sku": "12301",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "Orange",
+    "color_hex": "DC3A27FF",
+    "color_hexes": [
+      "DC3A27FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A10-B0",
+    "sku": "12601",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "Cyan",
+    "color_hex": "009BD8FF",
+    "color_hexes": [
+      "009BD8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A10-D0",
+    "sku": "12105",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "Gray",
+    "color_hex": "AFB1AEFF",
+    "color_hexes": [
+      "AFB1AEFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A10-D1",
+    "sku": "12106",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "Silver",
+    "color_hex": "959698FF",
+    "color_hexes": [
+      "959698FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A10-K0",
+    "sku": "12104",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A10-W0",
+    "sku": "12107",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A10-Y0",
+    "sku": "12401",
+    "material": "PLA",
+    "product": "PLA Tough+",
+    "color_name": "Yellow",
+    "color_hex": "F4D53FFF",
+    "color_hexes": [
+      "F4D53FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "A11-D0",
+    "sku": "14104",
+    "material": "PLA",
+    "product": "PLA Aero",
+    "color_name": "Gray",
+    "color_hex": "CDCECAFF",
+    "color_hexes": [
+      "CDCECAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 260
+  },
+  {
+    "id": "A11-K0",
+    "sku": "14103",
+    "material": "PLA",
+    "product": "PLA Aero",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 260
+  },
+  {
+    "id": "A11-W0",
+    "sku": "14102",
+    "material": "PLA",
+    "product": "PLA Aero",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 260
+  },
+  {
+    "id": "A12-A0",
+    "sku": "15300",
+    "material": "PLA",
+    "product": "PLA Glow",
+    "color_name": "Glow Orange",
+    "color_hex": "FF9D5BFF",
+    "color_hexes": [
+      "FF9D5BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A12-B0",
+    "sku": "15600",
+    "material": "PLA",
+    "product": "PLA Glow",
+    "color_name": "Glow Blue",
+    "color_hex": "7AC0E9FF",
+    "color_hexes": [
+      "7AC0E9FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A12-G0",
+    "sku": "15500",
+    "material": "PLA",
+    "product": "PLA Glow",
+    "color_name": "Glow Green",
+    "color_hex": "A1FFACFF",
+    "color_hexes": [
+      "A1FFACFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A12-R0",
+    "sku": "15200",
+    "material": "PLA",
+    "product": "PLA Glow",
+    "color_name": "Glow Pink",
+    "color_hex": "F17B8FFF",
+    "color_hexes": [
+      "F17B8FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A12-Y0",
+    "sku": "15400",
+    "material": "PLA",
+    "product": "PLA Glow",
+    "color_name": "Glow Yellow",
+    "color_hex": "F8FF80FF",
+    "color_hexes": [
+      "F8FF80FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A13-W0",
+    "sku": "15100",
+    "material": "PLA",
+    "product": "PLA Dynamic",
+    "color_name": "UV Color Changing - White to Coral",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "A15-B0",
+    "sku": "13602",
+    "material": "PLA",
+    "product": "PLA Galaxy",
+    "color_name": "Purple",
+    "color_hex": "594177FF",
+    "color_hexes": [
+      "594177FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A15-G0",
+    "sku": "13503",
+    "material": "PLA",
+    "product": "PLA Galaxy",
+    "color_name": "Green",
+    "color_hex": "3B665EFF",
+    "color_hexes": [
+      "3B665EFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A15-G01",
+    "sku": "13504",
+    "material": "PLA",
+    "product": "PLA Galaxy",
+    "color_name": "Nebulae",
+    "color_hex": "424379FF",
+    "color_hexes": [
+      "424379FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A15-G1",
+    "sku": "13504",
+    "material": "PLA",
+    "product": "PLA Galaxy",
+    "color_name": "Nebulae",
+    "color_hex": "424379FF",
+    "color_hexes": [
+      "424379FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A15-R0",
+    "sku": "13203",
+    "material": "PLA",
+    "product": "PLA Galaxy",
+    "color_name": "Brown",
+    "color_hex": "684A43FF",
+    "color_hexes": [
+      "684A43FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A16-G0",
+    "sku": "13505",
+    "material": "PLA",
+    "product": "PLA Wood",
+    "color_name": "Classic Birch",
+    "color_hex": "918669FF",
+    "color_hexes": [
+      "918669FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A16-K0",
+    "sku": "13107",
+    "material": "PLA",
+    "product": "PLA Wood",
+    "color_name": "Black Walnut",
+    "color_hex": "4F3F24FF",
+    "color_hexes": [
+      "4F3F24FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A16-N0",
+    "sku": "13801",
+    "material": "PLA",
+    "product": "PLA Wood",
+    "color_name": "Clay Brown",
+    "color_hex": "995F11FF",
+    "color_hexes": [
+      "995F11FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A16-R0",
+    "sku": "13107",
+    "material": "PLA",
+    "product": "PLA Wood",
+    "color_name": "Black Walnut",
+    "color_hex": "3F231CFF",
+    "color_hexes": [
+      "3F231CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A16-W0",
+    "sku": "13106",
+    "material": "PLA",
+    "product": "PLA Wood",
+    "color_name": "White Oak",
+    "color_hex": "D6CCA3FF",
+    "color_hexes": [
+      "D6CCA3FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A16-Y0",
+    "sku": "13403",
+    "material": "PLA",
+    "product": "PLA Wood",
+    "color_name": "Ochre Yellow",
+    "color_hex": "C98935FF",
+    "color_hexes": [
+      "C98935FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A17-A0",
+    "sku": "13301",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Orange",
+    "color_hex": "F74E0280",
+    "color_hexes": [
+      "F74E0280"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-B0",
+    "sku": "13610",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Ice Blue",
+    "color_hex": "B8CDE980",
+    "color_hexes": [
+      "B8CDE980"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-B1",
+    "sku": "13611",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Blue",
+    "color_hex": "0047BB80",
+    "color_hexes": [
+      "0047BB80"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-B2",
+    "sku": "13612",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Teal",
+    "color_hex": "009FA180",
+    "color_hexes": [
+      "009FA180"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-G0",
+    "sku": "13510",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Light Jade",
+    "color_hex": "96D8AF80",
+    "color_hexes": [
+      "96D8AF80"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-P0",
+    "sku": "13710",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Purple",
+    "color_hex": "8344B080",
+    "color_hexes": [
+      "8344B080"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-P1",
+    "sku": "13711",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Lavender",
+    "color_hex": "B8ACD680",
+    "color_hexes": [
+      "B8ACD680"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-R0",
+    "sku": "13210",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Red",
+    "color_hex": "B5001180",
+    "color_hexes": [
+      "B5001180"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-R1",
+    "sku": "13211",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Cherry Pink",
+    "color_hex": "F5B6CD80",
+    "color_hexes": [
+      "F5B6CD80"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A17-Y0",
+    "sku": "13410",
+    "material": "PLA",
+    "product": "PLA Translucent",
+    "color_name": "Mellow Yellow",
+    "color_hex": "F5DBAB80",
+    "color_hexes": [
+      "F5DBAB80"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-A1",
+    "sku": "16301",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Orange",
+    "color_hex": "FF671FFF",
+    "color_hexes": [
+      "FF671FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-B0",
+    "sku": "16600",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Cyan",
+    "color_hex": "4DAFDAFF",
+    "color_hexes": [
+      "4DAFDAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-B1",
+    "sku": "16601",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Blue",
+    "color_hex": "004EA8FF",
+    "color_hexes": [
+      "004EA8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-D0",
+    "sku": "16101",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Gray",
+    "color_hex": "999D9DFF",
+    "color_hexes": [
+      "999D9DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-D1",
+    "sku": "16102",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Dark Gray",
+    "color_hex": "8C8B8CFF",
+    "color_hexes": [
+      "8C8B8CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-G1",
+    "sku": "16501",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Green",
+    "color_hex": "00BB31FF",
+    "color_hexes": [
+      "00BB31FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-K0",
+    "sku": "16100",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-N0",
+    "sku": "16800",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Cocoa Brown",
+    "color_hex": "745335FF",
+    "color_hexes": [
+      "745335FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-P0",
+    "sku": "16700",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Matte Beige",
+    "color_hex": "ECC3B2FF",
+    "color_hexes": [
+      "ECC3B2FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-R0",
+    "sku": "16200",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Red",
+    "color_hex": "C6001AFF",
+    "color_hexes": [
+      "C6001AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-W0",
+    "sku": "16103",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-Y0",
+    "sku": "16400",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Yellow",
+    "color_hex": "EFE255FF",
+    "color_hexes": [
+      "EFE255FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A18-Y1",
+    "sku": "16401",
+    "material": "PLA",
+    "product": "PLA Lite",
+    "color_name": "Sunflower Yellow",
+    "color_hex": "FFB549FF",
+    "color_hexes": [
+      "FFB549FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "A19-A00",
+    "sku": "17300",
+    "material": "PLA",
+    "product": "PLA Pure",
+    "color_name": "Apricot",
+    "color_hex": "FFB673FF",
+    "color_hexes": [
+      "FFB673FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A19-B00",
+    "sku": "17600",
+    "material": "PLA",
+    "product": "PLA Pure",
+    "color_name": "Baby Blue",
+    "color_hex": "A4DBE8FF",
+    "color_hexes": [
+      "A4DBE8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A19-K00",
+    "sku": "17101",
+    "material": "PLA",
+    "product": "PLA Pure",
+    "color_name": "Absolute Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A19-P00",
+    "sku": "17200",
+    "material": "PLA",
+    "product": "PLA Pure",
+    "color_name": "Milky Pink",
+    "color_hex": "F7CED7FF",
+    "color_hexes": [
+      "F7CED7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A19-W00",
+    "sku": "17100",
+    "material": "PLA",
+    "product": "PLA Pure",
+    "color_name": "Pure White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A20-B00",
+    "sku": "18600",
+    "material": "PLA",
+    "product": "PLA Palette",
+    "color_name": "Cyan",
+    "color_hex": "0090DAFF",
+    "color_hexes": [
+      "0090DAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A20-K00",
+    "sku": "18101",
+    "material": "PLA",
+    "product": "PLA Palette",
+    "color_name": "Key",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A20-R00",
+    "sku": "18200",
+    "material": "PLA",
+    "product": "PLA Palette",
+    "color_name": "Magenta",
+    "color_hex": "E24585FF",
+    "color_hexes": [
+      "E24585FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A20-W00",
+    "sku": "18100",
+    "material": "PLA",
+    "product": "PLA Palette",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A20-Y00",
+    "sku": "18400",
+    "material": "PLA",
+    "product": "PLA Palette",
+    "color_name": "Yellow",
+    "color_hex": "FCE300FF",
+    "color_hexes": [
+      "FCE300FF"
+    ],
+    "weight": 1000,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "A50-B6",
+    "sku": "14601",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Royal Blue",
+    "color_hex": "2842ADFF",
+    "color_hexes": [
+      "2842ADFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "A50-B9",
+    "sku": "14600",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Jeans Blue",
+    "color_hex": "6E88BCFF",
+    "color_hexes": [
+      "6E88BCFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "A50-D6",
+    "sku": "14101",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Lava Gray",
+    "color_hex": "4D5054FF",
+    "color_hexes": [
+      "4D5054FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "A50-G7",
+    "sku": "14500",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Matcha Green",
+    "color_hex": "5C9748FF",
+    "color_hexes": [
+      "5C9748FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "A50-K0",
+    "sku": "14100",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "A50-P7",
+    "sku": "14700",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Iris Purple",
+    "color_hex": "69398EFF",
+    "color_hexes": [
+      "69398EFF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "A50-R4",
+    "sku": "14200",
+    "material": "PLA-CF",
+    "product": "PLA-CF",
+    "color_name": "Burgundy Red",
+    "color_hex": "951E23FF",
+    "color_hexes": [
+      "951E23FF"
+    ],
+    "weight": 1000,
+    "temp_min": 210,
+    "temp_max": 240
+  },
+  {
+    "id": "B00-A0",
+    "sku": "40300",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Orange",
+    "color_hex": "FF6A13FF",
+    "color_hexes": [
+      "FF6A13FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-B0",
+    "sku": "40600",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Blue",
+    "color_hex": "0A2CA5FF",
+    "color_hexes": [
+      "0A2CA5FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-B4",
+    "sku": "40601",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Azure",
+    "color_hex": "489FDFFF",
+    "color_hexes": [
+      "489FDFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-B6",
+    "sku": "40602",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Navy Blue",
+    "color_hex": "0C2340FF",
+    "color_hexes": [
+      "0C2340FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-B8",
+    "sku": "40501",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Mint",
+    "color_hex": "7AE1BFFF",
+    "color_hexes": [
+      "7AE1BFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-D1",
+    "sku": "40102",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Silver",
+    "color_hex": "87909AFF",
+    "color_hexes": [
+      "87909AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-G6",
+    "sku": "40500",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Bambu Green",
+    "color_hex": "00AE42FF",
+    "color_hexes": [
+      "00AE42FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-G7",
+    "sku": "40502",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Olive",
+    "color_hex": "789D4AFF",
+    "color_hexes": [
+      "789D4AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-K0",
+    "sku": "40101",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-K00",
+    "sku": "40101",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-P4",
+    "sku": "40701",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Lavender",
+    "color_hex": "7248BDFF",
+    "color_hexes": [
+      "7248BDFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-P6",
+    "sku": "40700",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Purple",
+    "color_hex": "AF1685FF",
+    "color_hexes": [
+      "AF1685FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-R0",
+    "sku": "40200",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Red",
+    "color_hex": "D32941FF",
+    "color_hexes": [
+      "D32941FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-W0",
+    "sku": "40100",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-W00",
+    "sku": "40100",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-Y0",
+    "sku": "40400",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Yellow",
+    "color_hex": "FFB81CFF",
+    "color_hexes": [
+      "FFB81CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-Y1",
+    "sku": "40402",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Tangerine Yellow",
+    "color_hex": "FFC72CFF",
+    "color_hexes": [
+      "FFC72CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B00-Y2",
+    "sku": "40401",
+    "material": "ABS",
+    "product": "ABS",
+    "color_name": "Beige",
+    "color_hex": "DFD1A7FF",
+    "color_hexes": [
+      "DFD1A7FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B01-B0",
+    "sku": "45600",
+    "material": "ASA",
+    "product": "ASA",
+    "color_name": "Blue",
+    "color_hex": "2140B4FF",
+    "color_hexes": [
+      "2140B4FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B01-D0",
+    "sku": "45102",
+    "material": "ASA",
+    "product": "ASA",
+    "color_name": "Gray",
+    "color_hex": "8A949EFF",
+    "color_hexes": [
+      "8A949EFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B01-G0",
+    "sku": "45500",
+    "material": "ASA",
+    "product": "ASA",
+    "color_name": "Green",
+    "color_hex": "00A6A0FF",
+    "color_hexes": [
+      "00A6A0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B01-K0",
+    "sku": "45101",
+    "material": "ASA",
+    "product": "ASA",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B01-R0",
+    "sku": "45200",
+    "material": "ASA",
+    "product": "ASA",
+    "color_name": "Red",
+    "color_hex": "E02928FF",
+    "color_hexes": [
+      "E02928FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B01-W0",
+    "sku": "45100",
+    "material": "ASA",
+    "product": "ASA",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B02-W0",
+    "sku": "46100",
+    "material": "ASA-AERO",
+    "product": "ASA Aero",
+    "color_name": "White",
+    "color_hex": "F5F1DDFF",
+    "color_hexes": [
+      "F5F1DDFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 280
+  },
+  {
+    "id": "B50-A0",
+    "sku": "41300",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Orange",
+    "color_hex": "F48438FF",
+    "color_hexes": [
+      "F48438FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-B0",
+    "sku": "41600",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Blue",
+    "color_hex": "0C3B95FF",
+    "color_hexes": [
+      "0C3B95FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-D0",
+    "sku": "41102",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Gray",
+    "color_hex": "C6C6C6FF",
+    "color_hexes": [
+      "C6C6C6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-G0",
+    "sku": "41500",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Green",
+    "color_hex": "61BF36FF",
+    "color_hexes": [
+      "61BF36FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-K0",
+    "sku": "41101",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-R0",
+    "sku": "41200",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Red",
+    "color_hex": "E83100FF",
+    "color_hexes": [
+      "E83100FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-W0",
+    "sku": "41100",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B50-Y0",
+    "sku": "41400",
+    "material": "ABS-GF",
+    "product": "ABS-GF",
+    "color_name": "Yellow",
+    "color_hex": "FFE133FF",
+    "color_hexes": [
+      "FFE133FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "B51-K0",
+    "sku": "46101",
+    "material": "ASA-CF",
+    "product": "ASA-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 250,
+    "temp_max": 280
+  },
+  {
+    "id": "C00-C0",
+    "sku": "60102",
+    "material": "PC",
+    "product": "PC",
+    "color_name": "Clear Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "C00-C1",
+    "sku": "60103",
+    "material": "PC",
+    "product": "PC",
+    "color_name": "Transparent",
+    "color_hex": "00000000",
+    "color_hexes": [
+      "00000000"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "C00-K0",
+    "sku": "60101",
+    "material": "PC",
+    "product": "PC",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "C00-W0",
+    "sku": "60100",
+    "material": "PC",
+    "product": "PC",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "C01-D0",
+    "sku": "63102",
+    "material": "PC",
+    "product": "PC FR",
+    "color_name": "Gray",
+    "color_hex": "A8A8AAFF",
+    "color_hexes": [
+      "A8A8AAFF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "C01-K0",
+    "sku": "63100",
+    "material": "PC",
+    "product": "PC FR",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "C01-W0",
+    "sku": "63101",
+    "material": "PC",
+    "product": "PC FR",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 280
+  },
+  {
+    "id": "G00-A0",
+    "sku": "30301",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Orange",
+    "color_hex": "FF671FFF",
+    "color_hexes": [
+      "FF671FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-A00",
+    "sku": "30301",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Orange",
+    "color_hex": "FF671FFF",
+    "color_hexes": [
+      "FF671FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-B0",
+    "sku": "",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Blue",
+    "color_hex": "0069B1FF",
+    "color_hexes": [
+      "0069B1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-B00",
+    "sku": "30603",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Reflex Blue",
+    "color_hex": "001489FF",
+    "color_hexes": [
+      "001489FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-B01",
+    "sku": "30604",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Navy Blue",
+    "color_hex": "0086D6FF",
+    "color_hexes": [
+      "0086D6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-C1",
+    "sku": "30103",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Clear",
+    "color_hex": "00000000",
+    "color_hexes": [
+      "00000000"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-D0",
+    "sku": "30107",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Gray",
+    "color_hex": "9EA2A2FF",
+    "color_hexes": [
+      "9EA2A2FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-D00",
+    "sku": "30107",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Gray",
+    "color_hex": "7F7E83FF",
+    "color_hexes": [
+      "7F7E83FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-D01",
+    "sku": "30108",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Misty Blue",
+    "color_hex": "688197FF",
+    "color_hexes": [
+      "688197FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-G00",
+    "sku": "30502",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Green",
+    "color_hex": "009639FF",
+    "color_hexes": [
+      "009639FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-G01",
+    "sku": "30503",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Pine Green",
+    "color_hex": "034638FF",
+    "color_hexes": [
+      "034638FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-G04",
+    "sku": "30504",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Bright Green",
+    "color_hex": "97D700FF",
+    "color_hexes": [
+      "97D700FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-G6",
+    "sku": "30502",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Green",
+    "color_hex": "009639FF",
+    "color_hexes": [
+      "009639FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-G8",
+    "sku": "30404",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Sunflower Yellow",
+    "color_hex": "7CD82BFF",
+    "color_hexes": [
+      "7CD82BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-K0",
+    "sku": "30105",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-K00",
+    "sku": "30105",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-N00",
+    "sku": "30800",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Dark Brown",
+    "color_hex": "4F2C1DFF",
+    "color_hexes": [
+      "4F2C1DFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-P01",
+    "sku": "30701",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Purple",
+    "color_hex": "8A75D1FF",
+    "color_hexes": [
+      "8A75D1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-P02",
+    "sku": "30702",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Hot Pink",
+    "color_hex": "F277C6FF",
+    "color_hexes": [
+      "F277C6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-R0",
+    "sku": "30201",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Red",
+    "color_hex": "D6001CFF",
+    "color_hexes": [
+      "D6001CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-R00",
+    "sku": "30201",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Red",
+    "color_hex": "D6001CFF",
+    "color_hexes": [
+      "D6001CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-W0",
+    "sku": "30106",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-W00",
+    "sku": "30106",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-Y0",
+    "sku": "30402",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Yellow",
+    "color_hex": "FCE300FF",
+    "color_hexes": [
+      "FCE300FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 270
+  },
+  {
+    "id": "G00-Y00",
+    "sku": "30402",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Yellow",
+    "color_hex": "FCE300FF",
+    "color_hexes": [
+      "FCE300FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-Y01",
+    "sku": "30403",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Dark Beige",
+    "color_hex": "DBC8B6FF",
+    "color_hexes": [
+      "DBC8B6FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G00-Y04",
+    "sku": "30404",
+    "material": "PETG",
+    "product": "PETG Basic",
+    "color_name": "Sunflower Yellow",
+    "color_hex": "FFB81CFF",
+    "color_hexes": [
+      "FFB81CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-A0",
+    "sku": "32300",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Orange",
+    "color_hex": "FF911A80",
+    "color_hexes": [
+      "FF911A80"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-B0",
+    "sku": "32600",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Light Blue",
+    "color_hex": "61B0FF80",
+    "color_hexes": [
+      "61B0FF80"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-C0",
+    "sku": "32101",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Clear",
+    "color_hex": "00000000",
+    "color_hexes": [
+      "00000000"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-D0",
+    "sku": "32100",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Gray",
+    "color_hex": "8E8E8E80",
+    "color_hexes": [
+      "8E8E8E80"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-G0",
+    "sku": "32500",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Olive",
+    "color_hex": "748C4580",
+    "color_hexes": [
+      "748C4580"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-G1",
+    "sku": "32501",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Teal",
+    "color_hex": "77EDD780",
+    "color_hexes": [
+      "77EDD780"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-N0",
+    "sku": "32800",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Brown",
+    "color_hex": "C9A38180",
+    "color_hexes": [
+      "C9A38180"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-P0",
+    "sku": "32700",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Purple",
+    "color_hex": "D6ABFF80",
+    "color_hexes": [
+      "D6ABFF80"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G01-P1",
+    "sku": "32200",
+    "material": "PETG",
+    "product": "PETG Translucent",
+    "color_name": "Translucent Pink",
+    "color_hex": "F9C1BD80",
+    "color_hexes": [
+      "F9C1BD80"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-A0",
+    "sku": "33300",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Orange",
+    "color_hex": "F75403FF",
+    "color_hexes": [
+      "F75403FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-B0",
+    "sku": "33600",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Blue",
+    "color_hex": "002E96FF",
+    "color_hexes": [
+      "002E96FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-B1",
+    "sku": "33601",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Lake Blue",
+    "color_hex": "1F79E5FF",
+    "color_hexes": [
+      "1F79E5FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-D0",
+    "sku": "33101",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Gray",
+    "color_hex": "ADB1B2FF",
+    "color_hexes": [
+      "ADB1B2FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-D1",
+    "sku": "33103",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Dark Gray",
+    "color_hex": "515151FF",
+    "color_hexes": [
+      "515151FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-G0",
+    "sku": "33500",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Green",
+    "color_hex": "00AE42FF",
+    "color_hexes": [
+      "00AE42FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-G1",
+    "sku": "33501",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Lime Green",
+    "color_hex": "6EE53CFF",
+    "color_hexes": [
+      "6EE53CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-G2",
+    "sku": "33502",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Forest Green",
+    "color_hex": "39541AFF",
+    "color_hexes": [
+      "39541AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-K0",
+    "sku": "30105",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-N1",
+    "sku": "33801",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Peanut Brown",
+    "color_hex": "875718FF",
+    "color_hexes": [
+      "875718FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-R0",
+    "sku": "33200",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Red",
+    "color_hex": "BC0900FF",
+    "color_hexes": [
+      "BC0900FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-W0",
+    "sku": "33100",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-Y0",
+    "sku": "33400",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Yellow",
+    "color_hex": "FFD00BFF",
+    "color_hexes": [
+      "FFD00BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G02-Y1",
+    "sku": "33401",
+    "material": "PETG",
+    "product": "PETG HF",
+    "color_name": "Cream",
+    "color_hex": "F9DFB9FF",
+    "color_hexes": [
+      "F9DFB9FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-A00",
+    "sku": "35300",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Orange",
+    "color_hex": "FF671FFF",
+    "color_hexes": [
+      "FF671FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-B00",
+    "sku": "35600",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Baby Blue",
+    "color_hex": "B9D9EBFF",
+    "color_hexes": [
+      "B9D9EBFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-B01",
+    "sku": "35601",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Cyan",
+    "color_hex": "00A9E0FF",
+    "color_hexes": [
+      "00A9E0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-B02",
+    "sku": "35602",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Dark Blue",
+    "color_hex": "003087FF",
+    "color_hexes": [
+      "003087FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-B03",
+    "sku": "35603",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Turquoise",
+    "color_hex": "00C7B1FF",
+    "color_hexes": [
+      "00C7B1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-D00",
+    "sku": "35102",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Gray",
+    "color_hex": "7F7E83FF",
+    "color_hexes": [
+      "7F7E83FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-G00",
+    "sku": "35500",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Lime",
+    "color_hex": "C0DF16FF",
+    "color_hexes": [
+      "C0DF16FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-G01",
+    "sku": "35501",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Avocado Green",
+    "color_hex": "BCE194FF",
+    "color_hexes": [
+      "BCE194FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-K00",
+    "sku": "35101",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-N01",
+    "sku": "35801",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Caramel",
+    "color_hex": "BF9474FF",
+    "color_hexes": [
+      "BF9474FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-P00",
+    "sku": "35700",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Pink",
+    "color_hex": "FABBCBFF",
+    "color_hexes": [
+      "FABBCBFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-P01",
+    "sku": "35701",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Rose Beige",
+    "color_hex": "F0BDA5FF",
+    "color_hexes": [
+      "F0BDA5FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-P02",
+    "sku": "35702",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Violet",
+    "color_hex": "A7A4E0FF",
+    "color_hexes": [
+      "A7A4E0FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-P03",
+    "sku": "35703",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Hot Pink",
+    "color_hex": "EF4A81FF",
+    "color_hexes": [
+      "EF4A81FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-R00",
+    "sku": "35200",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Red",
+    "color_hex": "D6001CFF",
+    "color_hexes": [
+      "D6001CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-W00",
+    "sku": "35100",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G03-Y00",
+    "sku": "35400",
+    "material": "PETG",
+    "product": "PETG Matte",
+    "color_name": "Yellow",
+    "color_hex": "FFD100FF",
+    "color_hexes": [
+      "FFD100FF"
+    ],
+    "weight": 1000,
+    "temp_min": 230,
+    "temp_max": 260
+  },
+  {
+    "id": "G50-B6",
+    "sku": "31600",
+    "material": "PETG-CF",
+    "product": "PETG-CF",
+    "color_name": "Indigo Blue",
+    "color_hex": "324585FF",
+    "color_hexes": [
+      "324585FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "G50-D6",
+    "sku": "31101",
+    "material": "PETG-CF",
+    "product": "PETG-CF",
+    "color_name": "Titan Gray",
+    "color_hex": "565656FF",
+    "color_hexes": [
+      "565656FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "G50-G7",
+    "sku": "31500",
+    "material": "PETG-CF",
+    "product": "PETG-CF",
+    "color_name": "Malachite Green",
+    "color_hex": "16B08EFF",
+    "color_hexes": [
+      "16B08EFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "G50-K0",
+    "sku": "31100",
+    "material": "PETG-CF",
+    "product": "PETG-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "G50-P7",
+    "sku": "31700",
+    "material": "PETG-CF",
+    "product": "PETG-CF",
+    "color_name": "Violet Purple",
+    "color_hex": "583061FF",
+    "color_hexes": [
+      "583061FF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "G50-R4",
+    "sku": "31200",
+    "material": "PETG-CF",
+    "product": "PETG-CF",
+    "color_name": "Brick Red",
+    "color_hex": "9F332AFF",
+    "color_hexes": [
+      "9F332AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "N03-K0",
+    "sku": "70100",
+    "material": "PA-CF",
+    "product": "PA-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 500,
+    "temp_min": 270,
+    "temp_max": 280
+  },
+  {
+    "id": "N04-K0",
+    "sku": "70100",
+    "material": "PA-CF",
+    "product": "PAHT-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N05-K0",
+    "sku": "72100",
+    "material": "PA6",
+    "product": "PA6-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "N06-K0",
+    "sku": "73100",
+    "material": "PPA",
+    "product": "PPA-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "N08-B0",
+    "sku": "72600",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "Blue",
+    "color_hex": "75AED8FF",
+    "color_hexes": [
+      "75AED8FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-D0",
+    "sku": "72102",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "White",
+    "color_hex": "EAEAE4FF",
+    "color_hexes": [
+      "EAEAE4FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-D1",
+    "sku": "72103",
+    "material": "PA6-GF",
+    "product": "PA6-GF",
+    "color_name": "Gray",
+    "color_hex": "353533FF",
+    "color_hexes": [
+      "353533FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-G0",
+    "sku": "72500",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "Lime",
+    "color_hex": "C5ED48FF",
+    "color_hexes": [
+      "C5ED48FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-K0",
+    "sku": "72104",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-N0",
+    "sku": "72800",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "Brown",
+    "color_hex": "5B492FFF",
+    "color_hexes": [
+      "5B492FFF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-R0",
+    "sku": "72200",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "Orange",
+    "color_hex": "FF4800FF",
+    "color_hexes": [
+      "FF4800FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "N08-Y0",
+    "sku": "72400",
+    "material": "PA-GF",
+    "product": "PA6-GF",
+    "color_name": "Yellow",
+    "color_hex": "FFCE00FF",
+    "color_hexes": [
+      "FFCE00FF"
+    ],
+    "weight": 1000,
+    "temp_min": 260,
+    "temp_max": 290
+  },
+  {
+    "id": "S00-W0",
+    "sku": "",
+    "material": "PLA-S",
+    "product": "Support W",
+    "color_name": "Nature",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 250,
+    "temp_min": 220,
+    "temp_max": 220
+  },
+  {
+    "id": "S01-G1",
+    "sku": "65500",
+    "material": "Support",
+    "product": "Support G",
+    "color_name": "Green",
+    "color_hex": "C0DF16FF",
+    "color_hexes": [
+      "C0DF16FF"
+    ],
+    "weight": 500,
+    "temp_min": 280,
+    "temp_max": 300
+  },
+  {
+    "id": "S02-W0",
+    "sku": "65104",
+    "material": "PLA-S",
+    "product": "Support for PLA",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 250,
+    "temp_min": 190,
+    "temp_max": 230
+  },
+  {
+    "id": "S02-W1",
+    "sku": "65104",
+    "material": "PLA-S",
+    "product": "Support for PLA",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 500,
+    "temp_min": 190,
+    "temp_max": 240
+  },
+  {
+    "id": "S03-G1",
+    "sku": "65500",
+    "material": "PA-S",
+    "product": "Support For PA",
+    "color_name": "Green",
+    "color_hex": "C0DF16FF",
+    "color_hexes": [
+      "C0DF16FF"
+    ],
+    "weight": 500,
+    "temp_min": 280,
+    "temp_max": 300
+  },
+  {
+    "id": "S04-Y0",
+    "sku": "66400",
+    "material": "PVA",
+    "product": "PVA",
+    "color_name": "Clear",
+    "color_hex": "F0F1A880",
+    "color_hexes": [
+      "F0F1A880"
+    ],
+    "weight": 500,
+    "temp_min": 220,
+    "temp_max": 250
+  },
+  {
+    "id": "S05-C0",
+    "sku": "65102",
+    "material": "PLA-S",
+    "product": "Support for PLA",
+    "color_name": "Nature",
+    "color_hex": "00000000",
+    "color_hexes": [
+      "00000000"
+    ],
+    "weight": 500,
+    "temp_min": 190,
+    "temp_max": 220
+  },
+  {
+    "id": "S05-K0",
+    "sku": "65103",
+    "material": "PLA-S",
+    "product": "Support for PLA",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 500,
+    "temp_min": 190,
+    "temp_max": 220
+  },
+  {
+    "id": "S06-W0",
+    "sku": "66100",
+    "material": "ABS-S",
+    "product": "Support for ABS",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 500,
+    "temp_min": 240,
+    "temp_max": 270
+  },
+  {
+    "id": "T01-K0",
+    "sku": "71100",
+    "material": "PET",
+    "product": "PET-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "T02-K0",
+    "sku": "76100",
+    "material": "PPS",
+    "product": "PPS-CF",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U00-B0",
+    "sku": "51600",
+    "material": "TPU",
+    "product": "TPU 95A HF",
+    "color_name": "Blue",
+    "color_hex": "0072CEFF",
+    "color_hexes": [
+      "0072CEFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U00-D0",
+    "sku": "51101",
+    "material": "TPU",
+    "product": "TPU 95A HF",
+    "color_name": "Gray",
+    "color_hex": "898D8DFF",
+    "color_hexes": [
+      "898D8DFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U00-K0",
+    "sku": "51100",
+    "material": "TPU",
+    "product": "TPU 95A HF",
+    "color_name": "Black",
+    "color_hex": "101820FF",
+    "color_hexes": [
+      "101820FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U00-R0",
+    "sku": "51200",
+    "material": "TPU",
+    "product": "TPU 95A HF",
+    "color_name": "Red",
+    "color_hex": "C8102EFF",
+    "color_hexes": [
+      "C8102EFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U00-W0",
+    "sku": "51102",
+    "material": "TPU",
+    "product": "TPU 95A HF",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U00-Y0",
+    "sku": "51400",
+    "material": "TPU",
+    "product": "TPU 95A HF",
+    "color_name": "Yellow",
+    "color_hex": "F3E600FF",
+    "color_hexes": [
+      "F3E600FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U01-K0",
+    "sku": "50101",
+    "material": "TPU",
+    "product": "TPU 95A",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U01-W0",
+    "sku": "50100",
+    "material": "TPU",
+    "product": "TPU 95A",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U02-B0",
+    "sku": "53600",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "Blue",
+    "color_hex": "5898DDFF",
+    "color_hexes": [
+      "5898DDFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U02-D0",
+    "sku": "53102",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "Gray",
+    "color_hex": "939393FF",
+    "color_hexes": [
+      "939393FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U02-G0",
+    "sku": "53500",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "Neon Green",
+    "color_hex": "90FF1AFF",
+    "color_hexes": [
+      "90FF1AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U02-K0",
+    "sku": "53101",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U02-R0",
+    "sku": "53200",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "Red",
+    "color_hex": "ED0000FF",
+    "color_hexes": [
+      "ED0000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U02-W0",
+    "sku": "53100",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U02-Y0",
+    "sku": "53400",
+    "material": "TPU-AMS",
+    "product": "TPU for AMS",
+    "color_name": "Yellow",
+    "color_hex": "F9EF41FF",
+    "color_hexes": [
+      "F9EF41FF"
+    ],
+    "weight": 1000,
+    "temp_min": 220,
+    "temp_max": 240
+  },
+  {
+    "id": "U03-B1",
+    "sku": "51601",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Crystal Blue",
+    "color_hex": "7EB4E180",
+    "color_hexes": [
+      "7EB4E180"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-D0",
+    "sku": "51106",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Quicksilver",
+    "color_hex": "9EA2A2FF",
+    "color_hexes": [
+      "9EA2A2FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-K0",
+    "sku": "51103",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-M0",
+    "sku": "51900",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Frozen",
+    "color_hex": "40B6E4FF",
+    "color_hexes": [
+      "40B6E4FF",
+      "FFFFFFFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-M1",
+    "sku": "51901",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Blaze",
+    "color_hex": "D21B3CFF",
+    "color_hexes": [
+      "D21B3CFF",
+      "F1AAA8FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-N0",
+    "sku": "51800",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Cocoa Brown",
+    "color_hex": "5C4738FF",
+    "color_hexes": [
+      "5C4738FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-P1",
+    "sku": "51700",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "Grape Jelly",
+    "color_hex": "D6ABFF80",
+    "color_hexes": [
+      "D6ABFF80"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U03-W1",
+    "sku": "51105",
+    "material": "TPU",
+    "product": "TPU 90A",
+    "color_name": "White",
+    "color_hex": "FFFFFFFF",
+    "color_hexes": [
+      "FFFFFFFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U04-A1",
+    "sku": "51305",
+    "material": "TPU",
+    "product": "TPU 85A",
+    "color_name": "Neon Orange",
+    "color_hex": "F68B1BFF",
+    "color_hexes": [
+      "F68B1BFF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U04-G0",
+    "sku": "51500",
+    "material": "TPU",
+    "product": "TPU 85A",
+    "color_name": "Light Cyan",
+    "color_hex": "C3E2D6FF",
+    "color_hexes": [
+      "C3E2D6FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U04-G1",
+    "sku": "51501",
+    "material": "TPU",
+    "product": "TPU 85A",
+    "color_name": "Lime Green",
+    "color_hex": "CDEA80FF",
+    "color_hexes": [
+      "CDEA80FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U04-K0",
+    "sku": "51107",
+    "material": "TPU",
+    "product": "TPU 85A",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U04-P0",
+    "sku": "51201",
+    "material": "TPU",
+    "product": "TPU 85A",
+    "color_name": "Rose Beige/Flesh",
+    "color_hex": "F3CFB2FF",
+    "color_hexes": [
+      "F3CFB2FF"
+    ],
+    "weight": null,
+    "temp_min": null,
+    "temp_max": null
+  },
+  {
+    "id": "U06-A00",
+    "sku": "56300",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Mandarin Orange",
+    "color_hex": "FFA06AFF",
+    "color_hexes": [
+      "FFA06AFF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-B00",
+    "sku": "56600",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Cyan",
+    "color_hex": "00A3E1FF",
+    "color_hexes": [
+      "00A3E1FF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-G00",
+    "sku": "56500",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Dark Green",
+    "color_hex": "617354FF",
+    "color_hexes": [
+      "617354FF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-G01",
+    "sku": "56501",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Grass Green",
+    "color_hex": "7CCC6CFF",
+    "color_hexes": [
+      "7CCC6CFF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-K00",
+    "sku": "56100",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Black",
+    "color_hex": "000000FF",
+    "color_hexes": [
+      "000000FF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-P00",
+    "sku": "56700",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Purple",
+    "color_hex": "AD96DCFF",
+    "color_hexes": [
+      "AD96DCFF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-P01",
+    "sku": "56701",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Pink",
+    "color_hex": "FABBCBFF",
+    "color_hexes": [
+      "FABBCBFF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-R00",
+    "sku": "56200",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Red",
+    "color_hex": "E4002BFF",
+    "color_hexes": [
+      "E4002BFF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-Y00",
+    "sku": "56400",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Lemon Yellow",
+    "color_hex": "FBDB65FF",
+    "color_hexes": [
+      "FBDB65FF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  },
+  {
+    "id": "U06-Y01",
+    "sku": "56401",
+    "material": "TPU",
+    "product": "TPU 75A (2.85mm)",
+    "color_name": "Dark Ivory",
+    "color_hex": "F1E6B2FF",
+    "color_hexes": [
+      "F1E6B2FF"
+    ],
+    "weight": 1000,
+    "temp_min": 200,
+    "temp_max": 250
+  }
+]
