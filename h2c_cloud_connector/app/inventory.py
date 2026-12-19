@@ -186,8 +186,12 @@ class InventoryStore:
             db.execute("UPDATE filaments SET bambu_profile_code=NULL WHERE id=?", (row["id"],))
 
     def backfill_bambu_catalog(self, catalog):
-        """Correct legacy raw RFID IDs on Bambu spools without overwriting user edits."""
+        """Localize known Bambu colors even when an RFID catalog match is unavailable."""
+        from app.bambu_catalog import GERMAN_COLOR_NAMES, german_color_name
+
         updated = 0
+        legacy_names = {key.upper() for key in GERMAN_COLOR_NAMES}
+        legacy_names.update(value.upper() for value in GERMAN_COLOR_NAMES.values())
         with self.connect() as db:
             rows = db.execute("""SELECT s.id, s.bambu_profile_code, s.bambu_variant_code,
                                       f.id AS filament_id, f.name, f.material,
@@ -197,40 +201,45 @@ class InventoryStore:
             for row in rows:
                 profile = str(row["bambu_profile_code"] or "").strip().upper()
                 variant = str(row["bambu_variant_code"] or "").strip().upper()
-                # Legacy Bambu imports stored tray_id_name (the complete RFID
-                # variant ID, e.g. A00-G2) as the filament name. The profile
-                # code is a different AMS field and must not be used to rebuild
-                # that RFID ID.
                 stored_name = str(row["name"] or "").strip().upper()
                 variant_id = stored_name if stored_name in catalog else ""
                 if not variant_id and profile and variant:
                     variant_id = profile + "-" + variant
-                item = catalog.get(variant_id)
-                if not item:
-                    continue
-                from app.bambu_catalog import german_color_name
-                color = german_color_name(item.get("color_name") or "").strip()
+                item = catalog.get(variant_id) or {}
+
+                name = row["name"] or ""
+                color_name = row["color_name"] or ""
+                material = row["material"] or ""
+                color_hex = row["color_hex"] or ""
+
+                # Translate exact known catalog color names in existing records
+                # independently of RFID lookup. Never rewrite custom labels.
+                if name.strip().upper() in legacy_names:
+                    name = german_color_name(name)
+                if color_name.strip().upper() in legacy_names:
+                    color_name = german_color_name(color_name)
+
+                catalog_color = german_color_name(item.get("color_name") or "").strip()
+                if catalog_color:
+                    old_ids = {variant_id.upper(), variant_id.replace("-", " ").upper()}
+                    if not name or name.strip().upper() in old_ids:
+                        name = catalog_color
+                    if not color_name or color_name.strip().upper() in old_ids:
+                        color_name = catalog_color
+
                 product = str(item.get("product") or item.get("material") or "").strip()
-                color_hex = str(item.get("color_hex") or "").strip().lstrip("#").upper()
-                if not color:
-                    continue
-                old_ids = {variant_id, variant_id.replace("-", " ")}
-                name = row["name"]
-                color_name = row["color_name"]
-                material = row["material"]
-                from app.bambu_catalog import GERMAN_COLOR_NAMES
-                legacy_color_names = {key.upper() for key in GERMAN_COLOR_NAMES}
-                legacy_color_names.update(value.upper() for value in GERMAN_COLOR_NAMES.values())
-                replace_name = not name or name.strip().upper() in {x.upper() for x in old_ids} or name.strip().upper() in legacy_color_names
-                replace_color = not color_name or color_name.strip().upper() in {x.upper() for x in old_ids} or color_name.strip().upper() in legacy_color_names
-                new_name = color if replace_name else name
-                new_color = color if replace_color else color_name
-                new_material = product if (not material or material.strip().upper() == str(item.get("material") or "").strip().upper()) else material
-                new_hex = color_hex if not row["color_hex"] and color_hex else row["color_hex"]
-                if (new_name, new_color, new_material, new_hex) != (name, color_name, material, row["color_hex"]):
+                if product and (not material or material.strip().upper() == str(item.get("material") or "").strip().upper()):
+                    material = product
+                catalog_hex = str(item.get("color_hex") or "").strip().lstrip("#").upper()
+                if not color_hex and catalog_hex:
+                    color_hex = catalog_hex
+
+                old_values = (row["name"], row["color_name"], row["material"], row["color_hex"])
+                new_values = (name, color_name, material, color_hex)
+                if new_values != old_values:
                     db.execute("""UPDATE filaments SET name=?, color_name=?, material=?, color_hex=?
                                   WHERE id=?""",
-                               (new_name, new_color, new_material, new_hex, row["filament_id"]))
+                               (*new_values, row["filament_id"]))
                     updated += 1
         return updated
 
