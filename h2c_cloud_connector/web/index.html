@@ -97,6 +97,19 @@ button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow
 .inventory-table .action-cell .delete-btn:hover{border-color:#ff7468;color:#fff;box-shadow:0 0 15px #ff4d4038}
 @media(max-width:600px){.inventory-table .action-cell button{padding:8px 9px;font-size:.62rem}}
 
+
+/* AMS match cards: explicit visual grouping on mobile and desktop */
+.match-ams-group{margin-top:16px;padding:13px;border:1px solid #59634a;border-radius:13px;background:linear-gradient(145deg,#20261e,#111719);box-shadow:0 5px 16px #0005}
+.match-ams-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 2px 12px;color:#eff4e8;font-size:1rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #59634a}
+.match-ams-count{font-size:.7rem;letter-spacing:0;color:#b5c0ac;text-align:right;text-transform:none}
+.match-slot{margin-top:10px;padding:12px;border:1px solid #39464a;border-left:4px solid #68747b;border-radius:10px;background:#0d1419}
+.match-slot-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.match-slot-top strong{font-size:.9rem;color:#e4e9ec}
+.match-state{font-size:.64rem;font-weight:900;letter-spacing:.1em;padding:5px 8px;border-radius:999px;background:#30383d;color:#d0d7db;white-space:nowrap}
+.match-slot-detail{margin:8px 0 0;font-size:.88rem;line-height:1.45;color:#c5ced4;overflow-wrap:anywhere}
+.match-slot.is-matched{border-left-color:#57d69a}.match-slot.is-matched .match-state{background:#153b2d;color:#70e3ad}
+.match-slot.is-unmatched{border-left-color:#f4c46a;background:#1b1913}.match-slot.is-unmatched .match-state{background:#493719;color:#ffd17a}
+.match-slot.is-empty{opacity:.68;border-left-color:#68737b}
 </style></head>
 <body><main>
 <header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
@@ -192,29 +205,42 @@ async function loadInventoryMatches(id,container){
  container.querySelectorAll(".match-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel";
  const title=document.createElement("h3");title.textContent="Automatische Filamenterkennung";panel.appendChild(title);
- const status=document.createElement("p");status.textContent="Gleiche Profilkennungen mit deinem Filamentlager ab …";panel.appendChild(status);container.appendChild(panel);
+ const status=document.createElement("p");status.textContent="Gleiche Kennungen mit deinem Filamentlager ab …";panel.appendChild(status);container.appendChild(panel);
  try{
   const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
   const invResponse=await fetch("api/inventory");const invData=await invResponse.json();
-  status.textContent="AMS-Abgleich · "+(j.matches||[]).length+" Slots";
-  (j.matches||[]).forEach(slot=>{
-   const row=document.createElement("div");row.className="match-row";
-   const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
-   const d=document.createElement("p");
-   if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent=slot.spool.is_bambu?"Automatisch erkannt: "+(slot.spool.name||"Bambu-Spule")+" · "+slot.spool.material+(slot.spool.series?" · "+slot.spool.series:""):"Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
-   else{d.textContent="Profilkennung "+(slot.profile_code||"nicht verfügbar")+" ist noch keiner Spule zugeordnet.";d.className="match-warn"}
-   row.appendChild(d);
+  const matches=j.matches||[];status.textContent="AMS-Abgleich · "+matches.length+" Slots";
+  const groups=new Map();
+  matches.forEach(slot=>{
+   const ams=Number(slot.ams_id)+1;
+   if(!groups.has(ams)){
+    const group=document.createElement("div");group.className="match-ams-group";
+    const head=document.createElement("div");head.className="match-ams-heading";
+    const name=document.createElement("strong");name.textContent="AMS "+ams;
+    const count=document.createElement("span");count.className="match-ams-count";
+    head.append(name,count);group.appendChild(head);panel.appendChild(group);
+    groups.set(ams,{group,count,ok:0,warn:0,empty:0});
+   }
+   const data=groups.get(ams);const row=document.createElement("div");row.className="match-slot";
+   const top=document.createElement("div");top.className="match-slot-top";
+   const slotName=document.createElement("strong");slotName.textContent="Slot "+(Number(slot.slot_id)+1);
+   const badge=document.createElement("span");badge.className="match-state";
+   const detail=document.createElement("p");detail.className="match-slot-detail";
+   if(slot.status==="empty"){row.classList.add("is-empty");badge.textContent="LEER";detail.textContent="Leer / nicht belegt";data.empty++}
+   else if(slot.status==="matched"){row.classList.add("is-matched");badge.textContent="ERKANNT";detail.textContent=slot.spool.is_bambu?"Bambu-Spule: "+(slot.spool.name||"Bambu-Spule")+" · "+slot.spool.material+(slot.spool.series?" · "+slot.spool.series:""):"Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;data.ok++}
+   else{row.classList.add("is-unmatched");badge.textContent=slot.status==="ambiguous"?"MEHRDEUTIG":"ZUORDNEN";detail.textContent=slot.status==="ambiguous"?"Kennung passt zu mehreren Spulen. Bitte eindeutige Spulenkennung prüfen.":"Profilkennung "+(slot.profile_code||"nicht verfügbar")+" ist noch keiner Spule zugeordnet.";data.warn++}
+   top.append(slotName,badge);row.append(top,detail);
    if(slot.status!=="empty"&&slot.status!=="matched"&&slot.profile_code){
-    const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.background="#0d0f10";select.style.color="white";
+    const select=document.createElement("select");select.style.marginTop="10px";select.style.width="100%";select.style.padding="10px";select.style.background="#0d0f10";select.style.color="white";
     const blank=document.createElement("option");blank.value="";blank.textContent="Einmalig einer Spule zuordnen …";select.appendChild(blank);
-    (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||"—")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
+    (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||spool.name||"—")+" · "+(spool.manufacturer||"")+" · "+spool.material;select.appendChild(option)});
     const map=document.createElement("button");map.className="secondary";map.textContent="Profilkennung speichern";map.style.marginTop="8px";
     map.onclick=async()=>{if(!select.value)return;map.disabled=true;try{await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message;map.disabled=false}};
     row.append(select,map);
    }
-   panel.appendChild(row);
+   data.group.appendChild(row);
   });
+  groups.forEach(data=>{data.count.textContent=data.ok+" erkannt · "+data.warn+" offen"+(data.empty?" · "+data.empty+" leer":"")});
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
 async function runDiagnostics(){
