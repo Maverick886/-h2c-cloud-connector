@@ -66,7 +66,7 @@ label{color:#d7dbd0;font-size:.92rem}.nav{display:flex;gap:8px;flex-wrap:wrap;ma
 .inventory-count{font-size:.8rem;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
 .inventory-table{width:100%;border-collapse:collapse}.inventory-table th{text-align:left;color:#b8c0aa;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;padding:13px 10px;border-bottom:1px solid #555c4b}
 .inventory-table td{padding:15px 10px;border-bottom:1px solid #34393a;font-size:.94rem}.inventory-table tr:hover td{background:#252a20}
-.number-cell{font-weight:900;color:var(--accent);letter-spacing:.06em}.material-chip{display:inline-block;border:1px solid #69704e;color:#e5efb9;padding:4px 8px;font-size:.75rem;letter-spacing:.08em}
+.number-cell{font-weight:900;color:var(--accent);letter-spacing:.06em}.action-cell button{width:auto;margin:2px;padding:8px 10px;font-size:.7rem}.delete-btn{background:#3a2020;color:#ffb6ae;border:1px solid #88433d}.material-chip{display:inline-block;border:1px solid #69704e;color:#e5efb9;padding:4px 8px;font-size:.75rem;letter-spacing:.08em}
 .empty-state{border:1px dashed #596047;border-radius:3px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.form-actions{max-width:420px}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.inventory-table th,.inventory-table td{padding:12px 6px;font-size:.82rem}}</style></head>
 <body><main>
@@ -81,7 +81,7 @@ label{color:#d7dbd0;font-size:.92rem}.nav{display:flex;gap:8px;flex-wrap:wrap;ma
 <section id="page-inventory" class="page"><div class="inventory-toolbar"><div><div class="eyebrow">LOCAL SPOOL DATABASE</div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div><button style="width:auto" onclick="switchPage('create')">＋ Neu</button></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
 <section id="page-create" class="page"><div class="eyebrow">NEW SPOOL REGISTRATION</div><h1>Spule anlegen</h1><p>Ein Datensatz pro physischer Spule. Nummer, Hersteller und Material – mehr brauchst du jetzt nicht.</p>
 <div class="form-grid"><div><label for="fNumber">Nummer</label><input id="fNumber" placeholder="z. B. 101 oder F0007" autocomplete="off"></div><div><label for="fManufacturer">Hersteller</label><input id="fManufacturer" placeholder="z. B. Bambu Lab / Overture" autocomplete="organization"></div><div><label for="fMaterial">Material</label><input id="fMaterial" placeholder="z. B. PLA, PETG, ASA" autocomplete="off"></div></div>
-<div class="form-actions"><button onclick="createItem()">Spule speichern</button><button class="secondary" onclick="switchPage('inventory')">Zurück zur Liste</button></div><p id="inventoryMessage" role="status"></p></section>
+<div class="form-actions"><button id="saveSpoolButton" onclick="createItem()">Spule speichern</button><button id="cancelEditButton" class="secondary" onclick="cancelEdit()" hidden>Bearbeitung abbrechen</button><button class="secondary" onclick="switchPage('inventory')">Zurück zur Liste</button></div><p id="inventoryMessage" role="status"></p></section>
 </main>
 <script>
 let challenge="";let lastDiagnostics="";let editingSpoolId=null;
