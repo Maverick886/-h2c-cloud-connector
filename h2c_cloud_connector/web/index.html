@@ -260,8 +260,18 @@ async function loadInventoryMatches(id,container){
     const blank=document.createElement("option");blank.value="";blank.textContent="Einmalig einer Spule zuordnen …";select.appendChild(blank);
     (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||spool.name||"—")+" · "+(spool.manufacturer||"")+" · "+spool.material;select.appendChild(option)});
     const map=document.createElement("button");map.type="button";map.className="secondary";map.textContent="Profilkennung speichern";map.style.marginTop="8px";
-    map.onclick=async(event)=>{event.preventDefault();if(!select.value)return;map.disabled=true;try{await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});status.textContent="Profilkennung dauerhaft gespeichert.";await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message;map.disabled=false}};
-    row.append(select,map);
+    const mapStatus=document.createElement("p");mapStatus.className="match-slot-detail";mapStatus.setAttribute("role","status");
+    map.onclick=async(event)=>{
+     event.preventDefault();
+     if(!select.value){mapStatus.textContent="Bitte zuerst eine Spule auswählen.";return}
+     map.disabled=true;map.textContent="Speichert …";mapStatus.textContent="Profilkennung wird gespeichert …";
+     try{
+      const result=await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});
+      mapStatus.textContent=result.message||"Profilkennung gespeichert. AMS-Abgleich wird aktualisiert …";
+      await loadInventoryMatches(id,container);
+     }catch(e){mapStatus.textContent="Speichern fehlgeschlagen: "+e.message;map.disabled=false;map.textContent="Erneut versuchen"}
+    };
+    row.append(select,map,mapStatus);
    }
    data.group.appendChild(row);
   });

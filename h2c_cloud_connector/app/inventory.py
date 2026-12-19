@@ -145,28 +145,29 @@ class InventoryStore:
                        (row["filament_id"],row["filament_id"]))
 
     def map_profile_code(self, spool_id, profile_code):
-        code=str(profile_code or '').strip()
+        """Store an AMS profile mapping on the physical spool, not shared filament."""
+        code=str(profile_code or '').strip().upper()
         if not code or len(code)>64:
             raise InventoryError('Profilkennung fehlt oder ist ungültig.')
-        try:
-            with self.connect() as db:
-                row=db.execute('SELECT f.id FROM spools s JOIN filaments f ON f.id=s.filament_id WHERE s.id=? AND s.active=1',(spool_id,)).fetchone()
-                if not row: raise InventoryError('Spule wurde nicht gefunden.')
-                db.execute('UPDATE filaments SET bambu_profile_code=? WHERE id=?',(code,row['id']))
-        except sqlite3.IntegrityError as exc:
-            raise InventoryError('Diese Profilkennung ist bereits einer anderen Spule zugeordnet.') from exc
+        with self.connect() as db:
+            row=db.execute('SELECT id FROM spools WHERE id=? AND active=1',(spool_id,)).fetchone()
+            if not row:
+                raise InventoryError('Spule wurde nicht gefunden.')
+            db.execute('UPDATE spools SET bambu_profile_code=? WHERE id=?',(code,spool_id))
 
     def clear_profile_code(self, spool_id):
         """Remove the persistent AMS profile-code mapping for a spool."""
         with self.connect() as db:
             row=db.execute(
-                "SELECT f.id, f.bambu_profile_code FROM spools s JOIN filaments f ON f.id=s.filament_id WHERE s.id=? AND s.active=1",
+                "SELECT f.id, f.bambu_profile_code, s.bambu_profile_code AS spool_profile_code FROM spools s JOIN filaments f ON f.id=s.filament_id WHERE s.id=? AND s.active=1",
                 (spool_id,)
             ).fetchone()
             if not row:
                 raise InventoryError("Spule wurde nicht gefunden.")
-            if not row["bambu_profile_code"]:
+            if not row["bambu_profile_code"] and not row["spool_profile_code"]:
                 raise InventoryError("Für diese Spule ist keine Profilkennung gespeichert.")
+            db.execute("UPDATE spools SET bambu_profile_code=NULL WHERE id=?", (spool_id,))
+            # Also clear legacy filament-level mappings from older releases.
             db.execute("UPDATE filaments SET bambu_profile_code=NULL WHERE id=?", (row["id"],))
 
     def add_bambu_spool(self, data):
