@@ -153,6 +153,21 @@ class InventoryStore:
             row=db.execute('SELECT id FROM spools WHERE id=? AND active=1',(spool_id,)).fetchone()
             if not row:
                 raise InventoryError('Spule wurde nicht gefunden.')
+            # A manually mapped foreign spool must be unique for automatic
+            # profile matching. Native Bambu spools may legitimately share
+            # the same product profile because they are separate physical rolls.
+            duplicate=db.execute("""
+                SELECT 1
+                FROM spools other
+                JOIN filaments f ON f.id=other.filament_id
+                WHERE other.active=1
+                  AND other.id<>?
+                  AND UPPER(COALESCE(other.bambu_profile_code,''))=?
+                  AND COALESCE(f.is_bambu,0)=0
+                LIMIT 1
+            """,(spool_id,code)).fetchone()
+            if duplicate:
+                raise InventoryError('Diese Profilkennung ist bereits einer anderen Fremdspule zugeordnet.')
             db.execute('UPDATE spools SET bambu_profile_code=? WHERE id=?',(code,spool_id))
 
     def clear_profile_code(self, spool_id):
