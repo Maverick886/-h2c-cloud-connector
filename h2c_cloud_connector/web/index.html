@@ -52,7 +52,7 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 @media(max-width:420px){.slot-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main>
-<header><div><div class="eyebrow">ROGER · FILAMENT MANAGER 1.0</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
+<header><div><div class="eyebrow">H2C Filament Manager · FILAMENT MANAGER 1.0</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
 <section><div class="hero"><h1>Dein Drucker auf einen Blick</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Cloud-Verbindung, AMS und dein eigenes Filamentlager zentral an einem Ort.</p>
 <div id="login">
 <label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username">
@@ -161,7 +161,7 @@ function renderAms(container,amsData){
 async function loadInventoryMatches(id,container){
  container.querySelectorAll(".match-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel";
- const title=document.createElement("h3");title.textContent="ROGER · Filament-Zuordnung";panel.appendChild(title);
+ const title=document.createElement("h3");title.textContent="H2C Filament Manager · Filament-Zuordnung";panel.appendChild(title);
  const status=document.createElement("p");status.textContent="Prüfe lokale Filamentdatenbank …";panel.appendChild(status);container.appendChild(panel);
  try{
   const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
