@@ -166,8 +166,6 @@ class Handler(BaseHTTPRequestHandler):
                     if not isinstance(unit,dict): continue
                     for si,tray in enumerate(unit.get("tray") or []):
                         if not isinstance(tray,dict) or tray.get("state")==9: continue
-                        tray_uuid=INVENTORY.normalize_uid(tray.get("tray_uuid")) if hasattr(INVENTORY,"normalize_uid") else None
-                        # normalize_uid is a module helper; normalize locally for the API response.
                         raw_uuid=str(tray.get("tray_uuid") or "").replace(":","").replace("-","").strip().upper()
                         tray_uuid=raw_uuid if raw_uuid and set(raw_uuid)!={"0"} else None
                         raw_rfid=str(tray.get("tag_uid") or "").replace(":","").replace("-","").strip().upper()\n                        rfid_uid=raw_rfid if raw_rfid and set(raw_rfid)!={"0"} else None\n                        if (tray_uuid and tray_uuid in existing) or (rfid_uid and rfid_uid in existing_rfid): continue
