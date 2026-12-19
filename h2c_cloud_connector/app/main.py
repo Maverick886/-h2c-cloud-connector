@@ -13,6 +13,7 @@ import requests
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
 from app.inventory import InventoryStore, InventoryError
+from app.bambu_catalog import load_rfid_catalog, resolve_bambu_color
 
 try:
     with open(Path(__file__).with_name("bambu_color_catalog.json"), encoding="utf-8") as _catalog_file:
@@ -20,6 +21,7 @@ try:
 except (OSError, ValueError):
     BAMBU_COLOR_CATALOG = []
 BAMBU_COLOR_LOOKUP = {(x.get("profile","").upper(), x.get("color_code","").upper()): x for x in BAMBU_COLOR_CATALOG}
+BAMBU_RFID_CATALOG = load_rfid_catalog()
 
 LEVEL = os.getenv("LOG_LEVEL", "info").upper()
 logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
@@ -127,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.6.6","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.6.7","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
@@ -201,10 +203,10 @@ class Handler(BaseHTTPRequestHandler):
                         raw_name=str(tray.get("tray_id_name") or "").strip()
                         profile_code=str(tray.get("tray_info_idx") or "").strip().upper()
                         variant_code=raw_name.split("-")[-1].upper() if "-" in raw_name else ""
-                        catalog_item=BAMBU_COLOR_LOOKUP.get((profile_code,variant_code))
-                        if not catalog_item:
-                            tray_hex=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip().upper()
-                            catalog_item=next((x for x in BAMBU_COLOR_CATALOG if x.get("profile","").upper()==profile_code and x.get("color_hex","").upper()==tray_hex),None)
+                        tray_hex=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip().upper()
+                        catalog_item=resolve_bambu_color(
+                            raw_name, profile_code, variant_code, tray_hex,
+                            BAMBU_RFID_CATALOG, BAMBU_COLOR_LOOKUP)
                         name=(catalog_item or {}).get("color_name") or color_names.get(raw_name,raw_name)
                         # A valid Bambu tray UUID is enough to offer the physical spool
                         # for import. AMS may omit the display/color name; user enters it.
