@@ -264,20 +264,29 @@ class InventoryStore:
                 if assigned_id:
                     match=next((s for s in spools if s.get("id")==assigned_id),None)
                     if match: method="manual_assignment"
-                # RFID identifies a physical roll; tray UUID remains supplemental metadata.
-                if not match and uid:
+                # A Bambu tray UUID identifies the physical Bambu spool.
+                # If it is present but not in inventory, do not fall back to a
+                # generic profile mapping that could incorrectly select a foreign spool.
+                if not match and tray_uuid:
+                    hits=[s for s in spools if s.get("bambu_tray_uuid")==tray_uuid]
+                    if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
+                    elif len(hits)>1: item["status"]="ambiguous"
+                # RFID identifies a physical roll when no Bambu tray UUID is available.
+                if not match and not tray_uuid and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1: match=hits[0]; method="rfid"
                     elif len(hits)>1: item["status"]="ambiguous"
-                if not match and item["status"]!="ambiguous" and code:
+                # Profile matching is a fallback only for slots without a physical
+                # Bambu UUID. Never guess a foreign spool for a known Bambu tray.
+                if not match and not tray_uuid and item["status"]!="ambiguous" and code:
                     candidates=[s for s in spools
                                 if str(s.get("bambu_profile_code") or "").upper()==code]
                     if variant:
-                        exact=[s for s in candidates if str(s.get("bambu_variant_code") or "").upper()==variant]
-                        if exact: candidates=exact
+                        candidates=[s for s in candidates
+                                    if str(s.get("bambu_variant_code") or "").upper()==variant]
                     if color_hex:
-                        exact=[s for s in candidates if _normalize_color(s.get("color_hex"))==color_hex]
-                        if exact: candidates=exact
+                        candidates=[s for s in candidates
+                                    if _normalize_color(s.get("color_hex"))==color_hex]
                     if len(candidates)==1: match=candidates[0]; method="bambu_profile_variant_color"
                     elif len(candidates)>1: item["status"]="ambiguous"
                 if match:
