@@ -221,8 +221,8 @@ function renderAms(container,amsData){
    const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
    grid.appendChild(slot);
   });
-  card.appendChild(grid);
-  if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";card.appendChild(dry)}
+  content.appendChild(grid);
+  if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";content.appendChild(dry)}
   container.appendChild(card);
  });
 }
