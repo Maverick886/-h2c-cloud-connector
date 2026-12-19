@@ -27,7 +27,7 @@ DATA_DIR = Path("/data")
 TOKEN_FILE = DATA_DIR / "bambu_token.json"
 PENDING_LOGIN = {}
 TELEMETRY = {}
-USER_AGENT = "H2C-Cloud-Connector/0.9.1"
+USER_AGENT = "H2C-Cloud-Connector/0.9.2"
 MAPPING_FILE = DATA_DIR / "slot_mappings.json"
 MAPPING_LOCK = threading.Lock()
 
@@ -189,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(502, {"status": "spoolman_error", "message": str(exc)})
             return
         if path == "/api/diagnostics":
-            result = {"service": "H2C Cloud Connector", "version": "0.9.1",
+            result = {"service": "H2C Cloud Connector", "version": "0.9.2",
                       "region": REGION, "cloud_token_configured": bool(load_token()),
                       "supervisor_access_configured": bool(SUPERVISOR_TOKEN),
                       "telemetry_devices": [], "spoolman": {"reachable": False},
