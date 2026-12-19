@@ -185,6 +185,42 @@ class InventoryStore:
             # Also clear legacy filament-level mappings from older releases.
             db.execute("UPDATE filaments SET bambu_profile_code=NULL WHERE id=?", (row["id"],))
 
+    def backfill_bambu_catalog(self, catalog):
+        """Correct legacy raw RFID IDs on Bambu spools without overwriting user edits."""
+        updated = 0
+        with self.connect() as db:
+            rows = db.execute("""SELECT s.id, s.bambu_profile_code, s.bambu_variant_code,
+                                      f.id AS filament_id, f.name, f.material,
+                                      f.color_name, f.color_hex
+                               FROM spools s JOIN filaments f ON f.id=s.filament_id
+                               WHERE s.active=1 AND f.is_bambu=1""").fetchall()
+            for row in rows:
+                profile = str(row["bambu_profile_code"] or "").strip().upper()
+                variant = str(row["bambu_variant_code"] or "").strip().upper()
+                variant_id = (profile + "-" + variant) if profile and variant else ""
+                item = catalog.get(variant_id)
+                if not item:
+                    continue
+                color = str(item.get("color_name") or "").strip()
+                product = str(item.get("product") or item.get("material") or "").strip()
+                color_hex = str(item.get("color_hex") or "").strip().lstrip("#").upper()
+                if not color:
+                    continue
+                old_ids = {variant_id, variant_id.replace("-", " ")}
+                name = row["name"]
+                color_name = row["color_name"]
+                material = row["material"]
+                new_name = color if not name or name.strip().upper() in {x.upper() for x in old_ids} else name
+                new_color = color if not color_name or color_name.strip().upper() in {x.upper() for x in old_ids} else color_name
+                new_material = product if (not material or material.strip().upper() == str(item.get("material") or "").strip().upper()) else material
+                new_hex = color_hex if not row["color_hex"] and color_hex else row["color_hex"]
+                if (new_name, new_color, new_material, new_hex) != (name, color_name, material, row["color_hex"]):
+                    db.execute("""UPDATE filaments SET name=?, color_name=?, material=?, color_hex=?
+                                  WHERE id=?""",
+                               (new_name, new_color, new_material, new_hex, row["filament_id"]))
+                    updated += 1
+        return updated
+
     def add_bambu_spool(self, data):
         """Create a Bambu spool from live AMS metadata without an inventory number."""
         name=str(data.get("name","")).strip()
