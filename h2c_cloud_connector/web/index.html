@@ -72,7 +72,7 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 <label>Filamentname</label><input id="fName" placeholder="z. B. PLA Basic">
 <label>Material</label><input id="fMaterial" placeholder="PLA, PETG, ASA …">
 <label>Farbe</label><input id="fColor" placeholder="Farbname">
-<label>Inventarnummer (nur Fremdfilament)</label><input id="fNumber" inputmode="numeric" placeholder="z. B. 101">
+<label>Inventarnummer (nur Fremdfilament)</label><input id="fNumber" inputmode="text" placeholder="z. B. 101">
 <label>Bambu-Profilkennung (optional)</label><input id="fCode" placeholder="tray_info_idx">
 <button onclick="addFilament()">Filament speichern</button>
 <h3 style="margin-top:22px">Spule erfassen</h3>
@@ -159,6 +159,7 @@ function renderAms(container,amsData){
  });
 }
 async function loadInventoryMatches(id,container){
+ container.querySelectorAll(".match-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel";
  const title=document.createElement("h3");title.textContent="ROGER · Filament-Zuordnung";panel.appendChild(title);
  const status=document.createElement("p");status.textContent="Prüfe lokale Filamentdatenbank …";panel.appendChild(status);container.appendChild(panel);
