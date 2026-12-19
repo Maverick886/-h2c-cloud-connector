@@ -36,6 +36,12 @@ PENDING_LOGIN = {}
 TELEMETRY = {}
 USER_AGENT = "H2C-Filament-Manager/1.0.0"
 INVENTORY = InventoryStore(str(DATA_DIR / "filament_inventory.db"))
+try:
+    _updated_bambu_spools = INVENTORY.backfill_bambu_catalog(BAMBU_RFID_CATALOG)
+    if _updated_bambu_spools:
+        LOGGER.info("Updated %s existing Bambu spool names from RFID catalog.", _updated_bambu_spools)
+except Exception:
+    LOGGER.exception("Could not backfill existing Bambu spool names from RFID catalog.")
 
 
 def load_token():
@@ -129,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.6.7","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.6.8","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
