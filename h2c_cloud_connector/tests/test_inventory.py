@@ -51,6 +51,18 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(matches[0]["match_method"],"rfid")
 
 
+
+    def test_backfill_translates_existing_english_bambu_color_names(self):
+        sid=self.store.add_bambu_spool({"name":"Mistletoe Green","color_name":"Mistletoe Green",
+            "material":"PLA Basic","bambu_profile_code":"A00","bambu_variant_code":"G2"})
+        changed=self.store.backfill_bambu_catalog({"A00-G2":{
+            "color_name":"Mistletoe Green","product":"PLA Basic","material":"PLA",
+            "color_hex":"3F8E43FF"}})
+        spool=next(x for x in self.store.spools() if x["id"]==sid)
+        self.assertEqual(changed,1)
+        self.assertEqual(spool["name"],"Mistelzweig-Grün")
+        self.assertEqual(spool["color_name"],"Mistelzweig-Grün")
+
     def test_backfill_uses_stored_full_rfid_id_not_ams_profile_code(self):
         sid=self.store.add_bambu_spool({"name":"A00-G2","color_name":"A00-G2","material":"PLA",
             "bambu_profile_code":"GFA00","bambu_variant_code":"G2"})
