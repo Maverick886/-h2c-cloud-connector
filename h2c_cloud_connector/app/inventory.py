@@ -197,7 +197,14 @@ class InventoryStore:
             for row in rows:
                 profile = str(row["bambu_profile_code"] or "").strip().upper()
                 variant = str(row["bambu_variant_code"] or "").strip().upper()
-                variant_id = (profile + "-" + variant) if profile and variant else ""
+                # Legacy Bambu imports stored tray_id_name (the complete RFID
+                # variant ID, e.g. A00-G2) as the filament name. The profile
+                # code is a different AMS field and must not be used to rebuild
+                # that RFID ID.
+                stored_name = str(row["name"] or "").strip().upper()
+                variant_id = stored_name if stored_name in catalog else ""
+                if not variant_id and profile and variant:
+                    variant_id = profile + "-" + variant
                 item = catalog.get(variant_id)
                 if not item:
                     continue
