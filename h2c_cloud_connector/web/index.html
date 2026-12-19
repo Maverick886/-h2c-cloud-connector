@@ -58,7 +58,7 @@ input,select,textarea{width:100%;padding:13px;color:#f2f5f5;background:#0b0e0f;b
 #devices{display:none}
 .page{display:none}.page.active{display:block}
 .ams-unit,.match-panel,.metric,.slot{border:1px solid #4d5559;background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 5px),linear-gradient(145deg,#202426,#0c0f10);box-shadow:inset 0 1px #ffffff0c,0 8px 20px #0005}
-.ams-unit{margin:18px 0;padding:16px}
+.ams-unit{margin:18px 0;padding:16px;border-color:#ff303a;box-shadow:inset 0 0 0 1px #ff303a22,0 0 18px #ff202a24,0 12px 24px #000b}
 .ams-head{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0;padding:12px;background:linear-gradient(110deg,#24282b,#101214);border:1px solid #6c383d;color:#fff;text-align:left;clip-path:none}
 .ams-head h3{margin:0}.ams-toggle{cursor:pointer}.ams-meta{font-size:.78rem;color:#b8bec1}.ams-content{padding-top:14px}.ams-content[hidden]{display:none}
 .slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -209,11 +209,11 @@ function renderAms(container,amsData){
  const heading=document.createElement("h2");heading.textContent="AMS-Übersicht";container.appendChild(heading);
  units.forEach((unit,index)=>{
   const card=document.createElement("div");card.className="ams-unit";
-  const head=document.createElement("button");head.type="button";head.className="ams-head ams-toggle";head.setAttribute("aria-expanded","false");
+  const head=document.createElement("button");head.type="button";head.className="ams-head ams-toggle";head.setAttribute("aria-expanded","true");
   const title=document.createElement("strong");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
   const meta=document.createElement("span");meta.className="ams-meta";
   const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
-  meta.textContent=occupied+" belegte Fächer · antippen";
+  meta.textContent=occupied+" belegte Fächer · ausblenden";
   head.append(title,meta);
   const content=document.createElement("div");content.className="ams-content";content.hidden=true;
   head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer · "+(content.hidden?"antippen":"ausblenden")};
