@@ -241,7 +241,7 @@ class InventoryStore:
                         item["status"]="ambiguous"
                 # RFID is only a fallback for non-Bambu / third-party spools when no Bambu tray UUID exists.
                 elif uid:
-                    hits=[s for s in spools if not s.get("is_bambu") and s.get("rfid_uid")==uid]
+                    hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1:
                         match=hits[0]; method="rfid"
                     elif len(hits)>1:
@@ -252,7 +252,7 @@ class InventoryStore:
                 if not match and not tray_uuid and code and item["status"]!="ambiguous":
                     hits=[s for s in spools if s.get("bambu_profile_code")==code]
                     if len(hits)==1:
-                        match=hits[0]; method="manual_profile"
+                        match=hits[0]; method="bambu_profile"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
                 if match:
