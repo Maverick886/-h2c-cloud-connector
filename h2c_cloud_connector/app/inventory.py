@@ -151,8 +151,6 @@ class InventoryStore:
         with self.connect() as db: db.execute("DELETE FROM slot_assignments WHERE device_id=? AND ams_id=? AND slot_id=?",(device,ams,slot))
     def match(self, device, ams_data):
         spools=self.spools()
-        with self.connect() as db:
-            assignments={(r["ams_id"],r["slot_id"]):r["spool_id"] for r in db.execute("SELECT * FROM slot_assignments WHERE device_id=?",(device,))}
         result=[]
         units=ams_data.get("ams",[]) if isinstance(ams_data,dict) else []
         for ui,unit in enumerate(units if isinstance(units,list) else []):
@@ -165,9 +163,8 @@ class InventoryStore:
                 code=str(tray.get("tray_info_idx") or "").strip()
                 item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"profile_code":code or None,"status":"unmatched","spool":None}
                 if tray.get("state")==9: item["status"]="empty"; result.append(item); continue
-                assigned=assignments.get((aid,sid))
-                match=next((s for s in spools if s["id"]==assigned),None) if assigned else None
-                method="manual" if match else None
+                match=None
+                method=None
                 if not match and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1: match=hits[0]; method="rfid"
