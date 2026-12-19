@@ -208,7 +208,8 @@ class InventoryStore:
                 item = catalog.get(variant_id)
                 if not item:
                     continue
-                color = str(item.get("color_name") or "").strip()
+                from app.bambu_catalog import german_color_name
+                color = german_color_name(item.get("color_name") or "").strip()
                 product = str(item.get("product") or item.get("material") or "").strip()
                 color_hex = str(item.get("color_hex") or "").strip().lstrip("#").upper()
                 if not color:
