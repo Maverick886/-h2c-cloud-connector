@@ -117,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/inventory":
-            self._send(200, {"status":"ok","filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
+            self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
             result = {"service":"H2C Filament Manager","version":"1.0.0","region":REGION,
@@ -182,6 +182,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self._body()
 
+            if path == "/api/inventory/item":
+                sid=INVENTORY.create_item(data)
+                self._send(201,{"status":"ok","id":sid}); return
             if path == "/api/inventory/filament":
                 fid=INVENTORY.add_filament(data)
                 self._send(201,{"status":"ok","id":fid}); return
