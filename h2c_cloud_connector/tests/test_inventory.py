@@ -80,6 +80,14 @@ class InventoryTests(unittest.TestCase):
         fid=self.store.add_filament({"name":"Bambu PLA Matte","manufacturer":"Bambu Lab","is_bambu":True})
         self.store.add_spool({"filament_id":fid,"bambu_tray_uuid":"AABBCCDDEEFF00112233445566778899"})
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"2","tray_uuid":"AABBCCDDEEFF00112233445566778899"}]}]})
+        self.assertEqual(matches[0]["status"],"matched")
+        self.assertEqual(matches[0]["match_method"],"bambu_tray_uuid")
+        self.assertEqual(matches[0]["spool"]["manufacturer"],"Bambu Lab")
+    def test_unknown_bambu_uuid_never_falls_back_to_foreign_profile(self):
+        sid=self.store.create_item({"number":"110","manufacturer":"Elegoo","material":"PLA"})
+        self.store.map_profile_code(sid,"GFA01")
+        matches=self.store.match("printer-1",{"ams":[{"id":"1","tray":[{"id":"2",
+            "tray_uuid":"11223344556677889900AABBCCDDEEFF","tray_info_idx":"GFA01"}]}]})
         self.assertEqual(matches[0]["status"],"unmatched")
         self.assertIsNone(matches[0]["spool"])
     def test_foreign_filament_profile_code_maps_once_and_auto_matches(self):
