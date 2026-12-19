@@ -218,8 +218,13 @@ class InventoryStore:
                 name = row["name"]
                 color_name = row["color_name"]
                 material = row["material"]
-                new_name = color if not name or name.strip().upper() in {x.upper() for x in old_ids} else name
-                new_color = color if not color_name or color_name.strip().upper() in {x.upper() for x in old_ids} else color_name
+                from app.bambu_catalog import GERMAN_COLOR_NAMES
+                legacy_color_names = {key.upper() for key in GERMAN_COLOR_NAMES}
+                legacy_color_names.update(value.upper() for value in GERMAN_COLOR_NAMES.values())
+                replace_name = not name or name.strip().upper() in {x.upper() for x in old_ids} or name.strip().upper() in legacy_color_names
+                replace_color = not color_name or color_name.strip().upper() in {x.upper() for x in old_ids} or color_name.strip().upper() in legacy_color_names
+                new_name = color if replace_name else name
+                new_color = color if replace_color else color_name
                 new_material = product if (not material or material.strip().upper() == str(item.get("material") or "").strip().upper()) else material
                 new_hex = color_hex if not row["color_hex"] and color_hex else row["color_hex"]
                 if (new_name, new_color, new_material, new_hex) != (name, color_name, material, row["color_hex"]):
