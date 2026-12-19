@@ -238,27 +238,22 @@ class InventoryStore:
                     item["status"]="empty"; result.append(item); continue
                 match=None
                 method=None
-                # A physical Bambu tray UUID is authoritative. Never fall back to another spool.
-                if tray_uuid:
-                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_tray_uuid")==tray_uuid]
+                # Match Bambu filament by profile + exact color, independent of physical spool UUID.
+                if code:
+                    color_hex=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip().lstrip("#")[:8].upper()
+                    variant= str(tray.get("tray_id_name") or "").strip().split("-")[-1].upper()
+                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_profile_code")==code
+                          and ((color_hex and str(s.get("color_hex") or "").lstrip("#").upper() in (color_hex,color_hex[:6]))
+                               or (variant and str(s.get("color_name") or "").upper()==variant))]
                     if len(hits)==1:
-                        match=hits[0]; method="bambu_tray_uuid"
+                        match=hits[0]; method="bambu_filament_profile_color"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
-                # RFID is only a fallback for non-Bambu / third-party spools when no Bambu tray UUID exists.
-                elif uid:
+                # Physical UUID is retained as metadata, never required to identify filament.
+                if not match and not code and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1:
                         match=hits[0]; method="rfid"
-                    elif len(hits)>1:
-                        item["status"]="ambiguous"
-                # An explicitly saved profile mapping is a deliberate user choice,
-                # not an inferred physical identity. Use it only when no tray UUID
-                # exists and no physical RFID match was found.
-                if not match and not tray_uuid and code and item["status"]!="ambiguous":
-                    hits=[s for s in spools if s.get("bambu_profile_code")==code]
-                    if len(hits)==1:
-                        match=hits[0]; method="bambu_profile"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
                 if match:
