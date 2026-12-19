@@ -50,40 +50,38 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 .match-panel h3{margin:0 0 10px}.match-row{padding:10px 0;border-top:1px solid #394452}
 .match-row p{margin:4px 0;font-size:.9rem}.match-ok{color:#70d6a0}.match-warn{color:#f2c66d}
 @media(max-width:420px){.slot-grid{grid-template-columns:1fr}}
-</style></head>
+:root{--bg:#090a0c;--panel:#151719;--panel2:#202326;--line:#393d40;--muted:#a8adb1;--accent:#d7ff00}
+body{background:radial-gradient(ellipse at 50% -20%,#343a16 0%,#101214 42%,#08090a 82%);font-family:Inter,Arial,sans-serif}
+main{max-width:1120px;padding-top:18px}header{border-bottom:1px solid #3b3e31;margin-bottom:18px;padding:12px 4px 18px}
+.brand{font-size:1.05rem;letter-spacing:.18em;text-transform:uppercase}.eyebrow{color:var(--accent);font-weight:800;letter-spacing:.2em}
+section{background:linear-gradient(145deg,#1b1e20,#101214);border:1px solid #41463a;border-radius:4px;box-shadow:0 16px 42px #0008;position:relative;overflow:hidden}
+section:before{content:"";position:absolute;top:0;left:0;width:72px;height:3px;background:var(--accent)}
+h1,h2,h3{letter-spacing:.025em;text-transform:uppercase}h2{font-size:1.05rem;letter-spacing:.13em}
+button{background:var(--accent);color:#111;font-weight:900;text-transform:uppercase;letter-spacing:.06em;border-radius:3px}
+button.secondary{background:#292e30;color:#f4f6f8;border:1px solid #5b6254}
+input{border-radius:3px;background:#0d0f10;border-color:#555c4b}
+label{color:#d7dbd0;font-size:.92rem}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+.nav button{width:auto;margin:0;padding:11px 16px;font-size:.78rem}.nav button.active{background:#f1f3eb;outline:2px solid var(--accent);outline-offset:2px}
+.page{display:none}.page.active{display:block}.inventory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.inventory-count{font-size:.8rem;color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+.inventory-table{width:100%;border-collapse:collapse}.inventory-table th{text-align:left;color:#b8c0aa;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;padding:13px 10px;border-bottom:1px solid #555c4b}
+.inventory-table td{padding:15px 10px;border-bottom:1px solid #34393a;font-size:.94rem}.inventory-table tr:hover td{background:#252a20}
+.number-cell{font-weight:900;color:var(--accent);letter-spacing:.06em}.material-chip{display:inline-block;border:1px solid #69704e;color:#e5efb9;padding:4px 8px;font-size:.75rem;letter-spacing:.08em}
+.empty-state{border:1px dashed #596047;border-radius:3px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.form-actions{max-width:420px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.inventory-table th,.inventory-table td{padding:12px 6px;font-size:.82rem}}</style></head>
 <body><main>
-<header><div><div class="eyebrow">H2C Filament Manager · FILAMENT MANAGER 1.0</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
-<section><div class="hero"><h1>Dein Drucker auf einen Blick</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Cloud-Verbindung, AMS und dein eigenes Filamentlager zentral an einem Ort.</p>
-<div id="login">
-<label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username">
-<label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
-<div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code">
-<button id="verifyBtn" onclick="verify()">Code bestätigen</button></div>
-<p id="status" role="status">Verbindungsstatus wird geprüft …</p>
+<header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
+<nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Cockpit</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
+<section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Cockpit</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Live-Daten deines H2C und der beiden AMS 2 Pro.</p>
+<div id="login"><label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
+<div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code"><button id="verifyBtn" onclick="verify()">Code bestätigen</button></div><p id="status" role="status">Verbindungsstatus wird geprüft …</p>
 <div id="connected" hidden><p class="match-ok">Bambu Cloud ist verbunden.</p><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
-</section>
-<section><div class="toolbar"><h2>Live-Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div><small>Cloud-Livedaten · Nur lesender Zugriff</small></section>
-<section><h2>Systemdiagnose</h2><p>Prüft Bambu Cloud, MQTT und lokale Filamentdatenbank. Zugangsdaten und Tokens werden nicht ausgegeben.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></section>
-
-<section><h2>Eigenes Filamentlager</h2><p>Alle Daten liegen lokal auf dem Home Assistant. Bambu-Spulen können über ihre Profilkennung erkannt werden; Fremdfilamente über deine Inventarnummer.</p>
-<h3>Filament anlegen</h3>
-<label>Hersteller</label><input id="fManufacturer" placeholder="z. B. Bambu Lab / Overture">
-<label>Filamentname</label><input id="fName" placeholder="z. B. PLA Basic">
-<label>Material</label><input id="fMaterial" placeholder="PLA, PETG, ASA …">
-<label>Farbe</label><input id="fColor" placeholder="Farbname">
-<label>Inventarnummer (nur Fremdfilament)</label><input id="fNumber" inputmode="text" placeholder="z. B. 101">
-<label>Bambu-Profilkennung (optional)</label><input id="fCode" placeholder="tray_info_idx">
-<button onclick="addFilament()">Filament speichern</button>
-<h3 style="margin-top:22px">Spule erfassen</h3>
-<label>Filament-ID</label><input id="sFilament" type="number" placeholder="ID aus der Filamentliste">
-<label>Startgewicht (g)</label><input id="sInitial" type="number" value="1000">
-<label>Restgewicht (g)</label><input id="sRemaining" type="number" value="1000">
-<label>RFID-UID (optional)</label><input id="sUid" placeholder="Physische RFID UID"><label>Bambu-Spulenkennung (tray_uuid, optional)</label><input id="sTrayUuid" placeholder="Bambu tray_uuid">
-<button onclick="addSpool()">Spule speichern</button>
-<div id="inventoryList" class="match-panel"><p>Inventar wird geladen …</p></div>
-<p id="inventoryMessage" role="status"></p>
-</section>
+<div class="toolbar"><h2>Live-Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div>
+<h2>Systemdiagnose</h2><p>Verbindungs- und Datenbankstatus.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></section>
+<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><div class="eyebrow">LOCAL SPOOL DATABASE</div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div><button style="width:auto" onclick="switchPage('create')">＋ Neu</button></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
+<section id="page-create" class="page"><div class="eyebrow">NEW SPOOL REGISTRATION</div><h1>Spule anlegen</h1><p>Ein Datensatz pro physischer Spule. Nummer, Hersteller und Material – mehr brauchst du jetzt nicht.</p>
+<div class="form-grid"><div><label for="fNumber">Nummer</label><input id="fNumber" placeholder="z. B. 101 oder F0007" autocomplete="off"></div><div><label for="fManufacturer">Hersteller</label><input id="fManufacturer" placeholder="z. B. Bambu Lab / Overture" autocomplete="organization"></div><div><label for="fMaterial">Material</label><input id="fMaterial" placeholder="z. B. PLA, PETG, ASA" autocomplete="off"></div></div>
+<div class="form-actions"><button onclick="createItem()">Spule speichern</button><button class="secondary" onclick="switchPage('inventory')">Zurück zur Liste</button></div><p id="inventoryMessage" role="status"></p></section>
 </main>
 <script>
 let challenge="";let lastDiagnostics="";
@@ -172,13 +170,13 @@ async function loadInventoryMatches(id,container){
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
    const d=document.createElement("p");
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.name+" · "+slot.spool.remaining_weight+" g";d.className="match-ok"}
+   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
    else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
    row.appendChild(d);
    if(slot.status!=="empty"){
     const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.borderRadius="8px";select.style.background="#0d151e";select.style.color="white";
     const blank=document.createElement("option");blank.value="";blank.textContent="Spule manuell zuordnen …";select.appendChild(blank);
-    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.name+" · "+spool.remaining_weight+" g";select.appendChild(option)});
+    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
     const assign=document.createElement("button");assign.className="secondary";assign.textContent="Zuordnen";assign.style.marginTop="8px";
     assign.onclick=async()=>{if(!select.value)return;try{await call("api/inventory/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:Number(select.value)});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message}};
     row.append(select,assign);
@@ -228,24 +226,7 @@ async function loadStatus(id){
 }
 authStatus();loadInventory();
 
-async function addFilament(){
- try{const j=await call("api/inventory/filament",{manufacturer:document.getElementById("fManufacturer").value,name:document.getElementById("fName").value,material:document.getElementById("fMaterial").value,color_name:document.getElementById("fColor").value,inventory_number:document.getElementById("fNumber").value,bambu_profile_code:document.getElementById("fCode").value,is_bambu:!document.getElementById("fNumber").value});
- document.getElementById("inventoryMessage").textContent="Filament gespeichert · ID "+j.id;loadInventory();}
- catch(e){document.getElementById("inventoryMessage").textContent=e.message}
-}
-async function addSpool(){
- try{const j=await call("api/inventory/spool",{filament_id:Number(document.getElementById("sFilament").value),initial_weight:Number(document.getElementById("sInitial").value),remaining_weight:Number(document.getElementById("sRemaining").value),rfid_uid:document.getElementById("sUid").value,bambu_tray_uuid:document.getElementById("sTrayUuid").value});
- document.getElementById("inventoryMessage").textContent="Spule gespeichert · ID "+j.id;loadInventory();}
- catch(e){document.getElementById("inventoryMessage").textContent=e.message}
-}
-async function loadInventory(){
- try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");
- const out=document.getElementById("inventoryList");out.replaceChildren();
- const h=document.createElement("h3");h.textContent="Filamente";out.appendChild(h);
- (j.filaments||[]).forEach(f=>{const p=document.createElement("p");p.textContent="#"+f.id+" · "+(f.inventory_number||"BAMBU")+" · "+f.manufacturer+" "+f.name+" · "+f.material+" · "+f.color_name;out.appendChild(p)});
- const sh=document.createElement("h3");sh.textContent="Spulen";sh.style.marginTop="14px";out.appendChild(sh);
- (j.spools||[]).forEach(s=>{const p=document.createElement("p");p.textContent="Spule #"+s.id+" · Filament #"+s.filament_id+" · "+s.name+" · "+s.remaining_weight+" / "+s.initial_weight+" g"+(s.rfid_uid?" · RFID "+s.rfid_uid:"");out.appendChild(p)});
- if(!(j.filaments||[]).length)out.insertAdjacentHTML("beforeend","<p>Noch keine Filamente angelegt.</p>");
- }catch(e){document.getElementById("inventoryList").textContent=e.message}
-}
+function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory()}
+async function createItem(){const msg=document.getElementById("inventoryMessage");const data={number:document.getElementById("fNumber").value,manufacturer:document.getElementById("fManufacturer").value,material:document.getElementById("fMaterial").value};try{const j=await call("api/inventory/item",data);msg.textContent="Spule gespeichert · Datensatz #"+j.id;document.getElementById("fNumber").value="";document.getElementById("fManufacturer").value="";document.getElementById("fMaterial").value="";await loadInventory();switchPage("inventory")}catch(e){msg.textContent=e.message}}
+async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt. Über „Spule anlegen“ startest du dein Lager.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["Nummer","Hersteller","Material"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const n=document.createElement("td");n.className="number-cell";n.textContent=item.inventory_number||"—";const m=document.createElement("td");m.textContent=item.manufacturer||"—";const mat=document.createElement("td");const chip=document.createElement("span");chip.className="material-chip";chip.textContent=item.material||"—";mat.appendChild(chip);row.append(n,m,mat);tbody.appendChild(row)});table.appendChild(tbody);out.appendChild(table)}catch(e){document.getElementById("inventoryList").textContent=e.message}}
 </script></body></html>

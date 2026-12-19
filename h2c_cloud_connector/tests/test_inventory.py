@@ -14,6 +14,17 @@ class InventoryTests(unittest.TestCase):
         sid=self.store.add_spool({"filament_id":fid,"initial_weight":1000,"remaining_weight":750})
         self.assertEqual(self.store.spools()[0]["id"],sid)
         self.assertEqual(self.store.spools()[0]["remaining_weight"],750)
+    def test_create_item_one_step(self):
+        sid=self.store.create_item({"number":"101","manufacturer":"Bambu Lab","material":"PLA"})
+        spool=self.store.spools()[0]
+        self.assertEqual(spool["id"],sid)
+        self.assertEqual(spool["inventory_number"],"101")
+        self.assertEqual(spool["manufacturer"],"Bambu Lab")
+        self.assertEqual(spool["material"],"PLA")
+        self.assertEqual(spool["remaining_weight"],1000)
+    def test_create_item_requires_three_fields(self):
+        with self.assertRaises(InventoryError):
+            self.store.create_item({"number":"102","manufacturer":"Bambu Lab"})
     def test_rfid_exact_match(self):
         fid=self.store.add_filament({"name":"Bambu PLA Basic","manufacturer":"Bambu Lab","is_bambu":True})
         self.store.add_spool({"filament_id":fid,"rfid_uid":"A1:B2:C3"})
