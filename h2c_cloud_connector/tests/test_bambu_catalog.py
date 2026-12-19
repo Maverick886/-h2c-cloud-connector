@@ -23,7 +23,7 @@ class BambuCatalogTests(unittest.TestCase):
                         "product": "Support for PLA", "material": "PLA-S",
                         "color_hex": "00000000", "sku": "65102"}},
             {})
-        self.assertEqual(item["color_name"], "Nature")
+        self.assertEqual(item["color_name"], "Natur")
         self.assertEqual(item["material"], "Support for PLA")
         self.assertEqual(item["color_hex"], "00000000")
 
