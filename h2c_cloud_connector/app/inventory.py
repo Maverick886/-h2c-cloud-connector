@@ -62,6 +62,39 @@ class InventoryStore:
             db.execute("""UPDATE spools SET bambu_profile_code=(
                 SELECT bambu_profile_code FROM filaments WHERE filaments.id=spools.filament_id
                 ) WHERE bambu_profile_code IS NULL""")
+    def sync_bambu_catalog(self, catalog):
+        """Correct legacy Bambu spool labels when their stored RFID identity is exact.
+
+        Only rows still showing the raw variant ID are changed; user-edited names
+        and all third-party spools are left untouched.
+        """
+        updated = 0
+        with self.connect() as db:
+            rows = db.execute("""SELECT s.id, s.bambu_profile_code, s.bambu_variant_code,
+                                        f.id AS filament_id, f.name, f.color_name, f.is_bambu
+                                 FROM spools s JOIN filaments f ON f.id=s.filament_id
+                                 WHERE s.active=1 AND f.is_bambu=1""").fetchall()
+            for row in rows:
+                profile = str(row["bambu_profile_code"] or "").strip().upper()
+                variant = str(row["bambu_variant_code"] or "").strip().upper()
+                variant_id = (profile + "-" + variant) if profile and variant else ""
+                item = catalog.get(variant_id)
+                if not item:
+                    continue
+                # Avoid overwriting names that a user has deliberately edited.
+                if row["name"] not in (variant_id, "") and row["color_name"] not in (variant_id, ""):
+                    continue
+                color_name = str(item.get("color_name") or "").strip()
+                product = str(item.get("product") or item.get("material") or "").strip()
+                color_hex = str(item.get("color_hex") or "").strip().lstrip("#").upper()
+                if not color_name or not product:
+                    continue
+                db.execute("""UPDATE filaments SET name=?, color_name=?, material=?,
+                              color_hex=? WHERE id=?""",
+                           (color_name, color_name, product, color_hex, row["filament_id"]))
+                updated += 1
+        return updated
+
     def connect(self):
         db=sqlite3.connect(self.path, timeout=10)
         db.row_factory=sqlite3.Row
