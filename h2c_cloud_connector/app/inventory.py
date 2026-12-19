@@ -1,0 +1,136 @@
+"""Local SQLite filament and spool inventory. No external inventory service."""
+from __future__ import annotations
+import json, re, sqlite3, threading
+from pathlib import Path
+from typing import Any
+
+class InventoryError(ValueError):
+    pass
+
+class InventoryStore:
+    def __init__(self, path: str = "/data/roger_inventory.db"):
+        self.path = path
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.RLock()
+        with self.connect() as db:
+            db.executescript("""
+            PRAGMA journal_mode=WAL;
+            CREATE TABLE IF NOT EXISTS filaments (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              inventory_number TEXT UNIQUE,
+              manufacturer TEXT NOT NULL DEFAULT '',
+              name TEXT NOT NULL,
+              material TEXT NOT NULL DEFAULT '',
+              color_name TEXT NOT NULL DEFAULT '',
+              color_hex TEXT NOT NULL DEFAULT '',
+              bambu_profile_code TEXT UNIQUE,
+              is_bambu INTEGER NOT NULL DEFAULT 0,
+              created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS spools (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              filament_id INTEGER NOT NULL REFERENCES filaments(id) ON DELETE CASCADE,
+              initial_weight REAL NOT NULL DEFAULT 1000,
+              remaining_weight REAL NOT NULL DEFAULT 1000,
+              rfid_uid TEXT UNIQUE,
+              bambu_tray_uuid TEXT UNIQUE,
+              notes TEXT NOT NULL DEFAULT '',
+              active INTEGER NOT NULL DEFAULT 1,
+              created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS slot_assignments (
+              device_id TEXT NOT NULL,
+              ams_id TEXT NOT NULL,
+              slot_id TEXT NOT NULL,
+              spool_id INTEGER NOT NULL REFERENCES spools(id) ON DELETE CASCADE,
+              PRIMARY KEY(device_id, ams_id, slot_id)
+            );
+            """)
+            columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
+            if "bambu_tray_uuid" not in columns:
+                db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
+    def connect(self):
+        db=sqlite3.connect(self.path, timeout=10)
+        db.row_factory=sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
+        return db
+    def filaments(self):
+        with self.connect() as db:
+            return [dict(r) for r in db.execute("SELECT * FROM filaments ORDER BY is_bambu DESC, inventory_number, name")]
+    def spools(self):
+        with self.connect() as db:
+            return [dict(r) for r in db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
+              f.name, f.material, f.color_name, f.color_hex, f.is_bambu, f.bambu_profile_code
+              FROM spools s JOIN filaments f ON f.id=s.filament_id
+              WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")]
+    def add_filament(self, data):
+        name=str(data.get("name","")).strip()
+        if not name: raise InventoryError("Filamentname fehlt.")
+        number=str(data.get("inventory_number","")).strip() or None
+        if number and not re.fullmatch(r"(?:F)?\d{3,5}", number): raise InventoryError("Inventarnummer muss 3 bis 5 Ziffern haben.")
+        code=str(data.get("bambu_profile_code","")).strip() or None
+        with self.connect() as db:
+            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,bambu_profile_code,is_bambu)
+              VALUES(?,?,?,?,?,?,?,?)""",(number,str(data.get("manufacturer","")).strip(),name,
+              str(data.get("material","")).strip(),str(data.get("color_name","")).strip(),
+              str(data.get("color_hex","")).strip().lstrip("#").upper(),code,1 if data.get("is_bambu") else 0))
+            return cur.lastrowid
+    def add_spool(self, data):
+        fid=int(data.get("filament_id",0))
+        initial=float(data.get("initial_weight",1000))
+        remaining=float(data.get("remaining_weight",initial))
+        if initial<=0 or remaining<0 or remaining>initial: raise InventoryError("Spulengewicht ist ungültig.")
+        uid=normalize_uid(data.get("rfid_uid"))
+        tray_uuid=normalize_uid(data.get("bambu_tray_uuid"))
+        with self.connect() as db:
+            if not db.execute("SELECT 1 FROM filaments WHERE id=?",(fid,)).fetchone(): raise InventoryError("Filament nicht gefunden.")
+            cur=db.execute("INSERT INTO spools(filament_id,initial_weight,remaining_weight,rfid_uid,bambu_tray_uuid,notes) VALUES(?,?,?,?,?,?)",
+                           (fid,initial,remaining,uid,tray_uuid,str(data.get("notes","")).strip()))
+            return cur.lastrowid
+    def assign(self, device, ams, slot, spool_id):
+        with self.connect() as db:
+            if not db.execute("SELECT 1 FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone(): raise InventoryError("Spule nicht gefunden.")
+            db.execute("""INSERT INTO slot_assignments(device_id,ams_id,slot_id,spool_id) VALUES(?,?,?,?)
+              ON CONFLICT(device_id,ams_id,slot_id) DO UPDATE SET spool_id=excluded.spool_id""",(device,ams,slot,spool_id))
+    def unassign(self, device, ams, slot):
+        with self.connect() as db: db.execute("DELETE FROM slot_assignments WHERE device_id=? AND ams_id=? AND slot_id=?",(device,ams,slot))
+    def match(self, device, ams_data):
+        spools=self.spools()
+        with self.connect() as db:
+            assignments={(r["ams_id"],r["slot_id"]):r["spool_id"] for r in db.execute("SELECT * FROM slot_assignments WHERE device_id=?",(device,))}
+        result=[]
+        units=ams_data.get("ams",[]) if isinstance(ams_data,dict) else []
+        for ui,unit in enumerate(units if isinstance(units,list) else []):
+            if not isinstance(unit,dict): continue
+            for si,tray in enumerate(unit.get("tray") or []):
+                if not isinstance(tray,dict): continue
+                aid=str(unit.get("id",ui)); sid=str(tray.get("id",si))
+                uid=normalize_uid(tray.get("tag_uid"))
+                tray_uuid=normalize_uid(tray.get("tray_uuid"))
+                code=str(tray.get("tray_info_idx") or "").strip()
+                item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"profile_code":code or None,"status":"unmatched","spool":None}
+                if tray.get("state")==9: item["status"]="empty"; result.append(item); continue
+                assigned=assignments.get((aid,sid))
+                match=next((s for s in spools if s["id"]==assigned),None) if assigned else None
+                method="manual" if match else None
+                if not match and uid:
+                    hits=[s for s in spools if s.get("rfid_uid")==uid]
+                    if len(hits)==1: match=hits[0]; method="rfid"
+                if not match and tray_uuid:
+                    hits=[s for s in spools if s.get("bambu_tray_uuid")==tray_uuid]
+                    if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
+                    elif len(hits)>1: item["status"]="ambiguous"
+                if not match and code:
+                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_profile_code")==code]
+                    if len(hits)==1: match=hits[0]; method="bambu_profile"
+                    elif len(hits)>1: item["status"]="ambiguous"
+                if match:
+                    item["status"]="matched"; item["match_method"]=method
+                    item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
+                result.append(item)
+        return result
+
+def normalize_uid(value: Any):
+    if not isinstance(value,str): return None
+    uid=re.sub(r"[:\s-]","",value).upper()
+    return uid if uid and re.fullmatch(r"[0-9A-F]+",uid) and set(uid)!={"0"} else None

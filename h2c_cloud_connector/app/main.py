@@ -6,13 +6,13 @@ import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 import requests
 
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
-from app.spoolman import SpoolmanClient, SpoolmanError, match_ams_to_spools
+from app.inventory import InventoryStore, InventoryError
 
 LEVEL = os.getenv("LOG_LEVEL", "info").upper()
 logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
@@ -20,16 +20,13 @@ logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
 LOGGER = logging.getLogger("h2c_cloud_connector")
 CONFIG_TOKEN = os.getenv("BAMBU_ACCESS_TOKEN", "").strip()
 REGION = os.getenv("BAMBU_REGION", "global").strip().lower()
-SPOOLMAN_URL = os.getenv("SPOOLMAN_URL", "").strip()
-SUPERVISOR_TOKEN = os.getenv("SUPERVISOR_TOKEN", "").strip()
 BASE_URL = "https://api.bambulab.cn" if REGION == "china" else "https://api.bambulab.com"
 DATA_DIR = Path("/data")
 TOKEN_FILE = DATA_DIR / "bambu_token.json"
 PENDING_LOGIN = {}
 TELEMETRY = {}
-USER_AGENT = "H2C-Cloud-Connector/0.9.2"
-MAPPING_FILE = DATA_DIR / "slot_mappings.json"
-MAPPING_LOCK = threading.Lock()
+USER_AGENT = "H2C-Filament-Manager/1.0.0"
+INVENTORY = InventoryStore(str(DATA_DIR / "roger_inventory.db"))
 
 
 def load_token():
@@ -72,60 +69,6 @@ def bambu_post(path, payload, session, expect_json=True):
         if not expect_json:
             return {}
         raise ValueError("Bambu Cloud hat eine unerwartete Antwort geliefert.") from exc
-
-
-def discover_spoolman_url() -> str:
-    """Use explicit URL if set; otherwise discover the Spoolman add-on via Supervisor."""
-    if SPOOLMAN_URL:
-        return SPOOLMAN_URL.rstrip("/")
-    if not SUPERVISOR_TOKEN:
-        raise SpoolmanError("Supervisor-Zugriff fehlt. Add-on-Berechtigung prüfen.")
-    try:
-        response = requests.get(
-            "http://supervisor/addons",
-            headers={"Authorization": f"Bearer {SUPERVISOR_TOKEN}"},
-            timeout=6,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        addons = payload.get("data", {}).get("addons", [])
-        match = next((item for item in addons if
-                      "spoolman" in str(item.get("name", "")).casefold() or
-                      str(item.get("slug", "")).casefold().endswith("spoolman")), None)
-        if not match:
-            raise SpoolmanError("Home Assistant konnte kein Spoolman-Add-on finden.")
-        slug = str(match.get("slug", "")).strip()
-        if not slug:
-            raise SpoolmanError("Home Assistant hat keine Spoolman-Kennung geliefert.")
-        # Supervisor add-on DNS aliases use the repository/slug identifier with hyphens.
-        return f"http://{slug.replace('_', '-')}:7912"
-    except SpoolmanError:
-        raise
-    except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
-        LOGGER.warning("Supervisor Spoolman discovery failed (%s).", type(exc).__name__)
-        raise SpoolmanError("Spoolman konnte über Home Assistant nicht automatisch gefunden werden.") from exc
-
-
-
-def load_mappings():
-    try:
-        value = json.loads(MAPPING_FILE.read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else {}
-    except (OSError, ValueError, TypeError):
-        return {}
-
-
-def save_mappings(value):
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    temporary = MAPPING_FILE.with_suffix(".tmp")
-    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.chmod(temporary, 0o600)
-    temporary.replace(MAPPING_FILE)
-    os.chmod(MAPPING_FILE, 0o600)
-
-
-def spoolman_client():
-    return SpoolmanClient(discover_spoolman_url())
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -173,48 +116,21 @@ class Handler(BaseHTTPRequestHandler):
             })
             return
 
-        if path == "/api/spoolman/spools":
-            try:
-                safe = []
-                for item in spoolman_client().spools():
-                    if item.get("archived"):
-                        continue
-                    filament = item.get("filament") or {}
-                    vendor = filament.get("vendor") or {}
-                    safe.append({"id": item.get("id"), "name": filament.get("name"),
-                                 "vendor": vendor.get("name") if isinstance(vendor, dict) else vendor,
-                                 "remaining_weight": item.get("remaining_weight")})
-                self._send(200, {"status": "ok", "spools": safe})
-            except SpoolmanError as exc:
-                self._send(502, {"status": "spoolman_error", "message": str(exc)})
+        if path == "/api/inventory":
+            self._send(200, {"status":"ok","filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service": "H2C Cloud Connector", "version": "0.9.2",
-                      "region": REGION, "cloud_token_configured": bool(load_token()),
-                      "supervisor_access_configured": bool(SUPERVISOR_TOKEN),
-                      "telemetry_devices": [], "spoolman": {"reachable": False},
-                      "manual_mapping_devices": len(load_mappings())}
+            result = {"service":"H2C Filament Manager","version":"1.0.0","region":REGION,
+                      "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
+                      "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
+                      "telemetry_devices":[]}
             for serial, client in list(TELEMETRY.items()):
-                snap = client.snapshot()
-                ams = snap.get("ams") or {}
-                units = ams.get("ams", []) if isinstance(ams, dict) else []
-                result["telemetry_devices"].append({
-                    "device_id_suffix": serial[-4:], "mqtt_connected": bool(snap.get("connected")),
-                    "last_message": snap.get("last_message"), "ams_count": len(units),
-                    "slots": [{"ams_id": str(unit.get("id", index)),
-                               "slot_ids": [str(t.get("id", ti)) for ti, t in enumerate(unit.get("tray") or [])
-                                            if isinstance(t, dict)],
-                               "slot_data": [dict(tray)
-                                   for tray in (unit.get("tray") or []) if isinstance(tray, dict)]}
-                              for index, unit in enumerate(units) if isinstance(unit, dict)]})
-            try:
-                client = spoolman_client()
-                info, spools = client.info(), client.spools()
-                result["spoolman"] = {"reachable": True, "version": info.get("version"),
-                                      "spool_count": len(spools)}
-            except SpoolmanError as exc:
-                result["spoolman"] = {"reachable": False, "error": str(exc)}
-            self._send(200, result)
+                snap=client.snapshot(); ams=snap.get("ams") or {}; units=ams.get("ams",[]) if isinstance(ams,dict) else []
+                result["telemetry_devices"].append({"device_id_suffix":serial[-4:],"mqtt_connected":bool(snap.get("connected")),
+                    "last_message":snap.get("last_message"),"ams_count":len(units),
+                    "slots":[{"ams_id":str(unit.get("id",i)),"slot_ids":[str(t.get("id",j)) for j,t in enumerate(unit.get("tray") or []) if isinstance(t,dict)]}
+                             for i,unit in enumerate(units) if isinstance(unit,dict)]})
+            self._send(200,result)
             return
         if path == "/api/status":
             token = load_token()
@@ -238,37 +154,14 @@ class Handler(BaseHTTPRequestHandler):
                 client.start()
             self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
             return
-        if path == "/api/spoolman/match":
-            token = load_token()
-            if not token:
-                self._send(503, {"status": "not_configured", "message": "Bitte zuerst Bambu Cloud verbinden."})
-                return
-            query = dict(part.split("=", 1) for part in urlparse(self.path).query.split("&") if "=" in part)
-            serial = query.get("device_id", "")
-            if not serial or len(serial) > 64:
-                self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
-                return
-            telemetry = TELEMETRY.get(serial)
+        if path == "/api/inventory/match":
+            serial = parse_qs(urlparse(self.path).query).get("device_id", [""])[0]
+            if not serial or len(serial)>64:
+                self._send(400,{"status":"error","message":"Keine gültige Geräte-ID angegeben."}); return
+            telemetry=TELEMETRY.get(serial)
             if telemetry is None:
-                self._send(409, {"status": "not_ready", "message": "Bitte zuerst Live-Status und AMS lesen."})
-                return
-            try:
-                spoolman_url = discover_spoolman_url()
-                client = SpoolmanClient(spoolman_url)
-                info = client.info()
-                spools = client.spools()
-                snapshot = telemetry.snapshot()
-                matches = match_ams_to_spools(snapshot.get("ams") or {}, spools, load_mappings().get(serial, {}))
-                self._send(200, {
-                    "status": "ok",
-                    "spoolman": {"url": spoolman_url, "version": info.get("version"), "spools": len(spools)},
-                    "matches": matches,
-                    "write_enabled": False,
-                    "manual_assignments_enabled": False,
-                })
-            except SpoolmanError as exc:
-                LOGGER.warning("Spoolman match query failed: %s", exc)
-                self._send(502, {"status": "spoolman_error", "message": str(exc)})
+                self._send(409,{"status":"not_ready","message":"Bitte zuerst Live-Status und AMS lesen."}); return
+            self._send(200,{"status":"ok","matches":INVENTORY.match(serial,telemetry.snapshot().get("ams") or {})})
             return
         if path == "/api/devices":
             token = load_token()
@@ -289,35 +182,21 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self._body()
 
-            if path == "/api/spoolman/assign":
-                serial = str(data.get("device_id", "")).strip()
-                ams_id = str(data.get("ams_id", "")).strip()
-                slot_id = str(data.get("slot_id", "")).strip()
-                spool_id = str(data.get("spool_id", "")).strip()
-                if not serial or len(serial) > 64 or not ams_id.isdigit() or not slot_id.isdigit() or not spool_id.isdigit():
-                    raise ValueError("Drucker, AMS, Slot oder Spoolman-Spule ist ungültig.")
-                spool = next((s for s in spoolman_client().spools()
-                              if str(s.get("id")) == spool_id and not s.get("archived")), None)
-                if not spool:
-                    raise ValueError("Diese Spule wurde in Spoolman nicht gefunden oder ist archiviert.")
-                with MAPPING_LOCK:
-                    mappings = load_mappings()
-                    mappings.setdefault(serial, {})[f"{ams_id}:{slot_id}"] = int(spool_id)
-                    save_mappings(mappings)
-                self._send(200, {"status": "ok", "message": "Slot-Zuordnung wurde gespeichert."})
-                return
-            if path == "/api/spoolman/unassign":
-                serial = str(data.get("device_id", "")).strip()
-                ams_id = str(data.get("ams_id", "")).strip()
-                slot_id = str(data.get("slot_id", "")).strip()
-                if not serial or len(serial) > 64 or not ams_id.isdigit() or not slot_id.isdigit():
-                    raise ValueError("Drucker, AMS oder Slot ist ungültig.")
-                with MAPPING_LOCK:
-                    mappings = load_mappings()
-                    mappings.get(serial, {}).pop(f"{ams_id}:{slot_id}", None)
-                    save_mappings(mappings)
-                self._send(200, {"status": "ok", "message": "Manuelle Zuordnung entfernt."})
-                return
+            if path == "/api/inventory/filament":
+                fid=INVENTORY.add_filament(data)
+                self._send(201,{"status":"ok","id":fid}); return
+            if path == "/api/inventory/spool":
+                sid=INVENTORY.add_spool(data)
+                self._send(201,{"status":"ok","id":sid}); return
+            if path == "/api/inventory/assign":
+                serial=str(data.get("device_id","")).strip()
+                ams=str(data.get("ams_id","")).strip(); slot=str(data.get("slot_id","")).strip()
+                if not serial or len(serial)>64 or not ams.isdigit() or not slot.isdigit(): raise ValueError("Drucker, AMS oder Slot ist ungültig.")
+                INVENTORY.assign(serial,ams,slot,int(data.get("spool_id",0)))
+                self._send(200,{"status":"ok","message":"Slot-Zuordnung gespeichert."}); return
+            if path == "/api/inventory/unassign":
+                INVENTORY.unassign(str(data.get("device_id","")),str(data.get("ams_id","")),str(data.get("slot_id","")))
+                self._send(200,{"status":"ok","message":"Slot-Zuordnung entfernt."}); return
             if path == "/api/auth/logout":
                 if CONFIG_TOKEN:
                     raise ValueError("Das Token ist in der Add-on-Konfiguration hinterlegt. Entferne es dort, um dich abzumelden.")
@@ -397,7 +276,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, {"status": "connected", "message": "Bambu Cloud ist verbunden."})
                 return
             self._send(404, {"status": "not_found"})
-        except ValueError as exc:
+        except (ValueError, InventoryError, TypeError) as exc:
             LOGGER.warning("Request rejected on %s: %s", path, str(exc))
             self._send(400, {"status": "error", "message": str(exc)})
         except requests.RequestException:
