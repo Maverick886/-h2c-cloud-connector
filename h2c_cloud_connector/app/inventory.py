@@ -33,6 +33,7 @@ class InventoryStore:
               initial_weight REAL NOT NULL DEFAULT 1000,
               remaining_weight REAL NOT NULL DEFAULT 1000,
               rfid_uid TEXT UNIQUE,
+              bambu_tray_uuid TEXT UNIQUE,
               notes TEXT NOT NULL DEFAULT '',
               active INTEGER NOT NULL DEFAULT 1,
               created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -45,6 +46,9 @@ class InventoryStore:
               PRIMARY KEY(device_id, ams_id, slot_id)
             );
             """)
+            columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
+            if "bambu_tray_uuid" not in columns:
+                db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
     def connect(self):
         db=sqlite3.connect(self.path, timeout=10)
         db.row_factory=sqlite3.Row
@@ -77,10 +81,11 @@ class InventoryStore:
         remaining=float(data.get("remaining_weight",initial))
         if initial<=0 or remaining<0 or remaining>initial: raise InventoryError("Spulengewicht ist ungültig.")
         uid=normalize_uid(data.get("rfid_uid"))
+        tray_uuid=normalize_uid(data.get("bambu_tray_uuid"))
         with self.connect() as db:
             if not db.execute("SELECT 1 FROM filaments WHERE id=?",(fid,)).fetchone(): raise InventoryError("Filament nicht gefunden.")
-            cur=db.execute("INSERT INTO spools(filament_id,initial_weight,remaining_weight,rfid_uid,notes) VALUES(?,?,?,?,?)",
-                           (fid,initial,remaining,uid,str(data.get("notes","")).strip()))
+            cur=db.execute("INSERT INTO spools(filament_id,initial_weight,remaining_weight,rfid_uid,bambu_tray_uuid,notes) VALUES(?,?,?,?,?,?)",
+                           (fid,initial,remaining,uid,tray_uuid,str(data.get("notes","")).strip()))
             return cur.lastrowid
     def assign(self, device, ams, slot, spool_id):
         with self.connect() as db:
@@ -101,6 +106,7 @@ class InventoryStore:
                 if not isinstance(tray,dict): continue
                 aid=str(unit.get("id",ui)); sid=str(tray.get("id",si))
                 uid=normalize_uid(tray.get("tag_uid"))
+                tray_uuid=normalize_uid(tray.get("tray_uuid"))
                 code=str(tray.get("tray_info_idx") or "").strip()
                 item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"profile_code":code or None,"status":"unmatched","spool":None}
                 if tray.get("state")==9: item["status"]="empty"; result.append(item); continue
@@ -110,6 +116,10 @@ class InventoryStore:
                 if not match and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1: match=hits[0]; method="rfid"
+                if not match and tray_uuid:
+                    hits=[s for s in spools if s.get("bambu_tray_uuid")==tray_uuid]
+                    if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
+                    elif len(hits)>1: item["status"]="ambiguous"
                 if not match and code:
                     hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_profile_code")==code]
                     if len(hits)==1: match=hits[0]; method="bambu_profile"
