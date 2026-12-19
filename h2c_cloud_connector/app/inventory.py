@@ -72,11 +72,19 @@ class InventoryStore:
             return [dict(r) for r in db.execute("SELECT * FROM filaments ORDER BY is_bambu DESC, inventory_number, name")]
     def spools(self):
         with self.connect() as db:
-            return [dict(r) for r in db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
+            rows=db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
               f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu,
-              COALESCE(s.bambu_profile_code, f.bambu_profile_code) AS bambu_profile_code, s.bambu_variant_code
+              f.bambu_profile_code AS filament_bambu_profile_code
               FROM spools s JOIN filaments f ON f.id=s.filament_id
-              WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")]
+              WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")
+            items=[]
+            for row in rows:
+                item=dict(row)
+                # Prefer spool-level identity for Bambu rolls; retain legacy
+                # profile mappings stored on the shared filament record.
+                item["bambu_profile_code"] = item.get("bambu_profile_code") or item.pop("filament_bambu_profile_code")
+                items.append(item)
+            return items
     def create_item(self, data):
         number=str(data.get("number", data.get("inventory_number",""))).strip()
         manufacturer=str(data.get("manufacturer","")).strip()
