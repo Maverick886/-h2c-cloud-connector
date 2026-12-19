@@ -80,6 +80,32 @@ class InventoryStore:
                 return spool.lastrowid
         except sqlite3.IntegrityError as exc:
             raise InventoryError("Diese Nummer ist bereits im Filamentlager vorhanden.") from exc
+    def update_item(self, spool_id, data):
+        number=str(data.get("number", data.get("inventory_number",""))).strip()
+        manufacturer=str(data.get("manufacturer","")).strip()
+        material=str(data.get("material","")).strip().upper()
+        if not number: raise InventoryError("Nummer fehlt.")
+        if len(number)>32: raise InventoryError("Die Nummer darf höchstens 32 Zeichen haben.")
+        if not manufacturer: raise InventoryError("Hersteller fehlt.")
+        if not material: raise InventoryError("Material fehlt.")
+        try:
+            with self.connect() as db:
+                row=db.execute("SELECT filament_id FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone()
+                if not row: raise InventoryError("Spule wurde nicht gefunden.")
+                db.execute("""UPDATE filaments SET inventory_number=?, manufacturer=?, name=?, material=?, is_bambu=?
+                              WHERE id=?""",(number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0,row["filament_id"]))
+        except sqlite3.IntegrityError as exc:
+            raise InventoryError("Diese Nummer wird bereits von einer anderen Spule verwendet.") from exc
+
+    def delete_item(self, spool_id):
+        with self.connect() as db:
+            row=db.execute("SELECT filament_id FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone()
+            if not row: raise InventoryError("Spule wurde nicht gefunden.")
+            db.execute("DELETE FROM spools WHERE id=?",(spool_id,))
+            # Remove the associated filament record only when no other spool uses it.
+            db.execute("DELETE FROM filaments WHERE id=? AND NOT EXISTS (SELECT 1 FROM spools WHERE filament_id=?)",
+                       (row["filament_id"],row["filament_id"]))
+
     def add_filament(self, data):
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
