@@ -79,7 +79,7 @@ button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#s
 <label>Filament-ID</label><input id="sFilament" type="number" placeholder="ID aus der Filamentliste">
 <label>Startgewicht (g)</label><input id="sInitial" type="number" value="1000">
 <label>Restgewicht (g)</label><input id="sRemaining" type="number" value="1000">
-<label>RFID-UID (optional)</label><input id="sUid" placeholder="Hex UID">
+<label>RFID-UID (optional)</label><input id="sUid" placeholder="Physische RFID UID"><label>Bambu-Spulenkennung (tray_uuid, optional)</label><input id="sTrayUuid" placeholder="Bambu tray_uuid">
 <button onclick="addSpool()">Spule speichern</button>
 <div id="inventoryList" class="match-panel"><p>Inventar wird geladen …</p></div>
 <p id="inventoryMessage" role="status"></p>
@@ -146,7 +146,7 @@ function renderAms(container,amsData){
    addDetail("Marke / Serie",tray.tray_sub_brands);
    addDetail("Material",tray.tray_type);
    addDetail("Profil",tray.ctype);
-   addDetail("Filamentkennung",tray.tray_info_idx);
+   addDetail("Filamentkennung",tray.tray_info_idx);\n   addDetail("Bambu-Spulenkennung",tray.tray_uuid);
    if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0"){const weight=document.createElement("p");weight.className="muted";weight.textContent="Spulengewicht: "+tray.tray_weight+" g";slot.appendChild(weight)}
    if(tray.remain!==undefined&&Number(tray.remain)>=0){const remain=document.createElement("p");remain.className="muted";remain.textContent="Rest: "+tray.remain+"%";slot.appendChild(remain)}
    const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
@@ -170,7 +170,7 @@ async function loadInventoryMatches(id,container){
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
    const d=document.createElement("p");
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.name+" · "+slot.spool.remaining_weight+" g";d.className="match-ok"}
+   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.name+" · "+slot.spool.remaining_weight+" g";d.className="match-ok"}
    else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
    row.appendChild(d);
    if(slot.status!=="empty"){
@@ -232,7 +232,7 @@ async function addFilament(){
  catch(e){document.getElementById("inventoryMessage").textContent=e.message}
 }
 async function addSpool(){
- try{const j=await call("api/inventory/spool",{filament_id:Number(document.getElementById("sFilament").value),initial_weight:Number(document.getElementById("sInitial").value),remaining_weight:Number(document.getElementById("sRemaining").value),rfid_uid:document.getElementById("sUid").value});
+ try{const j=await call("api/inventory/spool",{filament_id:Number(document.getElementById("sFilament").value),initial_weight:Number(document.getElementById("sInitial").value),remaining_weight:Number(document.getElementById("sRemaining").value),rfid_uid:document.getElementById("sUid").value,bambu_tray_uuid:document.getElementById("sTrayUuid").value});
  document.getElementById("inventoryMessage").textContent="Spule gespeichert · ID "+j.id;loadInventory();}
  catch(e){document.getElementById("inventoryMessage").textContent=e.message}
 }
