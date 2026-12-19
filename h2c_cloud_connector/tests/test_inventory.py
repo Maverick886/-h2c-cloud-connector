@@ -71,7 +71,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(changed,1)
         self.assertEqual(spool["name"],"Mistelzweig-Grün")
         self.assertEqual(spool["color_name"],"Mistelzweig-Grün")
-        self.assertEqual(spool["material"],"PLA Basic")
+        self.assertEqual(spool["material"],"PLA BASIC")
 
     def test_backfill_uses_stored_full_rfid_id_not_ams_profile_code(self):
         sid=self.store.add_bambu_spool({"name":"A00-G2","color_name":"A00-G2","material":"PLA",
