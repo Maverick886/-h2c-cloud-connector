@@ -189,7 +189,7 @@ async function loadInventoryMatches(id,container){
    if(slot.status!=="empty"){
     const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.borderRadius="8px";select.style.background="#0d151e";select.style.color="white";
     const blank=document.createElement("option");blank.value="";blank.textContent="Spule manuell zuordnen …";select.appendChild(blank);
-    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.name+" · "+spool.remaining_weight+" g";select.appendChild(option)});
+    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
     const assign=document.createElement("button");assign.className="secondary";assign.textContent="Zuordnen";assign.style.marginTop="8px";
     assign.onclick=async()=>{if(!select.value)return;try{await call("api/inventory/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:Number(select.value)});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message}};
     row.append(select,assign);
