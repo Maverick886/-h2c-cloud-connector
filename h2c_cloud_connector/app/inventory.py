@@ -106,6 +106,18 @@ class InventoryStore:
             db.execute("DELETE FROM filaments WHERE id=? AND NOT EXISTS (SELECT 1 FROM spools WHERE filament_id=?)",
                        (row["filament_id"],row["filament_id"]))
 
+    def map_profile_code(self, spool_id, profile_code):
+        code=str(profile_code or '').strip()
+        if not code or len(code)>64:
+            raise InventoryError('Profilkennung fehlt oder ist ungültig.')
+        try:
+            with self.connect() as db:
+                row=db.execute('SELECT f.id FROM spools s JOIN filaments f ON f.id=s.filament_id WHERE s.id=? AND s.active=1',(spool_id,)).fetchone()
+                if not row: raise InventoryError('Spule wurde nicht gefunden.')
+                db.execute('UPDATE filaments SET bambu_profile_code=? WHERE id=?',(code,row['id']))
+        except sqlite3.IntegrityError as exc:
+            raise InventoryError('Diese Profilkennung ist bereits einer anderen Spule zugeordnet.') from exc
+
     def add_filament(self, data):
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
@@ -164,7 +176,7 @@ class InventoryStore:
                     if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
                     elif len(hits)>1: item["status"]="ambiguous"
                 if not match and code:
-                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_profile_code")==code]
+                    hits=[s for s in spools if s.get("bambu_profile_code")==code]
                     if len(hits)==1: match=hits[0]; method="bambu_profile"
                     elif len(hits)>1: item["status"]="ambiguous"
                 if match:
