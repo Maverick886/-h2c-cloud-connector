@@ -101,6 +101,22 @@ class InventoryStore:
         except sqlite3.IntegrityError as exc:
             raise InventoryError("Diese Nummer wird bereits von einer anderen Spule verwendet.") from exc
 
+    def update_bambu_color(self, spool_id, color_name):
+        """Update the human-readable color/name of an existing Bambu spool."""
+        color=str(color_name or "").strip()
+        if not color or len(color)>80:
+            raise InventoryError("Bitte einen gültigen Farbnamen (1–80 Zeichen) eingeben.")
+        with self.connect() as db:
+            row=db.execute(
+                "SELECT f.id, f.is_bambu FROM spools s JOIN filaments f ON f.id=s.filament_id WHERE s.id=? AND s.active=1",
+                (spool_id,)
+            ).fetchone()
+            if not row:
+                raise InventoryError("Spule wurde nicht gefunden.")
+            if not row["is_bambu"]:
+                raise InventoryError("Diese Funktion ist nur für Bambu-Spulen verfügbar.")
+            db.execute("UPDATE filaments SET name=?, color_name=? WHERE id=?", (color,color,row["id"]))
+
     def delete_item(self, spool_id):
         with self.connect() as db:
             row=db.execute("SELECT filament_id FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone()
@@ -216,29 +232,18 @@ class InventoryStore:
                     item["status"]="empty"; result.append(item); continue
                 match=None
                 method=None
-                # A physical Bambu tray UUID is the strongest identifier and must win.
+                # A physical Bambu tray UUID is authoritative. Never fall back to another spool.
                 if tray_uuid:
-                    hits=[s for s in spools if s.get("bambu_tray_uuid")==tray_uuid]
+                    hits=[s for s in spools if s.get("is_bambu") and s.get("bambu_tray_uuid")==tray_uuid]
                     if len(hits)==1:
                         match=hits[0]; method="bambu_tray_uuid"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
-                # A non-zero Bambu tray UUID identifies the physical roll.
-                # If present, it is authoritative: do not fall back to an RFID UID
-                # that may belong to another tag/spool and create a false match.
-                if not tray_uuid and uid:
-                    hits=[s for s in spools if s.get("rfid_uid")==uid]
+                # RFID is only a fallback for non-Bambu / third-party spools when no Bambu tray UUID exists.
+                elif uid:
+                    hits=[s for s in spools if not s.get("is_bambu") and s.get("rfid_uid")==uid]
                     if len(hits)==1:
                         match=hits[0]; method="rfid"
-                    elif len(hits)>1:
-                        item["status"]="ambiguous"
-                # Profile codes describe filament types, not physical rolls.
-                # Never use a profile code to guess a physical spool.
-                has_physical_id=bool(tray_uuid or uid)
-                if not match and item["status"]!="ambiguous" and code and not has_physical_id:
-                    hits=[s for s in spools if s.get("bambu_profile_code")==code]
-                    if len(hits)==1:
-                        match=hits[0]; method="bambu_profile"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
                 if match:
