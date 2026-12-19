@@ -72,19 +72,6 @@ label{color:#d7dbd0;font-size:.92rem}.nav{display:flex;gap:8px;flex-wrap:wrap;ma
 <body><main>
 <header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
 <nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Cockpit</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
-<section><div class="hero"><h1>Dein Drucker auf einen Blick</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Cloud-Verbindung, AMS und dein eigenes Filamentlager zentral an einem Ort.</p>
-<div id="login">
-<label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username">
-<label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
-<div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code">
-<button id="verifyBtn" onclick="verify()">Code bestätigen</button></div>
-<p id="status" role="status">Verbindungsstatus wird geprüft …</p>
-<div id="connected" hidden><p class="match-ok">Bambu Cloud ist verbunden.</p><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
-</section>
-<section><div class="toolbar"><h2>Live-Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div><small>Cloud-Livedaten · Nur lesender Zugriff</small></section>
-<section><h2>Systemdiagnose</h2><p>Prüft Bambu Cloud, MQTT und lokale Filamentdatenbank. Zugangsdaten und Tokens werden nicht ausgegeben.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></section>
-
 <section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Cockpit</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Live-Daten deines H2C und der beiden AMS 2 Pro.</p>
 <div id="login"><label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
 <div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code"><button id="verifyBtn" onclick="verify()">Code bestätigen</button></div><p id="status" role="status">Verbindungsstatus wird geprüft …</p>
@@ -183,7 +170,7 @@ async function loadInventoryMatches(id,container){
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
    const d=document.createElement("p");
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.name+" · "+slot.spool.remaining_weight+" g";d.className="match-ok"}
+   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
    else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
    row.appendChild(d);
    if(slot.status!=="empty"){
