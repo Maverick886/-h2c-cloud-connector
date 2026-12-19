@@ -36,6 +36,8 @@ PENDING_LOGIN = {}
 TELEMETRY = {}
 USER_AGENT = "H2C-Filament-Manager/1.0.0"
 INVENTORY = InventoryStore(str(DATA_DIR / "filament_inventory.db"))
+# Repair legacy Bambu labels once at startup using exact RFID variant IDs.
+INVENTORY.sync_bambu_catalog(BAMBU_RFID_CATALOG)
 
 
 def load_token():
