@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.4.10","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.4.11","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
@@ -185,7 +185,10 @@ class Handler(BaseHTTPRequestHandler):
                         seen.add(key)
                         raw_name=str(tray.get("tray_id_name") or "").strip()
                         name=color_names.get(raw_name,raw_name)
-                        if not name: continue
+                        # A valid Bambu tray UUID is enough to offer the physical spool
+                        # for import. AMS may omit the display/color name; user enters it.
+                        if not name and not tray_uuid: continue
+                        if not name: name="Farbname noch einzutragen"
                         raw_color=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip()
                         color_hex=raw_color.lstrip("#")[:6].upper() if raw_color else ""
                         candidates.append({"device_id":serial,"ams_id":str(unit.get("id",ui)),
