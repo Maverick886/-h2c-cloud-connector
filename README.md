@@ -8,3 +8,6 @@ Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 - Bambu-Profilkennung wird exakt abgeglichen; Fremdfilamente bleiben über Inventarnummern organisiert.
 
 Installation und Einrichtung: siehe [Add-on-Dokumentation](h2c_cloud_connector/DOCS.md).
+
+
+Version 1.0.0 branch includes local SQLite storage, Bambu tray UUID matching and manual AMS slot assignment.
