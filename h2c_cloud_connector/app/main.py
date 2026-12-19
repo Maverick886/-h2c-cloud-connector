@@ -154,6 +154,39 @@ class Handler(BaseHTTPRequestHandler):
                 client.start()
             self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
             return
+        if path == "/api/inventory/bambu-candidates":
+            existing={s.get("bambu_tray_uuid") for s in INVENTORY.spools() if s.get("bambu_tray_uuid")}
+            candidates=[]; seen=set()
+            color_names={"Mistletoe Green":"Mistelzweig-Grün","Mistletoe Green Matte":"Mistelzweig-Grün Matt",
+                         "Jade White":"Jadeweiß","Basic":"Basic"}
+            for serial,client in list(TELEMETRY.items()):
+                ams=client.snapshot().get("ams") or {}
+                units=ams.get("ams",[]) if isinstance(ams,dict) else []
+                for ui,unit in enumerate(units if isinstance(units,list) else []):
+                    if not isinstance(unit,dict): continue
+                    for si,tray in enumerate(unit.get("tray") or []):
+                        if not isinstance(tray,dict) or tray.get("state")==9: continue
+                        tray_uuid=INVENTORY.normalize_uid(tray.get("tray_uuid")) if hasattr(INVENTORY,"normalize_uid") else None
+                        # normalize_uid is a module helper; normalize locally for the API response.
+                        raw_uuid=str(tray.get("tray_uuid") or "").replace(":","").replace("-","").strip().upper()
+                        tray_uuid=raw_uuid if raw_uuid and set(raw_uuid)!={"0"} else None
+                        if tray_uuid and tray_uuid in existing: continue
+                        key=tray_uuid or f"{serial}:{unit.get('id',ui)}:{tray.get('id',si)}"
+                        if key in seen: continue
+                        seen.add(key)
+                        raw_name=str(tray.get("tray_id_name") or "").strip()
+                        name=color_names.get(raw_name,raw_name)
+                        if not name: continue
+                        raw_color=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip()
+                        color_hex=raw_color.lstrip("#")[:6].upper() if raw_color else ""
+                        candidates.append({"device_id":serial,"ams_id":str(unit.get("id",ui)),
+                          "slot_id":str(tray.get("id",si)),"name":name,
+                          "material":str(tray.get("tray_type") or "").strip(),
+                          "series":str(tray.get("tray_sub_brands") or "").strip(),
+                          "color_hex":color_hex,"profile_code":str(tray.get("tray_info_idx") or "").strip(),
+                          "tray_uuid":tray_uuid,"rfid_uid":str(tray.get("tag_uid") or "").strip()})
+            self._send(200,{"status":"ok","candidates":candidates})
+            return
         if path == "/api/inventory/match":
             serial = parse_qs(urlparse(self.path).query).get("device_id", [""])[0]
             if not serial or len(serial)>64:
@@ -193,6 +226,12 @@ class Handler(BaseHTTPRequestHandler):
                 sid=int(data.get("id",0))
                 INVENTORY.delete_item(sid)
                 self._send(200,{"status":"ok","message":"Spule wurde gelöscht."}); return
+            if path == "/api/inventory/bambu":
+                sid=INVENTORY.add_bambu_spool({"name":data.get("name"),"material":data.get("material"),
+                    "color_name":data.get("name"),"color_hex":data.get("color_hex"),
+                    "bambu_profile_code":data.get("profile_code"),"bambu_tray_uuid":data.get("tray_uuid"),
+                    "rfid_uid":data.get("rfid_uid")})
+                self._send(201,{"status":"ok","id":sid,"message":"Bambu-Spule wurde gespeichert."}); return
             if path == "/api/inventory/profile-map":
                 sid=int(data.get("spool_id",0))
                 INVENTORY.map_profile_code(sid,data.get("profile_code"))
