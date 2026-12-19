@@ -224,7 +224,8 @@ function renderAms(container,amsData){
    const top=document.createElement("div");top.className="slot-top";
    const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=colorCss(tray.tray_color||tray.cols?.[0]);
    const name=document.createElement("span");name.textContent="Fach "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
-   top.append(swatch,name);slot.appendChild(top);\n   const reel=document.createElement("div");reel.className="reel";reel.style.setProperty("--filament",colorCss(tray.tray_color||tray.cols?.[0]));reel.setAttribute("aria-label","Filamentrolle");slot.appendChild(reel);
+   top.append(swatch,name);slot.appendChild(top);
+   const reel=document.createElement("div");reel.className="reel";reel.style.setProperty("--filament",colorCss(tray.tray_color||tray.cols?.[0]));reel.setAttribute("aria-label","Filamentrolle");slot.appendChild(reel);
    // Show each AMS metadata field separately. Do not collapse the product
    // name/brand into a single fallback chain, which hid useful information.
    const addDetail=(label,value)=>{
