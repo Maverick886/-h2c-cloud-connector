@@ -23,6 +23,7 @@ class InventoryStore:
               material TEXT NOT NULL DEFAULT '',
               color_name TEXT NOT NULL DEFAULT '',
               color_hex TEXT NOT NULL DEFAULT '',
+              series TEXT NOT NULL DEFAULT '',
               bambu_profile_code TEXT UNIQUE,
               is_bambu INTEGER NOT NULL DEFAULT 0,
               created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -46,6 +47,9 @@ class InventoryStore:
               PRIMARY KEY(device_id, ams_id, slot_id)
             );
             """)
+            filament_columns={row["name"] for row in db.execute("PRAGMA table_info(filaments)")}
+            if "series" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN series TEXT NOT NULL DEFAULT ''")
             columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
             if "bambu_tray_uuid" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
@@ -60,7 +64,7 @@ class InventoryStore:
     def spools(self):
         with self.connect() as db:
             return [dict(r) for r in db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
-              f.name, f.material, f.color_name, f.color_hex, f.is_bambu, f.bambu_profile_code
+              f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu, f.bambu_profile_code
               FROM spools s JOIN filaments f ON f.id=s.filament_id
               WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")]
     def create_item(self, data):
@@ -126,6 +130,7 @@ class InventoryStore:
         color_hex=str(data.get("color_hex","")).strip().lstrip("#").upper()
         tray_uuid=normalize_uid(data.get("bambu_tray_uuid"))
         rfid_uid=normalize_uid(data.get("rfid_uid"))
+        series=str(data.get("series","")).strip()
         profile=str(data.get("bambu_profile_code","")).strip() or None
         if not name or not material:
             raise InventoryError("Bambu-Filamentname oder Material fehlt.")
@@ -140,9 +145,9 @@ class InventoryStore:
             profile_to_store=profile
             if profile and db.execute("SELECT 1 FROM filaments WHERE bambu_profile_code=?",(profile,)).fetchone():
                 profile_to_store=None
-            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,bambu_profile_code,is_bambu)
-                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,1)""",
-                           (name,material,color_name,color_hex,profile_to_store))
+            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,series,bambu_profile_code,is_bambu)
+                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,?,1)""",
+                           (name,material,color_name,color_hex,series,profile_to_store))
             fid=cur.lastrowid
             spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid)
                                 VALUES(?,?,?)""",(fid,rfid_uid,tray_uuid))
