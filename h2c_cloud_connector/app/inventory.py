@@ -246,6 +246,15 @@ class InventoryStore:
                         match=hits[0]; method="rfid"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
+                # An explicitly saved profile mapping is a deliberate user choice,
+                # not an inferred physical identity. Use it only when no tray UUID
+                # exists and no physical RFID match was found.
+                if not match and not tray_uuid and code and item["status"]!="ambiguous":
+                    hits=[s for s in spools if s.get("bambu_profile_code")==code]
+                    if len(hits)==1:
+                        match=hits[0]; method="manual_profile"
+                    elif len(hits)>1:
+                        item["status"]="ambiguous"
                 if match:
                     item["status"]="matched"; item["match_method"]=method
                     item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
