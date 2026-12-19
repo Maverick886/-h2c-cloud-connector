@@ -164,6 +164,7 @@ async function loadInventoryMatches(id,container){
  try{
   const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
   status.textContent="Lokale Datenbank · "+(j.matches||[]).length+" AMS-Slots";
+  const invResponse=await fetch("api/inventory");const invData=await invResponse.json();
   (j.matches||[]).forEach(slot=>{
    const row=document.createElement("div");row.className="match-row";
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
@@ -171,7 +172,16 @@ async function loadInventoryMatches(id,container){
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
    else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.name+" · "+slot.spool.remaining_weight+" g";d.className="match-ok"}
    else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
-   row.appendChild(d);panel.appendChild(row);
+   row.appendChild(d);
+   if(slot.status!=="empty"){
+    const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.borderRadius="8px";select.style.background="#0d151e";select.style.color="white";
+    const blank=document.createElement("option");blank.value="";blank.textContent="Spule manuell zuordnen …";select.appendChild(blank);
+    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.name+" · "+spool.remaining_weight+" g";select.appendChild(option)});
+    const assign=document.createElement("button");assign.className="secondary";assign.textContent="Zuordnen";assign.style.marginTop="8px";
+    assign.onclick=async()=>{if(!select.value)return;try{await call("api/inventory/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:Number(select.value)});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message}};
+    row.append(select,assign);
+   }
+   panel.appendChild(row);
   });
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
