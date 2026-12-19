@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.4.8","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.4.9","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
@@ -174,7 +174,12 @@ class Handler(BaseHTTPRequestHandler):
                         tray_uuid=raw_uuid if raw_uuid and set(raw_uuid)!={"0"} else None
                         raw_rfid=str(tray.get("tag_uid") or "").replace(":","").replace("-","").strip().upper()
                         rfid_uid=raw_rfid if raw_rfid and set(raw_rfid)!={"0"} else None
-                        if (tray_uuid and tray_uuid in existing) or (rfid_uid and rfid_uid in existing_rfid): continue
+                        # A real Bambu tray UUID is the physical spool identity. Do not let a
+                        # reused/colliding RFID UID hide a different, not-yet-imported Bambu spool.
+                        if tray_uuid:
+                            if tray_uuid in existing: continue
+                        elif rfid_uid and rfid_uid in existing_rfid:
+                            continue
                         key=tray_uuid or f"{serial}:{unit.get('id',ui)}:{tray.get('id',si)}"
                         if key in seen: continue
                         seen.add(key)
