@@ -112,6 +112,13 @@ button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow
 .match-slot.is-empty{opacity:.68;border-left-color:#68737b}
 .action-cell button{margin:3px 4px 3px 0}.action-cell .secondary{border:1px solid #a68a4e;color:#f1ce83;background:#282318}
 
+/* Mobile cockpit toolbar: keep the refresh control inside the viewport */
+@media(max-width:600px){
+ .toolbar{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;min-width:0}
+ .toolbar h2{width:100%;min-width:0;margin:0}
+ .toolbar button{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;white-space:normal}
+}
+
 /* Mobile inventory: convert the wide desktop table into readable spool cards */
 @media(max-width:680px){
  #page-inventory{min-width:0;max-width:100%}
