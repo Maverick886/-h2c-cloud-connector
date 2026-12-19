@@ -96,7 +96,17 @@ class InventoryTests(unittest.TestCase):
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tray_info_idx":"Pa304e06"}]}]})
         self.assertEqual(matches[0]["status"],"matched")
         self.assertEqual(matches[0]["spool"]["inventory_number"],"102")
-        self.assertEqual(matches[0]["match_method"],"bambu_profile_variant_color")
+        self.assertEqual(matches[0]["match_method"],"manual_profile_code")
+
+    def test_manual_foreign_profile_mapping_ignores_variant_and_color_mismatch(self):
+        sid=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
+        self.store.map_profile_code(sid,"Pa304e06")
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0",
+            "tray_info_idx":"Pa304e06","tray_id_name":"DIFFERENT-VARIANT","tray_color":"FF0000"}]}]})
+        self.assertEqual(matches[0]["status"],"matched")
+        self.assertEqual(matches[0]["spool"]["id"],sid)
+        self.assertEqual(matches[0]["match_method"],"manual_profile_code")
+
     def test_profile_code_cannot_be_assigned_twice_to_foreign_spools(self):
         first=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
         second=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
