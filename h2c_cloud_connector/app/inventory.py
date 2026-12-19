@@ -210,16 +210,17 @@ class InventoryStore:
                         match=hits[0]; method="bambu_tray_uuid"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
-                # RFID is the next-best physical identifier.
-                if not match and item["status"]!="ambiguous" and uid:
+                # A non-zero Bambu tray UUID identifies the physical roll.
+                # If present, it is authoritative: do not fall back to an RFID UID
+                # that may belong to another tag/spool and create a false match.
+                if not tray_uuid and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1:
                         match=hits[0]; method="rfid"
                     elif len(hits)>1:
                         item["status"]="ambiguous"
                 # Profile codes describe filament types, not physical rolls.
-                # Never use them to guess a spool when a physical identifier exists
-                # but is not known to the inventory; this prevents false matches.
+                # Never use a profile code to guess a physical spool.
                 has_physical_id=bool(tray_uuid or uid)
                 if not match and item["status"]!="ambiguous" and code and not has_physical_id:
                     hits=[s for s in spools if s.get("bambu_profile_code")==code]
