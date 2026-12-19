@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.0.0","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.3.0","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
@@ -228,7 +228,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200,{"status":"ok","message":"Spule wurde gelöscht."}); return
             if path == "/api/inventory/bambu":
                 sid=INVENTORY.add_bambu_spool({"name":data.get("name"),"material":data.get("material"),
-                    "color_name":data.get("name"),"color_hex":data.get("color_hex"),
+                    "color_name":data.get("name"),"color_hex":data.get("color_hex"),"series":data.get("series"),
                     "bambu_profile_code":data.get("profile_code"),"bambu_tray_uuid":data.get("tray_uuid"),
                     "rfid_uid":data.get("rfid_uid")})
                 self._send(201,{"status":"ok","id":sid,"message":"Bambu-Spule wurde gespeichert."}); return
