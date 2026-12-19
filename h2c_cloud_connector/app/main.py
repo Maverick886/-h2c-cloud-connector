@@ -185,7 +185,11 @@ class Handler(BaseHTTPRequestHandler):
                         seen.add(key)
                         raw_name=str(tray.get("tray_id_name") or "").strip()
                         name=color_names.get(raw_name,raw_name)
-                        if not name: continue
+                        # Some Bambu AMS reports provide a valid physical tray UUID
+                        # and profile metadata but omit tray_id_name. Keep that spool
+                        # importable; the user enters its actual color name in the UI.
+                        if not name and not tray_uuid: continue
+                        if not name: name="Farbname noch einzutragen"
                         raw_color=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip()
                         color_hex=raw_color.lstrip("#")[:6].upper() if raw_color else ""
                         candidates.append({"device_id":serial,"ams_id":str(unit.get("id",ui)),
