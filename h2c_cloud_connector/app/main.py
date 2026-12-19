@@ -193,6 +193,10 @@ class Handler(BaseHTTPRequestHandler):
                 sid=int(data.get("id",0))
                 INVENTORY.delete_item(sid)
                 self._send(200,{"status":"ok","message":"Spule wurde gelöscht."}); return
+            if path == "/api/inventory/profile-map":
+                sid=int(data.get("spool_id",0))
+                INVENTORY.map_profile_code(sid,data.get("profile_code"))
+                self._send(200,{"status":"ok","message":"Profilkennung wurde dauerhaft zugeordnet."}); return
             if path == "/api/inventory/filament":
                 fid=INVENTORY.add_filament(data)
                 self._send(201,{"status":"ok","id":fid}); return
