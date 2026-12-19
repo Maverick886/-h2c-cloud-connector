@@ -23,6 +23,7 @@ class InventoryStore:
               material TEXT NOT NULL DEFAULT '',
               color_name TEXT NOT NULL DEFAULT '',
               color_hex TEXT NOT NULL DEFAULT '',
+              series TEXT NOT NULL DEFAULT '',
               bambu_profile_code TEXT UNIQUE,
               is_bambu INTEGER NOT NULL DEFAULT 0,
               created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -46,6 +47,9 @@ class InventoryStore:
               PRIMARY KEY(device_id, ams_id, slot_id)
             );
             """)
+            filament_columns={row["name"] for row in db.execute("PRAGMA table_info(filaments)")}
+            if "series" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN series TEXT NOT NULL DEFAULT ''")
             columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
             if "bambu_tray_uuid" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
@@ -60,7 +64,7 @@ class InventoryStore:
     def spools(self):
         with self.connect() as db:
             return [dict(r) for r in db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
-              f.name, f.material, f.color_name, f.color_hex, f.is_bambu, f.bambu_profile_code
+              f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu, f.bambu_profile_code
               FROM spools s JOIN filaments f ON f.id=s.filament_id
               WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")]
     def create_item(self, data):
@@ -117,6 +121,38 @@ class InventoryStore:
                 db.execute('UPDATE filaments SET bambu_profile_code=? WHERE id=?',(code,row['id']))
         except sqlite3.IntegrityError as exc:
             raise InventoryError('Diese Profilkennung ist bereits einer anderen Spule zugeordnet.') from exc
+
+    def add_bambu_spool(self, data):
+        """Create a Bambu spool from live AMS metadata without an inventory number."""
+        name=str(data.get("name","")).strip()
+        material=str(data.get("material","")).strip().upper()
+        color_name=str(data.get("color_name","")).strip()
+        color_hex=str(data.get("color_hex","")).strip().lstrip("#").upper()
+        tray_uuid=normalize_uid(data.get("bambu_tray_uuid"))
+        rfid_uid=normalize_uid(data.get("rfid_uid"))
+        series=str(data.get("series","")).strip()
+        profile=str(data.get("bambu_profile_code","")).strip() or None
+        if not name or not material:
+            raise InventoryError("Bambu-Filamentname oder Material fehlt.")
+        if tray_uuid or rfid_uid:
+            with self.connect() as db:
+                existing=db.execute("SELECT id FROM spools WHERE (? IS NOT NULL AND bambu_tray_uuid=?) OR (? IS NOT NULL AND rfid_uid=?)",
+                                    (tray_uuid,tray_uuid,rfid_uid,rfid_uid)).fetchone()
+                if existing:
+                    raise InventoryError("Diese Bambu-Spule ist bereits im Filamentlager.")
+        with self.connect() as db:
+            # Profile codes identify filament types, not always individual physical rolls.
+            # Store them on the filament only when not already used; tray_uuid identifies the roll.
+            profile_to_store=profile
+            if profile and db.execute("SELECT 1 FROM filaments WHERE bambu_profile_code=?",(profile,)).fetchone():
+                profile_to_store=None
+            cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,series,bambu_profile_code,is_bambu)
+                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,?,1)""",
+                           (name,material,color_name,color_hex,series,profile_to_store))
+            fid=cur.lastrowid
+            spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid)
+                                VALUES(?,?,?)""",(fid,rfid_uid,tray_uuid))
+            return spool.lastrowid
 
     def add_filament(self, data):
         name=str(data.get("name","")).strip()
