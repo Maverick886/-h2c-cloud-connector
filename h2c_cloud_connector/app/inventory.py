@@ -141,7 +141,7 @@ class InventoryStore:
             if profile and db.execute("SELECT 1 FROM filaments WHERE bambu_profile_code=?",(profile,)).fetchone():
                 profile_to_store=None
             cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,bambu_profile_code,is_bambu)
-                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,?,1)""",
+                              VALUES(NULL,'Bambu Lab',?,?,?,?,?,1)""",
                            (name,material,color_name,color_hex,profile_to_store))
             fid=cur.lastrowid
             spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid)
