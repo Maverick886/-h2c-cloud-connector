@@ -63,7 +63,7 @@ class InventoryStore:
         name=str(data.get("name","")).strip()
         if not name: raise InventoryError("Filamentname fehlt.")
         number=str(data.get("inventory_number","")).strip() or None
-        if number and not re.fullmatch(r"\\d{3,5}", number): raise InventoryError("Inventarnummer muss 3 bis 5 Ziffern haben.")
+        if number and not re.fullmatch(r"\d{3,5}", number): raise InventoryError("Inventarnummer muss 3 bis 5 Ziffern haben.")
         code=str(data.get("bambu_profile_code","")).strip() or None
         with self.connect() as db:
             cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,bambu_profile_code,is_bambu)
@@ -122,5 +122,5 @@ class InventoryStore:
 
 def normalize_uid(value: Any):
     if not isinstance(value,str): return None
-    uid=re.sub(r"[:\\s-]","",value).upper()
+    uid=re.sub(r"[:\s-]","",value).upper()
     return uid if uid and re.fullmatch(r"[0-9A-F]+",uid) and set(uid)!={"0"} else None
