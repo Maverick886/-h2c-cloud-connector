@@ -19,7 +19,7 @@ button:disabled{opacity:.55}button.secondary{background:#344456;color:#f4f6f8}
 #status{white-space:pre-wrap;overflow-wrap:anywhere}small{color:var(--muted)}
 #devices{display:none}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.toolbar button{width:auto;margin:0}
 .device-label{color:var(--muted);font-size:.88rem}.ams-unit{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:#111b26}
-.ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 0;width:100%;padding:14px 12px;background:#20261c;color:#f4f7fb;border:1px solid #596047;clip-path:none;text-align:left}.ams-toggle{cursor:pointer}.ams-toggle strong{font-size:1.15rem}.ams-content{padding-top:14px}.ams-content[hidden]{display:none}
 .ams-head h3{font-size:1.12rem}.ams-meta{font-size:.85rem;color:var(--muted)}
 .slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .slot{padding:13px;border:1px solid #34485b;border-radius:13px;background:var(--panel2);min-width:0}
@@ -39,7 +39,7 @@ input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #536171;bor
 button{margin-top:18px;padding:13px 20px;border:0;border-radius:10px;background:#00a5cf;color:#00141b;font-size:1rem;font-weight:700;width:100%}
 button:disabled{opacity:.55}button.secondary{background:#394452;color:#f4f6f8}#status{white-space:pre-wrap;overflow-wrap:anywhere}small{color:#9eabb8}
 .ams-unit{margin:18px 0;padding:16px;border:1px solid #43505f;border-radius:14px;background:#151c24}
-.ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.ams-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 0;width:100%;padding:14px 12px;background:#20261c;color:#f4f7fb;border:1px solid #596047;clip-path:none;text-align:left}.ams-toggle{cursor:pointer}.ams-content{padding-top:14px}.ams-content[hidden]{display:none}
 .ams-head h3{margin:0;font-size:1.1rem}.ams-meta{font-size:.85rem;color:#aab7c5}
 .slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .slot{padding:12px;border:1px solid #3c4855;border-radius:10px;background:#202a35;min-width:0}
@@ -135,11 +135,11 @@ button.secondary:hover{border-color:var(--accent);color:var(--accent);box-shadow
 <body><main>
 <header><div><div class="eyebrow">H2C · PERFORMANCE FILAMENT SYSTEM</div><div class="brand">H2C FILAMENT CONTROL</div></div><span class="pill" id="topState">Verbindung wird geprüft</span></header>
 <nav class="nav" aria-label="Hauptnavigation"><button class="active" data-page="cockpit" onclick="switchPage('cockpit')">Cockpit</button><button data-page="inventory" onclick="switchPage('inventory')">Filamentlager</button><button data-page="create" onclick="switchPage('create')">＋ Spule anlegen</button></nav>
-<section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Cockpit</h1><span class="pill" id="printerState">Noch nicht geladen</span></div><p>Live-Daten deines H2C und der beiden AMS 2 Pro.</p>
+<section id="page-cockpit" class="page active"><div class="hero"><h1>H2C Cockpit</h1></div>
 <div id="login"><label for="account">Bambu-Konto (E-Mail)</label><input id="account" type="email" autocomplete="username"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" onclick="login()">Bei Bambu anmelden</button></div>
 <div id="verify" hidden><label for="code">Bestätigungscode aus deiner E-Mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code"><button id="verifyBtn" onclick="verify()">Code bestätigen</button></div><p id="status" role="status">Verbindungsstatus wird geprüft …</p>
-<div id="connected" hidden><p class="match-ok">Bambu Cloud ist verbunden.</p><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
-<div class="toolbar"><h2>Live-Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div>
+<div id="connected" hidden><button id="logoutBtn" class="secondary" onclick="logout()">Von Bambu abmelden</button></div>
+<div class="toolbar"><h2>Dashboard</h2><button class="secondary" onclick="devices()">Aktualisieren</button></div><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div>
 <h2>Systemdiagnose</h2><p>Verbindungs- und Datenbankstatus.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></section>
 <section id="page-inventory" class="page"><div class="inventory-toolbar"><div><div class="eyebrow">LOCAL SPOOL DATABASE</div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div><button style="width:auto" onclick="switchPage('create')">＋ Neu</button></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
 <section id="page-create" class="page"><div class="eyebrow">SPOOL REGISTRATION</div><h1>Spule anlegen</h1><p>Wähle zuerst, ob du eine Fremdspule oder eine Bambu-Spule eintragen möchtest.</p>
@@ -157,7 +157,7 @@ function showConnected(connected){
  document.getElementById("connected").hidden=!connected;
  document.getElementById("status").textContent=connected?"":"Noch nicht verbunden.";
  const top=document.getElementById("topState");top.textContent=connected?"Bambu Cloud verbunden":"Nicht verbunden";top.className="pill "+(connected?"online":"");
- if(connected){devices()}else{document.getElementById("printerState").textContent="Nicht verbunden";document.getElementById("telemetry").innerHTML='<div class="empty-state">Bitte zuerst Bambu Cloud verbinden.</div>'}
+ if(connected){devices()}else{document.getElementById("telemetry").innerHTML='<div class="empty-state">Bitte zuerst Bambu Cloud verbinden.</div>'}
 }
 async function authStatus(){
  try{const r=await fetch("api/auth/status");const j=await r.json();showConnected(j.status==="connected")}
@@ -172,7 +172,7 @@ async function logout(){
 async function call(path,data){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.message||"Anfrage fehlgeschlagen");return j}
 async function login(){const b=document.getElementById("loginBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Anmeldung läuft …";try{const j=await call("api/auth/login",{account:document.getElementById("account").value,password:document.getElementById("password").value});if(j.status==="code_required"){challenge=j.challenge;document.getElementById("verify").hidden=false;s.textContent=j.message}else{s.textContent=j.message;showConnected(true)}}catch(e){s.textContent=e.message}finally{b.disabled=false;document.getElementById("password").value=""}}
 async function verify(){const b=document.getElementById("verifyBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Code wird geprüft …";try{const j=await call("api/auth/verify",{challenge,code:document.getElementById("code").value});s.textContent=j.message;showConnected(true)}catch(e){s.textContent=e.message}finally{b.disabled=false}}
-async function devices(){const out=document.getElementById("devices"),state=document.getElementById("printerState"),area=document.getElementById("telemetry");state.textContent="Suche Drucker …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const list=(j.devices||[]).filter(d=>d.device_id);if(!list.length){state.textContent="Kein Drucker gefunden";area.innerHTML='<div class="empty-state">In deinem Bambu-Konto wurde kein Drucker gefunden.</div>';return}state.textContent=list.length===1?(list[0].name||"H2C")+" · Online":" "+list.length+" Drucker gefunden";out.replaceChildren();if(list.length>1){list.forEach(d=>{const b=document.createElement("button");b.className="secondary";b.textContent=d.name||d.device_id;b.onclick=()=>loadStatus(d.device_id);out.appendChild(b)})}await loadStatus(list[0].device_id)}catch(e){state.textContent="Verbindung prüfen";area.innerHTML='<div class="empty-state">'+e.message+'</div>'}}
+async function devices(){const out=document.getElementById("devices"),state=document.getElementById("topState"),area=document.getElementById("telemetry");state.textContent="Verbindung wird geprüft …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const list=(j.devices||[]).filter(d=>d.device_id);if(!list.length){state.textContent="Kein Drucker gefunden";area.innerHTML='<div class="empty-state">In deinem Bambu-Konto wurde kein Drucker gefunden.</div>';return}state.textContent=list.length===1?(list[0].name||"H2C")+" · AMS verbunden":list.length+" Drucker gefunden";out.replaceChildren();if(list.length>1){list.forEach(d=>{const b=document.createElement("button");b.className="secondary";b.textContent=d.name||d.device_id;b.onclick=()=>loadStatus(d.device_id);out.appendChild(b)})}await loadStatus(list[0].device_id)}catch(e){state.textContent="Verbindung prüfen";area.innerHTML='<div class="empty-state">'+e.message+'</div>'}}
 function colorCss(value){
  if(typeof value!=="string")return "#66717d";
  let hex=value.replace("#","");
@@ -187,11 +187,15 @@ function renderAms(container,amsData){
  const heading=document.createElement("h2");heading.textContent="AMS-Übersicht";container.appendChild(heading);
  units.forEach((unit,index)=>{
   const card=document.createElement("div");card.className="ams-unit";
-  const head=document.createElement("div");head.className="ams-head";
-  const title=document.createElement("h3");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
+  const head=document.createElement("button");head.type="button";head.className="ams-head ams-toggle";head.setAttribute("aria-expanded","false");
+  const title=document.createElement("strong");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
   const meta=document.createElement("span");meta.className="ams-meta";
-  const bits=[];if(unit.temp!==undefined)bits.push("Temperatur "+unit.temp+" °C");if(unit.humidity!==undefined)bits.push("Feuchtigkeit "+unit.humidity+"%");
-  meta.textContent=bits.join(" · ");head.append(title,meta);card.appendChild(head);
+  const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
+  meta.textContent=occupied+" belegte Slots · antippen";
+  head.append(title,meta);
+  const content=document.createElement("div");content.className="ams-content";content.hidden=true;
+  head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Slots · "+(content.hidden?"antippen":"ausblenden")};
+  card.append(head,content);
   const grid=document.createElement("div");grid.className="slot-grid";
   (Array.isArray(unit.tray)?unit.tray:[]).forEach((tray,slotIndex)=>{
    const slot=document.createElement("div");slot.className="slot";
@@ -217,8 +221,8 @@ function renderAms(container,amsData){
    const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
    grid.appendChild(slot);
   });
-  card.appendChild(grid);
-  if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";card.appendChild(dry)}
+  content.appendChild(grid);
+  if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";content.appendChild(dry)}
   container.appendChild(card);
  });
 }
@@ -289,9 +293,7 @@ async function loadStatus(id){
    if(attempt<5)await new Promise(resolve=>setTimeout(resolve,2000));
   }
   out.replaceChildren();
-  const status=document.createElement("p");
-  status.textContent="MQTT: "+(t.connected?"verbunden":"Verbindung wird aufgebaut")+" · Letzter Empfang: "+(t.last_message?new Date(t.last_message*1000).toLocaleTimeString():"noch keiner");
-  out.appendChild(status);
+ 
   if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
   renderAms(out,t.ams||{});
   await loadInventoryMatches(id,out);
@@ -300,7 +302,7 @@ async function loadStatus(id){
   const metrics=document.createElement("div");metrics.className="print-card";
   const fields=[["Status",t.print?.gcode_state||"—"],["Fortschritt",t.print?.mc_percent!==undefined?t.print.mc_percent+"%":"—"],["Düse",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":"—"],["Druckbett",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":"—"]];
   fields.forEach(([label,value])=>{const m=document.createElement("div");m.className="metric";const l=document.createElement("span");l.className="ams-meta";l.textContent=label;const v=document.createElement("strong");v.textContent=value;m.append(l,v);if(label==="Fortschritt"){const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("span");fill.style.width=Math.max(0,Math.min(100,Number(t.print?.mc_percent)||0))+"%";bar.appendChild(fill);m.appendChild(bar)}metrics.appendChild(m)});
-  print.appendChild(metrics);out.appendChild(print);document.getElementById("printerState").textContent="Live verbunden";
+  print.appendChild(metrics);out.appendChild(print);document.getElementById("topState").textContent="H2C + AMS verbunden";
  }catch(e){out.textContent=e.message}
 }
 authStatus();loadInventory();
@@ -338,7 +340,7 @@ async function loadBambuCandidates(){
  try{
   const r=await fetch("api/inventory/bambu-candidates");const j=await r.json();if(!r.ok)throw new Error(j.message||"AMS-Spulen konnten nicht geladen werden.");
   out.replaceChildren();
-  if(!(j.candidates||[]).length){const p=document.createElement("p");p.className="muted";p.textContent="Keine neuen Bambu-Spulen gefunden. Prüfe, ob die Spulen in einem AMS stecken und der Live-Bericht aktuell ist.";out.appendChild(p);return}
+  if(!(j.candidates||[]).length){const p=document.createElement("p");p.className="muted";p.textContent="Keine neuen Bambu-Spulen gefunden.";out.appendChild(p);if(j.scan_stats){const d=document.createElement("small");d.textContent="AMS-Suche: "+j.scan_stats.occupied+" belegte Slots · "+j.scan_stats.valid_uuid+" gültige Bambu-Kennungen · "+j.scan_stats.skipped_existing_uuid+" bereits im Lager · "+j.scan_stats.skipped_existing_rfid+" wegen RFID übersprungen · "+j.scan_stats.missing_uuid+" ohne Bambu-Kennung";out.appendChild(d)}return}
   j.candidates.forEach(item=>{
    const card=document.createElement("div");card.className="match-row";
    const head=document.createElement("div");head.style.display="flex";head.style.alignItems="center";head.style.gap="12px";

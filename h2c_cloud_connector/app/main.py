@@ -120,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.4.11","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.4.12","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
@@ -157,7 +157,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/inventory/bambu-candidates":
             existing={s.get("bambu_tray_uuid") for s in INVENTORY.spools() if s.get("bambu_tray_uuid")}
             existing_rfid={s.get("rfid_uid") for s in INVENTORY.spools() if s.get("rfid_uid")}
-            candidates=[]; seen=set()
+            candidates=[]; seen=set(); stats={"slots_seen":0,"occupied":0,"valid_uuid":0,"skipped_existing_uuid":0,"skipped_existing_rfid":0,"missing_uuid":0,"missing_name":0}
             color_names={"Mistletoe Green":"Mistelzweig-Grün","Mistletoe Green Matte":"Mistelzweig-Grün Matt",
                          "Jade White":"Jadeweiß","Beige":"Beige","White":"Weiß","Black":"Schwarz",
                          "Gray":"Grau","Dark Gray":"Dunkelgrau","Blue":"Blau","Red":"Rot",
@@ -169,16 +169,24 @@ class Handler(BaseHTTPRequestHandler):
                 for ui,unit in enumerate(units if isinstance(units,list) else []):
                     if not isinstance(unit,dict): continue
                     for si,tray in enumerate(unit.get("tray") or []):
-                        if not isinstance(tray,dict) or tray.get("state")==9: continue
+                        if not isinstance(tray,dict): continue
+                        stats["slots_seen"]+=1
+                        if tray.get("state")==9: continue
+                        stats["occupied"]+=1
                         raw_uuid=str(tray.get("tray_uuid") or "").replace(":","").replace("-","").strip().upper()
                         tray_uuid=raw_uuid if raw_uuid and set(raw_uuid)!={"0"} else None
                         raw_rfid=str(tray.get("tag_uid") or "").replace(":","").replace("-","").strip().upper()
                         rfid_uid=raw_rfid if raw_rfid and set(raw_rfid)!={"0"} else None
+                        if tray_uuid: stats["valid_uuid"]+=1
+                        else: stats["missing_uuid"]+=1
                         # A real Bambu tray UUID is the physical spool identity. Do not let a
                         # reused/colliding RFID UID hide a different, not-yet-imported Bambu spool.
                         if tray_uuid:
-                            if tray_uuid in existing: continue
+                            if tray_uuid in existing:
+                                stats["skipped_existing_uuid"]+=1
+                                continue
                         elif rfid_uid and rfid_uid in existing_rfid:
+                            stats["skipped_existing_rfid"]+=1
                             continue
                         key=tray_uuid or f"{serial}:{unit.get('id',ui)}:{tray.get('id',si)}"
                         if key in seen: continue
@@ -187,7 +195,9 @@ class Handler(BaseHTTPRequestHandler):
                         name=color_names.get(raw_name,raw_name)
                         # A valid Bambu tray UUID is enough to offer the physical spool
                         # for import. AMS may omit the display/color name; user enters it.
-                        if not name and not tray_uuid: continue
+                        if not name and not tray_uuid:
+                            stats["missing_name"]+=1
+                            continue
                         if not name: name="Farbname noch einzutragen"
                         raw_color=str(tray.get("tray_color") or (tray.get("cols") or [""])[0] or "").strip()
                         color_hex=raw_color.lstrip("#")[:6].upper() if raw_color else ""
@@ -197,7 +207,7 @@ class Handler(BaseHTTPRequestHandler):
                           "series":str(tray.get("tray_sub_brands") or "").strip(),
                           "color_hex":color_hex,"profile_code":str(tray.get("tray_info_idx") or "").strip(),
                           "tray_uuid":tray_uuid,"rfid_uid":rfid_uid or ""})
-            self._send(200,{"status":"ok","candidates":candidates})
+            self._send(200,{"status":"ok","candidates":candidates,"scan_stats":stats})
             return
         if path == "/api/inventory/match":
             serial = parse_qs(urlparse(self.path).query).get("device_id", [""])[0]
