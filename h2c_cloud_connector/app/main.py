@@ -236,6 +236,10 @@ class Handler(BaseHTTPRequestHandler):
                     "bambu_profile_code":data.get("profile_code"),"bambu_tray_uuid":data.get("tray_uuid"),
                     "rfid_uid":data.get("rfid_uid")})
                 self._send(201,{"status":"ok","id":sid,"message":"Bambu-Spule wurde gespeichert."}); return
+            if path == "/api/inventory/profile-unmap":
+                code=str(data.get("profile_code") or "").strip()
+                changed=INVENTORY.unmap_profile_code(code)
+                self._send(200,{"status":"ok","message":"Profilzuordnung wurde aufgehoben.","changed":changed}); return
             if path == "/api/inventory/profile-map":
                 sid=int(data.get("spool_id",0))
                 INVENTORY.map_profile_code(sid,data.get("profile_code"))
