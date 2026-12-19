@@ -134,9 +134,10 @@ class InventoryStore:
         profile=str(data.get("bambu_profile_code","")).strip() or None
         if not name or not material:
             raise InventoryError("Bambu-Filamentname oder Material fehlt.")
-        if tray_uuid:
+        if tray_uuid or rfid_uid:
             with self.connect() as db:
-                existing=db.execute("SELECT id FROM spools WHERE bambu_tray_uuid=?",(tray_uuid,)).fetchone()
+                existing=db.execute("SELECT id FROM spools WHERE (? IS NOT NULL AND bambu_tray_uuid=?) OR (? IS NOT NULL AND rfid_uid=?)",
+                                    (tray_uuid,tray_uuid,rfid_uid,rfid_uid)).fetchone()
                 if existing:
                     raise InventoryError("Diese Bambu-Spule ist bereits im Filamentlager.")
         with self.connect() as db:
