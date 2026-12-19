@@ -159,27 +159,27 @@ function renderAms(container,amsData){
 async function loadInventoryMatches(id,container){
  container.querySelectorAll(".match-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel";
- const title=document.createElement("h3");title.textContent="H2C Filament Manager · Filament-Zuordnung";panel.appendChild(title);
- const status=document.createElement("p");status.textContent="Prüfe lokale Filamentdatenbank …";panel.appendChild(status);container.appendChild(panel);
+ const title=document.createElement("h3");title.textContent="Automatische Filamenterkennung";panel.appendChild(title);
+ const status=document.createElement("p");status.textContent="Gleiche Profilkennungen mit deinem Filamentlager ab …";panel.appendChild(status);container.appendChild(panel);
  try{
   const r=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));const j=await r.json();if(!r.ok)throw new Error(j.message||"Abgleich fehlgeschlagen");
-  status.textContent="Lokale Datenbank · "+(j.matches||[]).length+" AMS-Slots";
   const invResponse=await fetch("api/inventory");const invData=await invResponse.json();
+  status.textContent="AMS-Abgleich · "+(j.matches||[]).length+" Slots";
   (j.matches||[]).forEach(slot=>{
    const row=document.createElement("div");row.className="match-row";
    const p=document.createElement("p");p.textContent="AMS "+(Number(slot.ams_id)+1)+" · Slot "+(Number(slot.slot_id)+1);row.appendChild(p);
    const d=document.createElement("p");
    if(slot.status==="empty"){d.textContent="Leer / nicht belegt";d.className="match-warn"}
-   else if(slot.status==="matched"){d.textContent=(slot.match_method==="rfid"?"RFID erkannt":slot.match_method==="bambu_profile"?"Bambu-Profil erkannt":slot.match_method==="bambu_tray_uuid"?"Bambu-Spule erkannt":"Manuell zugeordnet")+": "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
-   else{d.textContent="Noch nicht zugeordnet · "+(slot.profile_code?"Profil "+slot.profile_code:"keine Filamentkennung");d.className="match-warn"}
+   else if(slot.status==="matched"){d.textContent="Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;d.className="match-ok"}
+   else{d.textContent="Profilkennung "+(slot.profile_code||"nicht verfügbar")+" ist noch keiner Spule zugeordnet.";d.className="match-warn"}
    row.appendChild(d);
-   if(slot.status!=="empty"){
-    const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.borderRadius="8px";select.style.background="#0d151e";select.style.color="white";
-    const blank=document.createElement("option");blank.value="";blank.textContent="Spule manuell zuordnen …";select.appendChild(blank);
-    (invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent="#"+spool.id+" · "+(spool.inventory_number||"BAMBU")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
-    const assign=document.createElement("button");assign.className="secondary";assign.textContent="Zuordnen";assign.style.marginTop="8px";
-    assign.onclick=async()=>{if(!select.value)return;try{await call("api/inventory/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:Number(select.value)});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message}};
-    row.append(select,assign);
+   if(slot.status!=="empty"&&slot.status!=="matched"&&slot.profile_code){
+    const select=document.createElement("select");select.style.marginTop="8px";select.style.width="100%";select.style.padding="10px";select.style.background="#0d0f10";select.style.color="white";
+    const blank=document.createElement("option");blank.value="";blank.textContent="Einmalig einer Spule zuordnen …";select.appendChild(blank);
+    (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||"—")+" · "+spool.manufacturer+" · "+spool.material;select.appendChild(option)});
+    const map=document.createElement("button");map.className="secondary";map.textContent="Profilkennung speichern";map.style.marginTop="8px";
+    map.onclick=async()=>{if(!select.value)return;map.disabled=true;try{await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});await loadInventoryMatches(id,container)}catch(e){status.textContent=e.message;map.disabled=false}};
+    row.append(select,map);
    }
    panel.appendChild(row);
   });
