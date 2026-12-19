@@ -197,21 +197,36 @@ class InventoryStore:
                 uid=normalize_uid(tray.get("tag_uid"))
                 tray_uuid=normalize_uid(tray.get("tray_uuid"))
                 code=str(tray.get("tray_info_idx") or "").strip()
-                item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"profile_code":code or None,"status":"unmatched","spool":None}
-                if tray.get("state")==9: item["status"]="empty"; result.append(item); continue
+                item={"ams_id":aid,"slot_id":sid,"tag_uid":uid,"tray_uuid":tray_uuid,
+                      "profile_code":code or None,"status":"unmatched","spool":None}
+                if tray.get("state")==9:
+                    item["status"]="empty"; result.append(item); continue
                 match=None
                 method=None
-                if not match and uid:
-                    hits=[s for s in spools if s.get("rfid_uid")==uid]
-                    if len(hits)==1: match=hits[0]; method="rfid"
-                if not match and tray_uuid:
+                # A physical Bambu tray UUID is the strongest identifier and must win.
+                if tray_uuid:
                     hits=[s for s in spools if s.get("bambu_tray_uuid")==tray_uuid]
-                    if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
-                    elif len(hits)>1: item["status"]="ambiguous"
-                if not match and code:
+                    if len(hits)==1:
+                        match=hits[0]; method="bambu_tray_uuid"
+                    elif len(hits)>1:
+                        item["status"]="ambiguous"
+                # RFID is the next-best physical identifier.
+                if not match and item["status"]!="ambiguous" and uid:
+                    hits=[s for s in spools if s.get("rfid_uid")==uid]
+                    if len(hits)==1:
+                        match=hits[0]; method="rfid"
+                    elif len(hits)>1:
+                        item["status"]="ambiguous"
+                # Profile codes describe filament types, not physical rolls.
+                # Never use them to guess a spool when a physical identifier exists
+                # but is not known to the inventory; this prevents false matches.
+                has_physical_id=bool(tray_uuid or uid)
+                if not match and item["status"]!="ambiguous" and code and not has_physical_id:
                     hits=[s for s in spools if s.get("bambu_profile_code")==code]
-                    if len(hits)==1: match=hits[0]; method="bambu_profile"
-                    elif len(hits)>1: item["status"]="ambiguous"
+                    if len(hits)==1:
+                        match=hits[0]; method="bambu_profile"
+                    elif len(hits)>1:
+                        item["status"]="ambiguous"
                 if match:
                     item["status"]="matched"; item["match_method"]=method
                     item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
