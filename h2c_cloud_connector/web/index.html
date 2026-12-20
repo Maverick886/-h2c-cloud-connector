@@ -177,7 +177,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2}
 }
 @media(max-width:360px){.cockpit-status .status-bars{display:none}.brand{font-size:.82rem}.slot-grid{gap:3px}.reel{height:62px}}
 
-</style></head>
+/* Screenshot layout refinements */
+section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809 70%),repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 4px);box-shadow:0 12px 30px #000d,inset 0 1px #ffffff0a}
+.nav button.active{background:linear-gradient(145deg,#bd111a,#390207 82%);box-shadow:inset 0 1px #ffffff52,0 0 17px #ff202b55,0 8px 18px #000c}
+.refresh-button{background:linear-gradient(100deg,#69060c,#ba101a 48%,#5a050b);border-color:#ff3842;box-shadow:inset 0 2px #ffffff32,0 0 18px #ff202b55,0 7px 16px #000d}
+.ams-head{justify-content:flex-start;gap:14px;background:linear-gradient(110deg,#16191b,#08090a);border-bottom-color:#462126}
+.ams-head .ams-meta{font-size:.76rem;letter-spacing:.015em;text-transform:uppercase}
+.ams-head:after{margin-left:auto}
+@media(max-width:600px){.ams-head{gap:7px}.ams-head h3{font-size:clamp(.8rem,4vw,.98rem)}.ams-head .ams-meta{font-size:clamp(.48rem,2.1vw,.62rem)}}</style></head>
 <body><main>
 <header class="cockpit-header">
  <div class="cockpit-topline"><span class="menu-mark" aria-hidden="true">☰</span><span class="brand">H2C <em>FILAMENTVERWALTUNG</em></span><span class="pill" id="topState">Verbindung wird geprüft</span></div>
@@ -257,10 +264,10 @@ function renderAms(container,amsData){
   const title=document.createElement("strong");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
   const meta=document.createElement("span");meta.className="ams-meta";
   const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
-  meta.textContent=occupied+" belegte Fächer · ausblenden";
+  meta.textContent=occupied+" belegte Fächer";
   head.append(title,meta);
   const content=document.createElement("div");content.className="ams-content";content.hidden=false;
-  head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer · "+(content.hidden?"antippen":"ausblenden")};
+  head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer"};
   card.append(head,content);
   const grid=document.createElement("div");grid.className="slot-grid";
   (Array.isArray(unit.tray)?unit.tray:[]).forEach((tray,slotIndex)=>{
