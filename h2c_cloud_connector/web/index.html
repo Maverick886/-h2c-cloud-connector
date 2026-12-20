@@ -18,7 +18,7 @@ main{width:min(100%,1024px);margin:0 auto;padding:0 16px 48px}
 .brand em{color:var(--red);font-style:italic}
 .eyebrow{font-size:.68rem;color:var(--red);font-weight:900;letter-spacing:.18em;text-transform:uppercase}
 .cockpit-topline .eyebrow{display:none}
-.cockpit-topline .pill{margin-left:auto;max-width:130px;text-align:center}
+.cockpit-topline .pill{display:none}
 .pill{display:inline-block;padding:7px 10px;border:1px solid #6a3b40;background:#151719;color:#cbd0d2;font-size:.72rem;letter-spacing:.04em}
 .pill.online{border-color:#237b3b;color:#60f078;background:#0d2112}
 .car-nose{height:190px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#7d0b13aa,transparent 52%),linear-gradient(180deg,#070809,#181a1c 48%,#030405);border-bottom:1px solid #66141b}
@@ -78,9 +78,10 @@ input,select,textarea{width:100%;padding:13px;color:#f2f5f5;background:#0b0e0f;b
 .ams-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 20px}
 .ams-unit{margin:0;min-width:0;padding:14px;border-color:#ff303a;box-shadow:inset 0 0 0 1px #ff303a22,0 0 18px #ff202a24,0 12px 24px #000b}
 .ams-unit{position:relative;overflow:hidden;border-width:2px;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);background:repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 5px),linear-gradient(145deg,#1c2022,#080a0b 68%);box-shadow:inset 0 0 18px #ff202b12,0 0 19px #ff202b30,0 12px 24px #000b}
-.ams-head{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;background:linear-gradient(110deg,#24282b,#101214);border:0;border-bottom:1px solid #6c383d;color:#fff;text-align:left;clip-path:none}
+.ams-head{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:3px;width:100%;margin:0;padding:10px 12px;background:linear-gradient(110deg,#24282b,#101214);border:0;border-bottom:1px solid #6c383d;color:#fff;text-align:left;clip-path:none}
 .ams-head h3{margin:0}.ams-toggle{cursor:pointer}.ams-meta{font-size:.78rem;color:#b8bec1}.ams-content{padding-top:14px}.ams-content[hidden]{display:none}
-.ams-head:after{content:"›";color:var(--red);font-size:2.2rem;line-height:.7}
+.ams-head:after{content:"›";grid-column:2;grid-row:1 / span 2;color:var(--red);font-size:2.2rem;line-height:.7}
+.ams-head .ams-meta{grid-column:1;grid-row:2}
 .ams-head h3{font-style:italic;font-size:1.55rem}
 .slot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .slot{min-width:0;padding:9px 6px;border-color:#62676a;text-align:center}
@@ -103,10 +104,12 @@ input,select,textarea{width:100%;padding:13px;color:#f2f5f5;background:#0b0e0f;b
 .match-state{font-size:.64rem;font-weight:900;letter-spacing:.1em;padding:5px 8px;background:#30383d;color:#d0d7db;white-space:nowrap}
 .match-slot-detail{margin:8px 0 0;font-size:.85rem;line-height:1.45;color:#c5ced4;overflow-wrap:anywhere}
 .match-slot.is-matched{border-left-color:var(--green)}.match-slot.is-unmatched{border-left-color:var(--amber);background:#1b1913}.match-slot.is-empty{opacity:.68}
+.task-list{display:grid;gap:8px}.task-entry{padding:10px;border:1px solid #394044;background:#0b0e10}.task-entry strong{display:block;color:#f1f3f4}.task-entry p{margin:5px 0 0;font-size:.8rem;overflow-wrap:anywhere}
 .print-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .metric{min-width:0;padding:13px}.metric strong{display:block;margin-top:5px;font-size:1.2rem;color:#fff}
 .metric{border-color:#52585b;background:linear-gradient(145deg,#202426,#090b0c 78%);box-shadow:inset 0 1px #ffffff1c,0 7px 18px #0009}
 .print-card{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.print-heading{display:none}
 .metric{min-height:94px;display:flex;flex-direction:column;justify-content:center;padding:12px 14px}
 .metric[data-kind="temperature"] strong{color:var(--red)}
 .metric[data-kind="status"] strong{color:var(--green)}
@@ -132,7 +135,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2}
  .cockpit-topline{min-height:66px;padding:8px 12px;gap:8px}
  .menu-mark{width:34px;font-size:32px}
  .brand{font-size:clamp(.86rem,4.2vw,1.18rem);letter-spacing:-.05em}
- .cockpit-topline .pill{font-size:.62rem;padding:6px}
  .car-nose{height:170px}
  .cockpit-status{gap:9px;padding:10px 9px;min-height:70px}
  .cockpit-status span{font-size:.8rem;gap:6px}
@@ -265,7 +267,7 @@ function renderAms(container,amsData){
   const meta=document.createElement("span");meta.className="ams-meta";
   const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
   meta.textContent=occupied+" belegte Fächer";
-  head.append(title,meta);
+  const label=document.createElement("span");label.className="ams-label";label.append(title);head.append(label,meta);
   const content=document.createElement("div");content.className="ams-content";content.hidden=false;
   head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer"};
   card.append(head,content);
@@ -360,6 +362,35 @@ async function loadInventoryMatches(id,container){
   groups.forEach(data=>{data.count.textContent=data.ok+" erkannt · "+data.warn+" offen"+(data.empty?" · "+data.empty+" leer":"")});
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
+async function loadRecentTasks(id,container){
+ container.querySelectorAll(".match-panel.task-panel").forEach(old=>old.remove());
+ const panel=document.createElement("div");panel.className="match-panel task-panel";
+ const title=document.createElement("h3");title.textContent="Letzte Druckzuordnungen";panel.appendChild(title);
+ const note=document.createElement("p");note.textContent="Bambu-Cloud-Aufträge zum Abgleich von AMS-Fach und Filamentmenge. Mengen sind Slicer-Schätzungen; Roger zieht hier nichts vom Lager ab.";panel.appendChild(note);
+ const list=document.createElement("div");list.className="task-list";panel.appendChild(list);container.appendChild(panel);
+ try{
+  const response=await fetch("api/print/tasks?device_id="+encodeURIComponent(id));const data=await response.json();
+  if(!response.ok)throw new Error(data.message||"Druckhistorie nicht verfügbar");
+  const tasks=Array.isArray(data.tasks)?data.tasks.slice(0,5):[];
+  if(!tasks.length){const empty=document.createElement("p");empty.textContent="Keine Cloud-Aufträge gefunden.";list.appendChild(empty);return}
+  tasks.forEach(task=>{
+   const entry=document.createElement("div");entry.className="task-entry";
+   const heading=document.createElement("strong");heading.textContent=String(task.title||"Druckauftrag");entry.appendChild(heading);
+   const meta=document.createElement("p");meta.textContent="Status: "+String(task.status??"unbekannt")+(task.endTime||task.end_time?" · beendet: "+String(task.endTime||task.end_time):"");entry.appendChild(meta);
+   const mapping=task.amsDetailMapping;
+   const detail=document.createElement("p");
+   if(Array.isArray(mapping)&&mapping.length){
+    detail.textContent=mapping.map(item=>{
+     if(!item||typeof item!=="object")return String(item);
+     const ams=Number(item.amsId);const slot=Number(item.slotId);
+     const place=(Number.isFinite(ams)?"AMS "+(ams+1):"AMS ?")+" / "+(Number.isFinite(slot)?"Fach "+(slot+1):"Fach ?");
+     return place+" · "+String(item.weight??"?")+" g";
+    }).join("; ");
+   }else detail.textContent="Keine AMS-Fachmengen im Auftrag enthalten.";
+   entry.appendChild(detail);list.appendChild(entry);
+  });
+ }catch(error){const message=document.createElement("p");message.className="match-warn";message.textContent=error.message;list.appendChild(message)}
+}
 async function runDiagnostics(){
  const out=document.getElementById("diagnostics");out.textContent="Diagnose wird erstellt …";
  try{const r=await fetch("api/diagnostics");const j=await r.json();lastDiagnostics=JSON.stringify(j,null,2);out.textContent=lastDiagnostics;document.getElementById("copyDiag").hidden=false}
@@ -388,13 +419,15 @@ async function loadStatus(id){
  
   if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
   renderAms(out,t.ams||{});
-  await loadInventoryMatches(id,out);
   const print=document.createElement("div");print.className="ams-unit";
-  const h=document.createElement("h3");h.textContent="Druckerstatus";print.appendChild(h);
+  const h=document.createElement("h3");h.className="print-heading";h.textContent="Druckerstatus";print.appendChild(h);
   const metrics=document.createElement("div");metrics.className="print-card";
   const fields=[["Düsentemp.",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":"—","temperature"],["Betttemp.",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":"—","temperature"],["Status",t.print?.gcode_state||"—","status"]];
   fields.forEach(([label,value,kind])=>{const m=document.createElement("div");m.className="metric";m.dataset.kind=kind;const l=document.createElement("span");l.className="ams-meta";l.textContent=label;const v=document.createElement("strong");v.textContent=value;m.append(l,v);metrics.appendChild(m)});
-  print.appendChild(metrics);out.appendChild(print);document.getElementById("topState").textContent="H2C + AMS verbunden";
+  print.appendChild(metrics);out.appendChild(print);
+  await loadInventoryMatches(id,out);
+  await loadRecentTasks(id,out);
+  document.getElementById("topState").textContent="H2C + AMS verbunden";
  }catch(e){out.textContent=e.message}
 }
 authStatus();loadInventory();
