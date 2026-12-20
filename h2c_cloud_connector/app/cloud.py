@@ -160,3 +160,37 @@ class BambuCloudClient:
                 "print_status": status,
             })
         return normalized
+
+    def get_recent_tasks(self, device_id: str, limit: int = 20) -> list[dict[str, Any]]:
+        """Return recent Bambu Cloud print tasks for one bound printer.
+
+        Task usage values are slicer estimates. Callers must never treat an
+        incomplete task as actual consumed filament.
+        """
+        if not self.access_token:
+            raise BambuCloudError("Bambu Cloud access token is not configured.")
+        serial = str(device_id or "").strip()
+        if not serial or len(serial) > 64:
+            raise BambuCloudError("A valid printer ID is required.")
+        try:
+            response = self.session.get(
+                f"{self.base_url}/v1/user-service/my/tasks",
+                params={"deviceId": serial, "limit": max(1, min(int(limit), 50))},
+                timeout=20,
+            )
+        except requests.RequestException as exc:
+            LOGGER.warning("Bambu Cloud print history lookup failed (%s).", type(exc).__name__)
+            raise BambuCloudError("Could not retrieve Bambu Cloud print history.") from exc
+        if response.status_code in (401, 403):
+            raise BambuCloudError("Bambu Cloud rejected the access token; please sign in again.")
+        if not response.ok:
+            raise BambuCloudError(f"Bambu Cloud print history returned HTTP {response.status_code}.")
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise BambuCloudError("Bambu Cloud print history returned invalid JSON.") from exc
+        hits = data.get("hits", []) if isinstance(data, dict) else []
+        if not isinstance(hits, list):
+            raise BambuCloudError("Bambu Cloud print history has an unexpected format.")
+        return [task for task in hits if isinstance(task, dict)]
+
