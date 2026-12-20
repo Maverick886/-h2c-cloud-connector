@@ -1,5 +1,5 @@
 name: H2C Filamentverwaltung
-version: 1.7.8
+version: 1.7.9
 slug: h2c_cloud_connector
 description: Eigenständige Filamentverwaltung für Bambu H2C und zwei AMS 2 Pro.
 url: https://github.com/Maverick886/-h2c-cloud-connector
@@ -25,3 +25,4 @@ schema:
   log_level: list(trace|debug|info|warning|error)
   bambu_access_token: password?
   bambu_region: list(global|china)
+
