@@ -24,6 +24,7 @@ BAMBU_COLOR_LOOKUP = {(x.get("profile","").upper(), x.get("color_code","").upper
 BAMBU_RFID_CATALOG = load_rfid_catalog()
 
 LEVEL = os.getenv("LOG_LEVEL", "info").upper()
+APP_VERSION = os.getenv("APP_VERSION", "unknown")
 logging.basicConfig(level=getattr(logging, LEVEL, logging.INFO),
                     format="%(asctime)s %(levelname)s %(message)s")
 LOGGER = logging.getLogger("h2c_cloud_connector")
@@ -135,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.7.7","region":REGION,
+            result = {"service":"H2C Filament Manager","version":APP_VERSION,"region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
@@ -175,9 +176,32 @@ class Handler(BaseHTTPRequestHandler):
                              for i,unit in enumerate(units) if isinstance(unit,dict)],
                     "ams_slot_details":slot_details,
                     "print_fields":sorted(print_data.keys()) if isinstance(print_data,dict) else [],
-                    "print_snapshot":print_data if isinstance(print_data,dict) else {},
+                    "print_snapshot":{key:print_data[key] for key in (
+                        "gcode_state","mc_percent","percent","task_id","subtask_id","job_id",
+                        "mapping","ams_mapping","ams_mapping2","vir_slot","ams"
+                    ) if key in print_data} if isinstance(print_data,dict) else {},
                 })
             self._send(200,result)
+            return
+        if path == "/api/print/tasks":
+            token = load_token()
+            if not token:
+                self._send(503, {"status":"not_configured","message":"Bitte zuerst Bambu Cloud verbinden."})
+                return
+            query = parse_qs(urlparse(self.path).query)
+            serial = (query.get("device_id") or [""])[0].strip()
+            try:
+                tasks = BambuCloudClient(token, REGION).get_recent_tasks(serial, 20)
+                # Expose only fields needed to compare completed jobs with AMS slots.
+                safe_tasks = []
+                for task in tasks:
+                    safe_tasks.append({key:task.get(key) for key in (
+                        "title","status","startTime","endTime","start_time","end_time",
+                        "job_id","task_id","subtask_id","amsDetailMapping"
+                    ) if key in task})
+                self._send(200,{"status":"ok","tasks":safe_tasks})
+            except BambuCloudError as exc:
+                self._send(502,{"status":"error","message":str(exc)})
             return
         if path == "/api/status":
             token = load_token()
@@ -424,3 +448,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
