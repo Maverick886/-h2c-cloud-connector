@@ -135,16 +135,48 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
             return
         if path == "/api/diagnostics":
-            result = {"service":"H2C Filament Manager","version":"1.7.0","region":REGION,
+            result = {"service":"H2C Filament Manager","version":"1.7.7","region":REGION,
                       "cloud_token_configured":bool(load_token()),"inventory":"local_sqlite",
                       "inventory_filaments":len(INVENTORY.filaments()),"inventory_spools":len(INVENTORY.spools()),
                       "telemetry_devices":[]}
             for serial, client in list(TELEMETRY.items()):
-                snap=client.snapshot(); ams=snap.get("ams") or {}; units=ams.get("ams",[]) if isinstance(ams,dict) else []
-                result["telemetry_devices"].append({"device_id_suffix":serial[-4:],"mqtt_connected":bool(snap.get("connected")),
-                    "last_message":snap.get("last_message"),"ams_count":len(units),
+                snap=client.snapshot()
+                ams=snap.get("ams") or {}
+                units=ams.get("ams",[]) if isinstance(ams,dict) else []
+                print_data=snap.get("print") or {}
+                # Include printer-reported print telemetry for diagnosis, but never
+                # expose MQTT credentials, account identifiers, or the full raw state.
+                slot_details=[]
+                for i,unit in enumerate(units):
+                    if not isinstance(unit,dict):
+                        continue
+                    for j,tray in enumerate(unit.get("tray") or []):
+                        if not isinstance(tray,dict):
+                            continue
+                        slot_details.append({
+                            "ams_id":str(unit.get("id",i)),
+                            "slot_id":str(tray.get("id",j)),
+                            "state":tray.get("state"),
+                            "tray_type":tray.get("tray_type"),
+                            "tray_id_name":tray.get("tray_id_name"),
+                            "tray_sub_brands":tray.get("tray_sub_brands"),
+                            "tray_info_idx":tray.get("tray_info_idx"),
+                            "tray_weight":tray.get("tray_weight"),
+                            "remain":tray.get("remain"),
+                            "tray_uuid_present":bool(tray.get("tray_uuid")),
+                            "tag_uid_present":bool(tray.get("tag_uid")),
+                        })
+                result["telemetry_devices"].append({
+                    "device_id_suffix":serial[-4:],
+                    "mqtt_connected":bool(snap.get("connected")),
+                    "last_message":snap.get("last_message"),
+                    "ams_count":len(units),
                     "slots":[{"ams_id":str(unit.get("id",i)),"slot_ids":[str(t.get("id",j)) for j,t in enumerate(unit.get("tray") or []) if isinstance(t,dict)]}
-                             for i,unit in enumerate(units) if isinstance(unit,dict)]})
+                             for i,unit in enumerate(units) if isinstance(unit,dict)],
+                    "ams_slot_details":slot_details,
+                    "print_fields":sorted(print_data.keys()) if isinstance(print_data,dict) else [],
+                    "print_snapshot":print_data if isinstance(print_data,dict) else {},
+                })
             self._send(200,result)
             return
         if path == "/api/status":
