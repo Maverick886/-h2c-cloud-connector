@@ -368,6 +368,36 @@ async function loadInventoryMatches(id,container){
   groups.forEach(data=>{data.count.textContent=data.ok+" erkannt · "+data.warn+" offen"+(data.empty?" · "+data.empty+" leer":"")});
  }catch(e){status.textContent=e.message;status.className="match-warn"}
 }
+function renderActiveMapping(id,telemetry,container){
+ const state=String(telemetry?.print?.gcode_state||"").toUpperCase();
+ const raw=telemetry?.print?.mapping;
+ if(!["RUNNING","PAUSE","PREPARE"].includes(state)||!Array.isArray(raw)||!raw.length)return;
+ const panel=document.createElement("div");panel.className="match-panel task-panel";
+ const title=document.createElement("h3");title.textContent="Aktive Filamentzuordnung";panel.appendChild(title);
+ const note=document.createElement("p");note.textContent="Live-Zuordnung des Druckauftrags zu den AMS-Fächern. Die Links-/Rechtsdüse wird hier nicht aus der Fachreihenfolge abgeleitet.";panel.appendChild(note);
+ const units=Array.isArray(telemetry?.ams?.ams)?telemetry.ams.ams:[];
+ const entries=raw.map((value,index)=>{
+  const encoded=Number(value);
+  let source="Zuordnung nicht lesbar";
+  if(Number.isInteger(encoded)&&encoded>=0&&encoded<65535){
+   const amsId=encoded>>8,slotId=encoded&255;
+   if(amsId>=0&&amsId<=3&&slotId<=3){
+    const ams=units.find(unit=>Number(unit?.id)===amsId);
+    const tray=Array.isArray(ams?.tray)?ams.tray.find(item=>Number(item?.id)===slotId):null;
+    const material=String(tray?.tray_type||"").trim();
+    const name=String(tray?.tray_sub_brands||tray?.tray_id_name||"").trim();
+    source="AMS "+(amsId+1)+" / Fach "+(slotId+1)+(name?" · "+name:"")+(material?" · "+material:"");
+   }else if(amsId>=128&&amsId<=135&&slotId===0){
+    source="AMS HT "+(amsId-127);
+   }else if((amsId===254||amsId===255)&&slotId<255){
+    source="Externe Zuführung";
+   }
+  }
+  return "Filament "+(index+1)+" → "+source;
+ });
+ entries.forEach(text=>{const row=document.createElement("p");row.className="match-slot-detail";row.textContent=text;panel.appendChild(row)});
+ container.appendChild(panel);
+}
 async function loadRecentTasks(id,container){
  container.querySelectorAll(".match-panel.task-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel task-panel";
@@ -434,6 +464,7 @@ async function loadStatus(id){
   let fascia=document.querySelector(".cockpit-footer");if(!fascia){fascia=document.createElement("div");fascia.className="cockpit-footer";fascia.setAttribute("aria-hidden","true")}print.after(fascia);
   await loadInventoryMatches(id,out);
   await loadRecentTasks(id,out);
+  renderActiveMapping(id,t,out);
   document.getElementById("topState").textContent="H2C + AMS verbunden";
  }catch(e){out.textContent=e.message}
 }
