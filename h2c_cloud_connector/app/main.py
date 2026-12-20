@@ -111,6 +111,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == "/cockpit-car.jpg":
+            try:
+                image = (Path(__file__).parent / "web" / "cockpit-car.jpg").read_bytes()
+                self._send(200, image, "image/jpeg")
+            except OSError:
+                self._send(404, {"status":"not_found"})
+            return
         if path in ("/", "/index.html"):
             try:
                 page = (Path(__file__).parent / "web" / "index.html").read_bytes()

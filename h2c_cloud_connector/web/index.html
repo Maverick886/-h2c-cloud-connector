@@ -186,7 +186,9 @@ section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809
 .ams-head{justify-content:flex-start;gap:14px;background:linear-gradient(110deg,#16191b,#08090a);border-bottom-color:#462126}
 .ams-head .ams-meta{font-size:.76rem;letter-spacing:.015em;text-transform:uppercase}
 .ams-head:after{margin-left:auto}
-@media(max-width:600px){.ams-head{gap:7px}.ams-head h3{font-size:clamp(.8rem,4vw,.98rem)}.ams-head .ams-meta{font-size:clamp(.48rem,2.1vw,.62rem)}}</style></head>
+@media(max-width:600px){.ams-head{gap:7px}.ams-head h3{font-size:clamp(.8rem,4vw,.98rem)}.ams-head .ams-meta{font-size:clamp(.48rem,2.1vw,.62rem)}}.car-nose{background:linear-gradient(180deg,#05060728,#05060744),url("cockpit-car.jpg") center/cover no-repeat}
+.car-nose svg{display:none}
+</style></head>
 <body><main>
 <header class="cockpit-header">
  <div class="cockpit-topline"><span class="menu-mark" aria-hidden="true">☰</span><span class="brand">H2C <em>FILAMENTVERWALTUNG</em></span><span class="pill" id="topState">Verbindung wird geprüft</span></div>
@@ -376,7 +378,7 @@ async function loadRecentTasks(id,container){
   tasks.forEach(task=>{
    const entry=document.createElement("div");entry.className="task-entry";
    const heading=document.createElement("strong");heading.textContent=String(task.title||"Druckauftrag");entry.appendChild(heading);
-   const meta=document.createElement("p");meta.textContent="Status: "+String(task.status??"unbekannt")+(task.endTime||task.end_time?" · beendet: "+String(task.endTime||task.end_time):"");entry.appendChild(meta);
+   const meta=document.createElement("p");meta.textContent="Status: "+({2:"Fertig",3:"Abbruch / Fehler"}[Number(task.status)]||("Code "+String(task.status??"unbekannt")))+(task.endTime||task.end_time?" · beendet: "+String(task.endTime||task.end_time):"");entry.appendChild(meta);
    const mapping=task.amsDetailMapping;
    const detail=document.createElement("p");
    if(Array.isArray(mapping)&&mapping.length){
