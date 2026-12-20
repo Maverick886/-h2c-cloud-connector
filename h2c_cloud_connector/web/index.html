@@ -188,6 +188,10 @@ section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809
 .ams-head:after{margin-left:auto}
 @media(max-width:600px){.ams-head{gap:7px}.ams-head h3{font-size:clamp(.8rem,4vw,.98rem)}.ams-head .ams-meta{font-size:clamp(.48rem,2.1vw,.62rem)}}.car-nose{background:linear-gradient(180deg,#05060728,#05060744),url("cockpit-car.jpg") center/cover no-repeat}
 .car-nose svg{display:none}
+.printer-metrics{margin:14px 0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+.printer-metrics:before{display:none}
+.printer-metrics .metric{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.printer-metrics+.cockpit-footer{margin:14px -20px 16px}
 </style></head>
 <body><main>
 <header class="cockpit-header">
@@ -421,12 +425,13 @@ async function loadStatus(id){
  
   if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
   renderAms(out,t.ams||{});
-  const print=document.createElement("div");print.className="ams-unit";
+  const print=document.createElement("div");print.className="printer-metrics";
   const h=document.createElement("h3");h.className="print-heading";h.textContent="Druckerstatus";print.appendChild(h);
   const metrics=document.createElement("div");metrics.className="print-card";
   const fields=[["Düsentemp.",t.print?.nozzle_temper!==undefined?t.print.nozzle_temper+" °C":"—","temperature"],["Betttemp.",t.print?.bed_temper!==undefined?t.print.bed_temper+" °C":"—","temperature"],["Status",t.print?.gcode_state||"—","status"]];
   fields.forEach(([label,value,kind])=>{const m=document.createElement("div");m.className="metric";m.dataset.kind=kind;const l=document.createElement("span");l.className="ams-meta";l.textContent=label;const v=document.createElement("strong");v.textContent=value;m.append(l,v);metrics.appendChild(m)});
   print.appendChild(metrics);out.appendChild(print);
+  let fascia=document.querySelector(".cockpit-footer");if(!fascia){fascia=document.createElement("div");fascia.className="cockpit-footer";fascia.setAttribute("aria-hidden","true")}print.after(fascia);
   await loadInventoryMatches(id,out);
   await loadRecentTasks(id,out);
   document.getElementById("topState").textContent="H2C + AMS verbunden";
