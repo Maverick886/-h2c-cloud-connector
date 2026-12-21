@@ -266,6 +266,25 @@ section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809
 .inventory-weight{display:block;margin-top:6px;color:#aeb8bd;font-size:.78rem;font-weight:500;line-height:1.35;letter-spacing:0}
 .spool-weight{margin-top:5px!important;color:#d9c39e!important;font-weight:700}
 
+
+.ams-status-legend{font-size:.72rem;letter-spacing:.04em;margin:0 0 12px;color:#aeb8bd}
+.legend-green{color:#42e34f;font-weight:900}.legend-yellow{color:#ffc45f;font-weight:900}
+.ams-slot{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0;margin:0;padding:7px 3px;clip-path:none;border:1px solid #485257;background:linear-gradient(145deg,#191d1f,#080a0b);text-transform:none;letter-spacing:0;box-shadow:none}
+.ams-slot .reel{display:block;width:100%;height:64px;max-width:64px;flex:none;margin:0 auto 4px}
+.ams-slot-name{font-size:.67rem;color:#d9dfe1;font-weight:800}
+.ams-slot-status{font-size:.58rem;font-weight:950;letter-spacing:.06em}
+.ams-slot-filament{font-size:.6rem;line-height:1.25;overflow-wrap:anywhere;text-align:center;color:#c5ced4}
+.ams-slot-weight{font-size:.68rem;font-weight:900;color:#f1d5a5}
+.ams-slot.slot-matched{border-color:#238c39;box-shadow:inset 0 0 0 1px #42e34f33}
+.ams-slot.slot-matched .ams-slot-name,.ams-slot.slot-matched .ams-slot-status,.ams-slot.slot-matched .ams-slot-filament{color:#42e34f}
+.ams-slot.slot-unmatched{border-color:#a47a2e;background:#1b1913}
+.ams-slot.slot-unmatched .ams-slot-name,.ams-slot.slot-unmatched .ams-slot-status{color:#ffc45f}
+.ams-slot.slot-empty{opacity:.55}
+.assignment-editor{padding:12px;margin-top:12px;border:1px solid #8e6d32;background:#19170f}
+.assignment-editor p{margin:0 0 8px;font-size:.82rem}
+.assignment-editor button{margin-top:8px}
+@media(max-width:600px){.ams-slot{padding:6px 2px}.ams-slot .reel{height:55px;max-width:54px}.ams-slot-filament{font-size:.53rem}.ams-slot-weight{font-size:.62rem}}
+
 </style></head>
 <body><main>
 <header class="cockpit-header">
@@ -343,11 +362,13 @@ function colorCss(value){
 function trayColor(tray){
  return colorCss(tray?.tray_color??tray?.cols?.[0]??tray?.color_hex??tray?.color??tray?.color_code);
 }
-function renderAms(container,amsData){
+function renderAms(container,amsData,matches=[],inventoryItems=[],deviceId=""){
  container.replaceChildren();
  const units=Array.isArray(amsData?.ams)?amsData.ams:(Array.isArray(amsData)?amsData:[]);
  if(!units.length){const p=document.createElement("p");p.textContent="Noch keine AMS-Einheiten im Cloud-Bericht enthalten.";container.appendChild(p);return}
- const heading=document.createElement("h2");heading.textContent="AMS-Übersicht";container.appendChild(heading);
+ const matchMap=new Map((matches||[]).map(m=>[String(m.ams_id)+":"+String(m.slot_id),m]));
+ const heading=document.createElement("h2");heading.textContent="AMS-Übersicht · Filamentstatus";container.appendChild(heading);
+ const legend=document.createElement("p");legend.className="ams-status-legend";legend.innerHTML='<span class="legend-green">GRÜN · ERKANNT</span> &nbsp; <span class="legend-yellow">GELB · ZUORDNUNG NÖTIG</span>';container.appendChild(legend);
  const unitsGrid=document.createElement("div");unitsGrid.className="ams-grid";container.appendChild(unitsGrid);
  units.forEach((unit,index)=>{
   const card=document.createElement("div");card.className="ams-unit";
@@ -360,26 +381,75 @@ function renderAms(container,amsData){
   const grid=document.createElement("div");grid.className="slot-grid";
   const details=document.createElement("div");details.className="ams-detail";details.hidden=true;
   trays.forEach((tray,slotIndex)=>{
-   const slot=document.createElement("div");slot.className="slot";
-   const top=document.createElement("div");top.className="slot-top";
+   const aid=String(unit.id??index),sid=String(tray.id??slotIndex);
+   const match=matchMap.get(aid+":"+sid);
+   const matched=match?.status==="matched";
+   const empty=tray.state===9;
+   const slot=document.createElement("button");slot.type="button";slot.className="slot ams-slot";
+   slot.classList.add(empty?"slot-empty":matched?"slot-matched":"slot-unmatched");
+   slot.setAttribute("aria-label","AMS "+(Number(aid)+1)+" Fach "+(Number(sid)+1)+(matched?" erkannt":empty?" leer":" Zuordnung erforderlich"));
    const color=trayColor(tray);
-   const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=color;
-   const name=document.createElement("span");name.textContent="Fach "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
-   top.append(swatch,name);slot.appendChild(top);
-   const reel=document.createElement("div");reel.className="reel";reel.style.setProperty("--filament",color);reel.setAttribute("aria-label","Lamborghini-Felge in Filamentfarbe");slot.appendChild(reel);
-   const add=(label,value)=>{if(value===undefined||value===null||String(value).trim()===""||String(value)==="0")return;const p=document.createElement("p");p.className="muted";p.textContent=label+": "+String(value);slot.appendChild(p)};
-   add("Filamentname",tray.tray_id_name);add("Marke / Serie",tray.tray_sub_brands);add("Material",tray.tray_type);add("Profil",tray.ctype);add("Filamentkennung",tray.tray_info_idx);add("Bambu-Spulenkennung",tray.tray_uuid);
-   if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0")add("Spulengewicht",tray.tray_weight+" g");
-   if(tray.remain!==undefined&&Number(tray.remain)>=0)add("Rest",tray.remain+"%");
-   add("Status",tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—")));
+   const reel=document.createElement("span");reel.className="reel";reel.style.setProperty("--filament",color);
+   const name=document.createElement("span");name.className="ams-slot-name";name.textContent="Fach "+(Number(sid)+1);
+   const status=document.createElement("span");status.className="ams-slot-status";
+   status.textContent=empty?"LEER":matched?"ERKANNT":"ZUORDNEN";
+   const filament=document.createElement("span");filament.className="ams-slot-filament";
+   if(matched){
+    const spool=match.spool||{};
+    filament.textContent=spool.is_bambu?(spool.color_name||spool.name||"Bambu-Spule")+" · "+(spool.material||tray.tray_type||""):(spool.manufacturer||"")+" "+(spool.inventory_number||"")+" · "+(spool.material||tray.tray_type||"");
+   }else{
+    filament.textContent=[tray.tray_sub_brands,tray.tray_id_name,tray.tray_type].filter(Boolean).join(" · ")|| (empty?"Nicht belegt":"Keine eindeutige Spulenzuordnung");
+   }
+   slot.append(reel,name,status,filament);
+   if(matched&&!empty){
+    const spool=match.spool||{};
+    let grams=Number(spool.remaining_weight);
+    if(spool.is_bambu){
+     const initial=Number(tray.tray_weight);
+     const percent=Number(tray.remain);
+     if(initial>0&&percent>=0)grams=initial*percent/100;
+    }
+    const weight=document.createElement("span");weight.className="ams-slot-weight";
+    weight.textContent=Number.isFinite(grams)&&grams>=0?Math.round(grams)+" g":"Restmenge unbekannt";
+    slot.appendChild(weight);
+   }
+   if(!empty&&!matched){
+    slot.addEventListener("click",()=>{
+     details.hidden=false;head.setAttribute("aria-expanded","true");head.classList.add("is-open");
+     details.querySelectorAll(".assignment-editor").forEach(old=>old.remove());
+     const editor=document.createElement("div");editor.className="assignment-editor";
+     const prompt=document.createElement("p");prompt.textContent="Diese Spule passt noch nicht eindeutig. Bitte die richtige Spule auswählen:";
+     const select=document.createElement("select");select.className="assignment-select";
+     const blank=document.createElement("option");blank.value="";blank.textContent="Spule auswählen …";select.appendChild(blank);
+     inventoryItems.forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||spool.color_name||spool.name||"—")+" · "+(spool.manufacturer||"")+" · "+(spool.material||"");select.appendChild(option)});
+     const save=document.createElement("button");save.type="button";save.className="secondary";save.textContent="AMS-Fach fest zuordnen";
+     const feedback=document.createElement("p");feedback.className="match-slot-detail";
+     save.addEventListener("click",async(event)=>{
+      event.preventDefault();event.stopPropagation();
+      if(!select.value){feedback.textContent="Bitte zuerst eine Spule auswählen.";return}
+      save.disabled=true;save.textContent="Speichert …";
+      try{
+       const result=await call("api/inventory/assign",{device_id:deviceId,ams_id:aid,slot_id:sid,spool_id:Number(select.value)});
+       feedback.textContent=result.message||"Zuordnung gespeichert.";
+       await loadStatus(deviceId);
+      }catch(error){feedback.textContent="Speichern fehlgeschlagen: "+error.message;save.disabled=false;save.textContent="Erneut versuchen"}
+     });
+     editor.append(prompt,select,save,feedback);details.appendChild(editor);
+     editor.scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+   }
    grid.appendChild(slot);
   });
   card.append(grid,details);
   head.onclick=()=>{
-   const open=!details.hidden;details.hidden=open;head.setAttribute("aria-expanded",String(!open));head.classList.toggle("is-open",!open);details.replaceChildren();
-   if(!open){
-    trays.forEach((tray,slotIndex)=>{const row=document.createElement("div");row.className="ams-detail-row";const strong=document.createElement("strong");strong.textContent="Fach "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);const text=document.createElement("span");text.textContent=[tray.tray_id_name,tray.tray_sub_brands,tray.tray_type].filter(Boolean).join(" · ")||(tray.state===9?"Leer":"Keine Filamentdaten");row.append(strong,text);details.appendChild(row)});
-    if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";details.appendChild(dry)}
+   const open=!details.hidden;details.hidden=open;head.setAttribute("aria-expanded",String(!open));head.classList.toggle("is-open",!open);
+   if(!open&&!details.children.length){
+    trays.forEach((tray,slotIndex)=>{
+     const row=document.createElement("div");row.className="ams-detail-row";
+     const strong=document.createElement("strong");strong.textContent="Fach "+(slotIndex+1);
+     const text=document.createElement("span");text.textContent=[tray.tray_id_name,tray.tray_sub_brands,tray.tray_type].filter(Boolean).join(" · ")||(tray.state===9?"Leer":"Keine Filamentdaten");
+     row.append(strong,text);details.appendChild(row);
+    });
    }
   };
   unitsGrid.appendChild(card);
@@ -531,7 +601,16 @@ async function loadStatus(id){
   out.replaceChildren();
  
   if(t.error){const error=document.createElement("p");error.textContent=t.error;out.appendChild(error)}
-  renderAms(out,t.ams||{});
+  let inventoryMatches=[],inventoryItems=[];
+  try{
+   const matchResponse=await fetch("api/inventory/match?device_id="+encodeURIComponent(id));
+   const matchJson=await matchResponse.json();
+   if(matchResponse.ok)inventoryMatches=matchJson.matches||[];
+   const inventoryResponse=await fetch("api/inventory");
+   const inventoryJson=await inventoryResponse.json();
+   inventoryItems=inventoryJson.items||inventoryJson.spools||[];
+  }catch(matchError){console.warn("Filamentabgleich konnte nicht geladen werden",matchError)}
+  renderAms(out,t.ams||{},inventoryMatches,inventoryItems,id);
   const print=document.createElement("div");print.className="printer-metrics";
   const h=document.createElement("h3");h.className="print-heading";h.textContent="Druckerstatus";print.appendChild(h);
   const metrics=document.createElement("div");metrics.className="print-card";
@@ -539,7 +618,7 @@ async function loadStatus(id){
   fields.forEach(([label,value,kind])=>{const m=document.createElement("div");m.className="metric";m.dataset.kind=kind;const l=document.createElement("span");l.className="ams-meta";l.textContent=label;const v=document.createElement("strong");v.textContent=value;m.append(l,v);metrics.appendChild(m)});
   print.appendChild(metrics);out.appendChild(print);
   let fascia=document.querySelector(".cockpit-footer");if(!fascia){fascia=document.createElement("div");fascia.className="cockpit-footer";fascia.setAttribute("aria-hidden","true")}print.after(fascia);
-  await loadInventoryMatches(id,out);
+  // Filament recognition is now integrated directly into the AMS overview.
   await loadRecentTasks(id,out);
   renderActiveMapping(id,t,out);
   document.getElementById("topState").textContent="H2C + AMS verbunden";
