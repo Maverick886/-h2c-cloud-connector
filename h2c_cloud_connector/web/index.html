@@ -253,6 +253,15 @@ section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809
  .action-row button{font-size:.6rem}
 }
 
+
+/* Lamborghini-style multi-spoke alloy wheel, with each spool's own filament finish */
+.reel{position:relative!important;display:block!important;width:min(100%,72px)!important;aspect-ratio:1/1!important;height:auto!important;margin:2px auto 8px!important;max-width:72px!important;border:3px solid #6f7478!important;border-radius:50%!important;background:radial-gradient(circle at 50% 50%,#15191b 0 8%,#c2c7ca 8.5% 11%,#171a1c 11.5% 17%,transparent 17.5%),repeating-conic-gradient(from -9deg,color-mix(in srgb,var(--filament,#b6a08b) 72%,#f3eee6 28%) 0deg 3.5deg,#292c2e 3.5deg 5.5deg,color-mix(in srgb,var(--filament,#b6a08b) 60%,#17191b 40%) 5.5deg 7deg,#101214 7deg 18deg),radial-gradient(circle,#34383b 0 43%,#0a0c0d 44% 49%,#b4b8ba 50% 53%,#25292b 54% 66%,#08090a 68%)!important;box-shadow:inset 0 0 0 2px #e6e9eb88,0 0 0 2px #050607,0 3px 8px #000!important}
+.reel:before{content:""!important;position:absolute!important;inset:5px!important;border-radius:50%!important;border:1px solid color-mix(in srgb,var(--filament,#b6a08b) 85%,#fff 15%)!important;background:radial-gradient(circle,#0b0d0e 0 13%,#aeb4b8 14% 18%,#15191b 19% 23%,transparent 24%)!important;box-shadow:inset 0 0 5px #000!important}
+.reel:after{width:11px!important;height:11px!important;border:2px solid #aeb4b8!important;background:#111416!important;box-shadow:0 0 0 2px #090a0b!important}
+.ams-detail{margin-top:10px;padding:8px 10px;border-top:1px solid #5b252b;background:#0a0c0d}.ams-detail[hidden]{display:none!important}
+.ams-detail-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #282d30;font-size:.75rem}.ams-detail-row strong{color:#ff4650;white-space:nowrap}.ams-detail-row span{color:#c3c9cc;text-align:right;overflow-wrap:anywhere}
+.ams-toggle.is-open:after{transform:rotate(90deg)}
+
 </style></head>
 <body><main>
 <header class="cockpit-header">
@@ -315,11 +324,20 @@ async function login(){const b=document.getElementById("loginBtn"),s=document.ge
 async function verify(){const b=document.getElementById("verifyBtn"),s=document.getElementById("status");b.disabled=true;s.textContent="Code wird geprüft …";try{const j=await call("api/auth/verify",{challenge,code:document.getElementById("code").value});s.textContent=j.message;showConnected(true)}catch(e){s.textContent=e.message}finally{b.disabled=false}}
 async function devices(){const out=document.getElementById("devices"),state=document.getElementById("topState"),area=document.getElementById("telemetry");state.textContent="Verbindung wird geprüft …";try{const r=await fetch("api/devices");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const list=(j.devices||[]).filter(d=>d.device_id);if(!list.length){state.textContent="Kein Drucker gefunden";area.innerHTML='<div class="empty-state">In deinem Bambu-Konto wurde kein Drucker gefunden.</div>';return}state.textContent=list.length===1?(list[0].name||"H2C")+" · AMS verbunden":list.length+" Drucker gefunden";out.replaceChildren();if(list.length>1){list.forEach(d=>{const b=document.createElement("button");b.className="secondary";b.textContent=d.name||d.device_id;b.onclick=()=>loadStatus(d.device_id);out.appendChild(b)})}await loadStatus(list[0].device_id)}catch(e){state.textContent="Verbindung prüfen";area.innerHTML='<div class="empty-state">'+e.message+'</div>'}}
 function colorCss(value){
+ if(Array.isArray(value))value=value[0];
+ if(value&&typeof value==="object")value=value.hex||value.color||value.value||value.rgba||value.rgb||"";
+ if(typeof value==="number"&&Number.isFinite(value))value=value.toString(16).padStart(6,"0");
  if(typeof value!=="string")return "#66717d";
- let hex=value.replace("#","");
- if(hex.length===8)hex=hex.slice(0,6);
- if(!/^[0-9a-fA-F]{6}$/.test(hex))return "#66717d";
- return "#"+hex;
+ let raw=value.trim();
+ if(/^rgba?\\(/i.test(raw)||/^#[0-9a-f]{3,8}$/i.test(raw))return raw;
+ raw=raw.replace(/^0x/i,"").replace(/^#/,"").replace(/[^0-9a-f]/gi,"");
+ if(raw.length===8)raw=raw.slice(0,6);
+ if(raw.length===3)raw=raw.split("").map(x=>x+x).join("");
+ if(!/^[0-9a-f]{6}$/i.test(raw))return "#66717d";
+ return "#"+raw;
+}
+function trayColor(tray){
+ return colorCss(tray?.tray_color??tray?.cols?.[0]??tray?.color_hex??tray?.color??tray?.color_code);
 }
 function renderAms(container,amsData){
  container.replaceChildren();
@@ -329,43 +347,37 @@ function renderAms(container,amsData){
  const unitsGrid=document.createElement("div");unitsGrid.className="ams-grid";container.appendChild(unitsGrid);
  units.forEach((unit,index)=>{
   const card=document.createElement("div");card.className="ams-unit";
-  const head=document.createElement("button");head.type="button";head.className="ams-head ams-toggle";head.setAttribute("aria-expanded","true");
+  const head=document.createElement("button");head.type="button";head.className="ams-head ams-toggle";head.setAttribute("aria-expanded","false");
   const title=document.createElement("strong");title.textContent="AMS "+(Number.isFinite(Number(unit.id))?Number(unit.id)+1:index+1);
   const meta=document.createElement("span");meta.className="ams-meta";
-  const occupied=(Array.isArray(unit.tray)?unit.tray:[]).filter(t=>t&&t.state!==9).length;
-  meta.textContent=occupied+" belegte Fächer";
-  const label=document.createElement("span");label.className="ams-label";label.append(title);head.append(label,meta);
-  const content=document.createElement("div");content.className="ams-content";content.hidden=false;
-  head.onclick=()=>{content.hidden=!content.hidden;head.setAttribute("aria-expanded",String(!content.hidden));meta.textContent=occupied+" belegte Fächer"};
-  card.append(head,content);
+  const trays=Array.isArray(unit.tray)?unit.tray:[];
+  const occupied=trays.filter(t=>t&&t.state!==9).length;meta.textContent=occupied+" belegte Fächer";
+  const label=document.createElement("span");label.className="ams-label";label.append(title);head.append(label,meta);card.append(head);
   const grid=document.createElement("div");grid.className="slot-grid";
-  (Array.isArray(unit.tray)?unit.tray:[]).forEach((tray,slotIndex)=>{
+  const details=document.createElement("div");details.className="ams-detail";details.hidden=true;
+  trays.forEach((tray,slotIndex)=>{
    const slot=document.createElement("div");slot.className="slot";
    const top=document.createElement("div");top.className="slot-top";
-   const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=colorCss(tray.tray_color||tray.cols?.[0]);
+   const color=trayColor(tray);
+   const swatch=document.createElement("span");swatch.className="swatch";swatch.style.backgroundColor=color;
    const name=document.createElement("span");name.textContent="Fach "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);
    top.append(swatch,name);slot.appendChild(top);
-   const reel=document.createElement("div");reel.className="reel";reel.style.setProperty("--filament",colorCss(tray.tray_color||tray.cols?.[0]));reel.setAttribute("aria-label","Filamentrolle");slot.appendChild(reel);
-   // Show each AMS metadata field separately. Do not collapse the product
-   // name/brand into a single fallback chain, which hid useful information.
-   const addDetail=(label,value)=>{
-    if(value===undefined||value===null||String(value).trim()===""||String(value)==="0")return;
-    const line=document.createElement("p");line.className="muted";
-    line.textContent=label+": "+String(value);slot.appendChild(line);
-   };
-   addDetail("Filamentname",tray.tray_id_name);
-   addDetail("Marke / Serie",tray.tray_sub_brands);
-   addDetail("Material",tray.tray_type);
-   addDetail("Profil",tray.ctype);
-   addDetail("Filamentkennung",tray.tray_info_idx);
-   addDetail("Bambu-Spulenkennung",tray.tray_uuid);
-   if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0"){const weight=document.createElement("p");weight.className="muted";weight.textContent="Spulengewicht: "+tray.tray_weight+" g";slot.appendChild(weight)}
-   if(tray.remain!==undefined&&Number(tray.remain)>=0){const remain=document.createElement("p");remain.className="muted";remain.textContent="Rest: "+tray.remain+"%";slot.appendChild(remain)}
-   const state=document.createElement("p");state.className="muted";state.textContent=tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—"));slot.appendChild(state);
+   const reel=document.createElement("div");reel.className="reel";reel.style.setProperty("--filament",color);reel.setAttribute("aria-label","Lamborghini-Felge in Filamentfarbe");slot.appendChild(reel);
+   const add=(label,value)=>{if(value===undefined||value===null||String(value).trim()===""||String(value)==="0")return;const p=document.createElement("p");p.className="muted";p.textContent=label+": "+String(value);slot.appendChild(p)};
+   add("Filamentname",tray.tray_id_name);add("Marke / Serie",tray.tray_sub_brands);add("Material",tray.tray_type);add("Profil",tray.ctype);add("Filamentkennung",tray.tray_info_idx);add("Bambu-Spulenkennung",tray.tray_uuid);
+   if(tray.tray_weight!==undefined&&String(tray.tray_weight)!=="0")add("Spulengewicht",tray.tray_weight+" g");
+   if(tray.remain!==undefined&&Number(tray.remain)>=0)add("Rest",tray.remain+"%");
+   add("Status",tray.state===9?"Leer / nicht belegt":(tray.tray_uuid&&/^0+$/.test(tray.tray_uuid)?"Kein RFID-Filament erkannt":"Status: "+(tray.state??"—")));
    grid.appendChild(slot);
   });
-  content.appendChild(grid);
-  if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";content.appendChild(dry)}
+  card.append(grid,details);
+  head.onclick=()=>{
+   const open=!details.hidden;details.hidden=open;head.setAttribute("aria-expanded",String(!open));head.classList.toggle("is-open",!open);details.replaceChildren();
+   if(!open){
+    trays.forEach((tray,slotIndex)=>{const row=document.createElement("div");row.className="ams-detail-row";const strong=document.createElement("strong");strong.textContent="Fach "+(Number.isFinite(Number(tray.id))?Number(tray.id)+1:slotIndex+1);const text=document.createElement("span");text.textContent=[tray.tray_id_name,tray.tray_sub_brands,tray.tray_type].filter(Boolean).join(" · ")||(tray.state===9?"Leer":"Keine Filamentdaten");row.append(strong,text);details.appendChild(row)});
+    if(unit.dry_setting&&Number(unit.dry_setting.dry_temperature)>0){const dry=document.createElement("p");dry.className="ams-meta";dry.textContent="Trocknung: "+unit.dry_setting.dry_temperature+" °C · "+unit.dry_setting.dry_duration+" min";details.appendChild(dry)}
+   }
+  };
   unitsGrid.appendChild(card);
  });
 }
