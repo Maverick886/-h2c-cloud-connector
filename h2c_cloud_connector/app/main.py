@@ -347,6 +347,23 @@ class Handler(BaseHTTPRequestHandler):
                 sid=int(data.get("spool_id",0))
                 INVENTORY.clear_profile_code(sid)
                 self._send(200,{"status":"ok","message":"Profilzuordnung wurde aufgehoben."}); return
+            if path == "/api/inventory/assign":
+                device=str(data.get("device_id","")).strip()
+                ams=str(data.get("ams_id","")).strip()
+                slot=str(data.get("slot_id","")).strip()
+                spool_id=int(data.get("spool_id",0))
+                if not device or len(device)>64 or not ams or not slot:
+                    raise ValueError("Drucker, AMS und Fach müssen angegeben werden.")
+                INVENTORY.assign(device,ams,slot,spool_id)
+                self._send(200,{"status":"ok","message":"AMS-Fach wurde dauerhaft zugeordnet."}); return
+            if path == "/api/inventory/unassign":
+                device=str(data.get("device_id","")).strip()
+                ams=str(data.get("ams_id","")).strip()
+                slot=str(data.get("slot_id","")).strip()
+                if not device or not ams or not slot:
+                    raise ValueError("Drucker, AMS und Fach müssen angegeben werden.")
+                INVENTORY.unassign(device,ams,slot)
+                self._send(200,{"status":"ok","message":"AMS-Fach-Zuordnung wurde aufgehoben."}); return
             if path == "/api/inventory/profile-map":
                 sid=int(data.get("spool_id",0))
                 INVENTORY.map_profile_code(sid,data.get("profile_code"))
