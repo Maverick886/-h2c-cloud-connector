@@ -337,11 +337,11 @@ async function loadInventoryMatches(id,container){
    else if(slot.status==="matched"){row.classList.add("is-matched");badge.textContent="ERKANNT";detail.textContent=slot.spool.is_bambu?"Bambu-Spule: "+(slot.spool.color_name||slot.spool.name||"Bambu-Spule")+" · "+slot.spool.material+(slot.spool.series?" · "+slot.spool.series:""):"Automatisch erkannt: "+(slot.spool.manufacturer||"")+" "+slot.spool.inventory_number+" · "+slot.spool.material;data.ok++}
    else{row.classList.add("is-unmatched");badge.textContent=slot.status==="ambiguous"?"MEHRDEUTIG":"ZUORDNEN";detail.textContent=slot.status==="ambiguous"?"Kennung passt zu mehreren Spulen. Bitte eindeutige Spulenkennung prüfen.":slot.tray_uuid?"Bambu-Spulenkennung "+slot.tray_uuid+" ist noch keiner Bambu-Spule im Lager zugeordnet. Bitte diese Spule im Filamentlager importieren.":"Keine eindeutige physische Spulenkennung erkannt. Eine automatische Zuordnung wird deshalb nicht geraten.";data.warn++}
    top.append(slotName,badge);row.append(top,detail);
-   if(slot.status!=="empty"&&slot.status!=="matched"&&!slot.tray_uuid&&slot.profile_code){
+   if(slot.status!=="empty"&&slot.status!=="matched"){
     const select=document.createElement("select");select.style.marginTop="10px";select.style.width="100%";select.style.padding="10px";select.style.background="#0d0f10";select.style.color="white";
     const blank=document.createElement("option");blank.value="";blank.textContent="Einmalig einer Spule zuordnen …";select.appendChild(blank);
     (invData.items||invData.spools||[]).forEach(spool=>{const option=document.createElement("option");option.value=spool.id;option.textContent=(spool.inventory_number||spool.name||"—")+" · "+(spool.manufacturer||"")+" · "+spool.material;select.appendChild(option)});
-    const map=document.createElement("button");map.type="button";map.className="secondary";map.textContent="Profilkennung speichern";map.style.marginTop="8px";
+    const map=document.createElement("button");map.type="button";map.className="secondary";map.textContent="AMS-Fach fest zuordnen";map.style.marginTop="8px";
     const mapStatus=document.createElement("p");mapStatus.className="match-slot-detail";mapStatus.setAttribute("role","status");
     map.addEventListener("click",async(event)=>{
      // This control is created dynamically inside the AMS view. Stop any
@@ -351,10 +351,10 @@ async function loadInventoryMatches(id,container){
      event.stopPropagation();
      if(typeof event.stopImmediatePropagation==="function")event.stopImmediatePropagation();
      if(!select.value){mapStatus.textContent="Bitte zuerst eine Spule auswählen.";return}
-     map.disabled=true;map.textContent="Speichert …";mapStatus.textContent="Profilkennung wird gespeichert …";
+     map.disabled=true;map.textContent="Speichert …";mapStatus.textContent="AMS-Fach-Zuordnung wird gespeichert …";
      try{
-      const result=await call("api/inventory/profile-map",{spool_id:Number(select.value),profile_code:slot.profile_code});
-      mapStatus.textContent=result.message||"Profilkennung gespeichert.";
+      const result=await call("api/inventory/assign",{device_id:id,ams_id:slot.ams_id,slot_id:slot.slot_id,spool_id:Number(select.value)});
+      mapStatus.textContent=result.message||"AMS-Fach dauerhaft zugeordnet.";
       await loadInventoryMatches(id,container);
      }catch(e){
       mapStatus.textContent="Speichern fehlgeschlagen: "+e.message;
