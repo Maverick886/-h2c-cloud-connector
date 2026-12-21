@@ -285,6 +285,30 @@ section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809
 .assignment-editor button{margin-top:8px}
 @media(max-width:600px){.ams-slot{padding:6px 2px}.ams-slot .reel{height:55px;max-width:54px}.ams-slot-filament{font-size:.53rem}.ams-slot-weight{font-size:.62rem}}
 
+
+/* Mobile-first AMS layout: readable cards instead of compressed four-slot columns */
+@media(max-width:700px){
+ .ams-grid{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}
+ .ams-unit{width:100%!important;padding:14px!important;overflow:visible!important}
+ .slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ .ams-slot{min-height:180px!important;padding:12px 10px!important;gap:7px!important}
+ .ams-slot .reel{height:82px!important;max-width:82px!important;margin-bottom:5px!important}
+ .ams-slot-name{font-size:.95rem!important}
+ .ams-slot-status{font-size:.78rem!important;letter-spacing:.07em!important}
+ .ams-slot-filament{font-size:.88rem!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+ .ams-slot-weight{font-size:.95rem!important;margin-top:3px!important}
+ .assignment-editor{width:100%!important;box-sizing:border-box!important;padding:14px!important;margin-top:14px!important}
+ .assignment-editor p{font-size:.95rem!important;line-height:1.4!important}
+ .assignment-editor select{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:1rem!important}
+ .assignment-editor button{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:.92rem!important;line-height:1.3!important;padding:14px 10px!important;clip-path:none!important}
+ .ams-detail-row{font-size:.9rem!important;padding:10px 0!important}
+}
+@media(min-width:701px) and (max-width:1050px){
+ .ams-grid{grid-template-columns:minmax(0,1fr)!important}
+ .slot-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .ams-slot-filament{font-size:.78rem!important;line-height:1.3!important}
+}
+
 </style></head>
 <body><main>
 <header class="cockpit-header">
