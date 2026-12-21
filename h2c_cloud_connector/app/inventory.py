@@ -345,40 +345,55 @@ class InventoryStore:
                     hits=[s for s in spools if s.get("bambu_tray_uuid")==tray_uuid]
                     if len(hits)==1: match=hits[0]; method="bambu_tray_uuid"
                     elif len(hits)>1: item["status"]="ambiguous"
-                # RFID identifies a physical roll when no Bambu tray UUID is available.
-                if not match and not tray_uuid and uid:
+                # RFID is a physical-spool identifier. Try it even when the
+                # printer also reports a tray UUID: firmware/cloud reports can
+                # contain an unknown or stale UUID while the registered RFID is
+                # still the exact known identity.
+                if not match and uid:
                     hits=[s for s in spools if s.get("rfid_uid")==uid]
                     if len(hits)==1: match=hits[0]; method="rfid"
                     elif len(hits)>1: item["status"]="ambiguous"
-                # An explicit profile mapping on a foreign spool is a user decision.
-                # It must win over inferred variant/color filters, which can differ
-                # between Bambu's AMS metadata and third-party spool records.
-                # map_profile_code() enforces uniqueness for foreign spools.
-                if not match and not tray_uuid and item["status"]!="ambiguous" and code:
-                    manual_candidates=[s for s in spools
-                                       if not s.get("is_bambu")
-                                       and str(s.get("bambu_profile_code") or "").upper()==code]
-                    if len(manual_candidates)==1:
-                        match=manual_candidates[0]; method="manual_profile_code"
-                    elif len(manual_candidates)>1:
+
+                # Third-party spools are identified ONLY by the user's unique
+                # inventory number in a human-readable AMS field. Bambu profile
+                # codes, variant IDs and colors are product metadata, not spool
+                # identity, and must never be used to guess a foreign spool.
+                # If the printer reports an unknown physical Bambu UUID/RFID,
+                # do not fall through to a coincidental number in its metadata.
+                if (not match and item["status"]!="ambiguous"
+                        and not tray_uuid and not uid):
+                    metadata_values=[
+                        str(tray.get(key) or "").strip()
+                        for key in ("tray_id_name","tray_sub_brands","tray_type","ctype")
+                    ]
+                    candidates=[
+                        s for s in spools
+                        if not s.get("is_bambu")
+                        and s.get("inventory_number")
+                        and any(_contains_inventory_number(value, s["inventory_number"])
+                                for value in metadata_values)
+                    ]
+                    if len(candidates)==1:
+                        match=candidates[0]; method="inventory_number"
+                    elif len(candidates)>1:
                         item["status"]="ambiguous"
-                    # Keep the stricter inferred match for all non-manual cases.
-                    if not match and item["status"]!="ambiguous":
-                        candidates=[s for s in spools
-                                    if str(s.get("bambu_profile_code") or "").upper()==code]
-                        if variant:
-                            candidates=[s for s in candidates
-                                        if str(s.get("bambu_variant_code") or "").upper()==variant]
-                        if color_hex:
-                            candidates=[s for s in candidates
-                                        if _normalize_color(s.get("color_hex"))==color_hex]
-                        if len(candidates)==1: match=candidates[0]; method="bambu_profile_variant_color"
-                        elif len(candidates)>1: item["status"]="ambiguous"
                 if match:
                     item["status"]="matched"; item["match_method"]=method
                     item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
                 result.append(item)
         return result
+
+def _contains_inventory_number(value, inventory_number):
+    """Match a complete user inventory number in printer-reported text."""
+    import re
+    label=str(value or "").strip()
+    number=str(inventory_number or "").strip()
+    if not label or not number:
+        return False
+    # Alphanumeric boundaries prevent 102 from matching 1102 or ABC102X.
+    pattern=r"(?<![A-Z0-9])"+re.escape(number)+r"(?![A-Z0-9])"
+    return re.search(pattern,label,re.IGNORECASE) is not None
+
 
 def _normalize_color(value):
     """Normalize AMS/catalog colors to uppercase RRGGBB; ignore alpha."""
