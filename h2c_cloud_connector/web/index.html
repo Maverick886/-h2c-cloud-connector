@@ -309,6 +309,14 @@ section{border-color:#171a1c;background:linear-gradient(145deg,#141719ef,#070809
  .ams-slot-filament{font-size:.78rem!important;line-height:1.3!important}
 }
 
+
+/* Detailed round multi-spoke alloy wheel inspired by the supplied Lamborghini rim reference */
+.ams-slot .reel.wheel-rim{width:112px!important;height:112px!important;max-width:112px!important;aspect-ratio:1/1!important;flex:none!important;position:relative!important;display:block!important;margin:2px auto 8px!important;padding:0!important;border:0!important;border-radius:50%!important;overflow:visible!important;background:radial-gradient(circle at 50% 50%,#343a3c 0 46%,#101315 48% 65%,#050607 68%)!important;box-shadow:0 4px 10px #000b,inset 0 0 0 1px #ffffff30!important}
+.ams-slot .reel.wheel-rim:before,.ams-slot .reel.wheel-rim:after{content:none!important;display:none!important}
+.ams-slot .wheel-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 3px #000b)}
+.ams-slot .wheel-svg circle{vector-effect:non-scaling-stroke}
+@media(max-width:700px){.ams-slot .reel.wheel-rim{width:116px!important;height:116px!important;max-width:116px!important;margin:3px auto 9px!important}}
+
 </style></head>
 <body><main>
 <header class="cockpit-header">
@@ -413,7 +421,9 @@ function renderAms(container,amsData,matches=[],inventoryItems=[],deviceId=""){
    slot.classList.add(empty?"slot-empty":matched?"slot-matched":"slot-unmatched");
    slot.setAttribute("aria-label","AMS "+(Number(aid)+1)+" Fach "+(Number(sid)+1)+(matched?" erkannt":empty?" leer":" Zuordnung erforderlich"));
    const color=trayColor(tray);
-   const reel=document.createElement("span");reel.className="reel";reel.style.setProperty("--filament",color);
+   const reel=document.createElement("span");reel.className="reel wheel-rim";reel.style.setProperty("--filament",color);
+   reel.setAttribute("aria-hidden","true");
+   reel.innerHTML='<svg class="wheel-svg" viewBox="0 0 120 120" focusable="false" aria-hidden="true"><defs><linearGradient id="rimMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0f2f1"/><stop offset=".18" stop-color="#737b7d"/><stop offset=".36" stop-color="#d8dddc"/><stop offset=".55" stop-color="#50585b"/><stop offset=".78" stop-color="#c5cbca"/><stop offset="1" stop-color="#454c4f"/></linearGradient><radialGradient id="rimFace"><stop offset="0" stop-color="#252a2c"/><stop offset=".72" stop-color="#080a0b"/><stop offset="1" stop-color="#444b4e"/></radialGradient></defs><circle cx="60" cy="60" r="55" fill="#080a0b" stroke="url(#rimMetal)" stroke-width="4"/><circle cx="60" cy="60" r="49" fill="none" stroke="#9ba2a3" stroke-width="1.5"/><circle cx="60" cy="60" r="43" fill="var(--filament)" fill-opacity=".12" stroke="#687174" stroke-width="1"/><g fill="none" stroke="url(#rimMetal)" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="3.1"><path d="M60 17 L54 43 L42 53 L17 60 M60 17 L66 43 L78 53 L103 60" transform="rotate(0 60 60)"/><path d="M60 17 L54 43 L42 53 L17 60 M60 17 L66 43 L78 53 L103 60" transform="rotate(36 60 60)"/><path d="M60 17 L54 43 L42 53 L17 60 M60 17 L66 43 L78 53 L103 60" transform="rotate(72 60 60)"/><path d="M60 17 L54 43 L42 53 L17 60 M60 17 L66 43 L78 53 L103 60" transform="rotate(108 60 60)"/><path d="M60 17 L54 43 L42 53 L17 60 M60 17 L66 43 L78 53 L103 60" transform="rotate(144 60 60)"/></g><g stroke="#252b2d" stroke-width="1.1"><circle cx="60" cy="60" r="37"/><circle cx="60" cy="60" r="25"/></g></g><circle cx="60" cy="60" r="18" fill="url(#rimFace)" stroke="url(#rimMetal)" stroke-width="3"/><circle cx="60" cy="60" r="10" fill="#080a0b" stroke="#aab1b1" stroke-width="2"/><circle cx="60" cy="60" r="4" fill="var(--filament)" stroke="#d7dddc" stroke-width="1"/></svg>';
    const name=document.createElement("span");name.className="ams-slot-name";name.textContent="Fach "+(Number(sid)+1);
    const status=document.createElement("span");status.className="ams-slot-status";
    status.textContent=empty?"LEER":matched?"ERKANNT":"ZUORDNEN";
