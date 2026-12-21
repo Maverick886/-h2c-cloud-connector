@@ -110,22 +110,23 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(spool["material"],"PLA Basic")
         self.assertEqual(changed,1)
 
-    def test_bambu_profile_variant_color_match(self):
+    def test_bambu_profile_variant_color_does_not_identify_physical_spool(self):
         self.store.add_bambu_spool({"name":"PLA Matte Elfenbeinweiß","color_name":"Elfenbeinweiß","material":"PLA Matte",
             "color_hex":"FFFFFFFF","bambu_profile_code":"GFA01","bambu_variant_code":"W2"})
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA01",
             "tray_id_name":"GFA01-W2","tray_color":"FFFFFFFF"}]}]})
-        self.assertEqual(matches[0]["match_method"],"bambu_profile_variant_color")
-        self.assertEqual(matches[0]["spool"]["color_name"],"Elfenbeinweiß")
+        self.assertEqual(matches[0]["status"],"unmatched")
+        self.assertIsNone(matches[0]["spool"])
 
-    def test_duplicate_bambu_spools_fail_closed_as_ambiguous(self):
+    def test_duplicate_bambu_profiles_do_not_create_physical_identity(self):
         data={"name":"PLA Matte Elfenbeinweiß","color_name":"Elfenbeinweiß","material":"PLA Matte",
               "color_hex":"FFFFFFFF","bambu_profile_code":"GFA01","bambu_variant_code":"W2"}
         self.store.add_bambu_spool(data)
         self.store.add_bambu_spool(data)
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"1","tray_info_idx":"GFA01",
             "tray_id_name":"GFA01-W2","tray_color":"FFFFFFFF"}]}]})
-        self.assertEqual(matches[0]["status"],"ambiguous")
+        self.assertEqual(matches[0]["status"],"unmatched")
+        self.assertIsNone(matches[0]["spool"])
 
     def test_manual_slot_assignment_precedes_inference(self):
         data={"name":"PLA Matte Elfenbeinweiß","color_name":"Elfenbeinweiß","material":"PLA Matte",
@@ -151,22 +152,37 @@ class InventoryTests(unittest.TestCase):
             "tray_uuid":"11223344556677889900AABBCCDDEEFF","tray_info_idx":"GFA01"}]}]})
         self.assertEqual(matches[0]["status"],"unmatched")
         self.assertIsNone(matches[0]["spool"])
-    def test_foreign_filament_profile_code_maps_once_and_auto_matches(self):
+    def test_foreign_filament_profile_code_is_not_an_automatic_identity(self):
         sid=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
         self.store.map_profile_code(sid,"Pa304e06")
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0","tray_info_idx":"Pa304e06"}]}]})
-        self.assertEqual(matches[0]["status"],"matched")
-        self.assertEqual(matches[0]["spool"]["inventory_number"],"102")
-        self.assertEqual(matches[0]["match_method"],"manual_profile_code")
+        self.assertEqual(matches[0]["status"],"unmatched")
+        self.assertIsNone(matches[0]["spool"])
 
-    def test_manual_foreign_profile_mapping_ignores_variant_and_color_mismatch(self):
+    def test_foreign_profile_mapping_does_not_override_inventory_number_matching(self):
         sid=self.store.create_item({"number":"103","manufacturer":"Overture","material":"PLA"})
         self.store.map_profile_code(sid,"Pa304e06")
         matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0",
             "tray_info_idx":"Pa304e06","tray_id_name":"DIFFERENT-VARIANT","tray_color":"FF0000"}]}]})
+        self.assertEqual(matches[0]["status"],"unmatched")
+        self.assertIsNone(matches[0]["spool"])
+
+
+    def test_foreign_filament_matches_exact_inventory_number_in_printer_label(self):
+        sid=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
+        matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0",
+            "tray_id_name":"Overture PLA 102","tray_type":"PLA"}]}]})
         self.assertEqual(matches[0]["status"],"matched")
         self.assertEqual(matches[0]["spool"]["id"],sid)
-        self.assertEqual(matches[0]["match_method"],"manual_profile_code")
+        self.assertEqual(matches[0]["match_method"],"inventory_number")
+
+    def test_foreign_inventory_number_match_requires_complete_token(self):
+        self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
+        for label in ("Overture PLA 1102","ABC102X","Overture PLA 1020"):
+            with self.subTest(label=label):
+                matches=self.store.match("printer-1",{"ams":[{"id":"0","tray":[{"id":"0",
+                    "tray_id_name":label}]}]})
+                self.assertEqual(matches[0]["status"],"unmatched")
 
     def test_profile_code_cannot_be_assigned_twice_to_foreign_spools(self):
         first=self.store.create_item({"number":"102","manufacturer":"Overture","material":"PLA"})
