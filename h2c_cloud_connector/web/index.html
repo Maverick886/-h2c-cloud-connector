@@ -333,7 +333,7 @@ function colorCss(value){
  if(typeof value==="number"&&Number.isFinite(value))value=value.toString(16).padStart(6,"0");
  if(typeof value!=="string")return "#66717d";
  let raw=value.trim();
- if(/^rgba?\\(/i.test(raw)||/^#[0-9a-f]{3,8}$/i.test(raw))return raw;
+ if(/^rgba?\(/i.test(raw)||/^#[0-9a-f]{3,8}$/i.test(raw))return raw;
  raw=raw.replace(/^0x/i,"").replace(/^#/,"").replace(/[^0-9a-f]/gi,"");
  if(raw.length===8)raw=raw.slice(0,6);
  if(raw.length===3)raw=raw.split("").map(x=>x+x).join("");
