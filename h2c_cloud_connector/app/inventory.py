@@ -82,6 +82,7 @@ class InventoryStore:
         with self.connect() as db:
             rows=db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
               f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu,
+              f.product_name, f.product_url, f.finish, f.product_image,
               f.bambu_profile_code AS filament_bambu_profile_code
               FROM spools s JOIN filaments f ON f.id=s.filament_id
               WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")
