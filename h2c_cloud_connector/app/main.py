@@ -1,4 +1,6 @@
 """H2C Cloud Connector HTTP service with an authenticated Home Assistant ingress UI."""
+import base64
+import io
 import json
 import logging
 import os
@@ -9,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 import requests
+from PIL import Image
 
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
@@ -97,10 +100,10 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _body(self):
+    def _body(self, max_length=16384):
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length < 1 or length > 16384:
+            if length < 1 or length > max_length:
                 raise ValueError
             value = json.loads(self.rfile.read(length))
             if not isinstance(value, dict):
@@ -320,7 +323,44 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urlparse(self.path).path
         try:
-            data = self._body()
+            data = self._body(4_300_000 if path == "/api/inventory/analyze-image" else 16384)
+
+            if path == "/api/inventory/analyze-image":
+                raw = str(data.get("image", ""))
+                if not raw.startswith("data:image/") or "," not in raw:
+                    raise ValueError("Bitte ein gültiges Bild hochladen.")
+                header, encoded = raw.split(",", 1)
+                if not any(kind in header.lower() for kind in ("image/jpeg", "image/png", "image/webp")):
+                    raise ValueError("Erlaubt sind JPG, PNG und WebP.")
+                try:
+                    payload = base64.b64decode(encoded, validate=True)
+                    if len(payload) > 3_000_000:
+                        raise ValueError
+                    image = Image.open(io.BytesIO(payload)).convert("RGB")
+                    if image.width > 6000 or image.height > 6000 or image.width * image.height > 20_000_000:
+                        raise ValueError
+                    image.thumbnail((600, 600))
+                    pixels = list(image.resize((60, 60)).getdata())
+                    pixels = [p for p in pixels if max(p)-min(p)>8 and 35<sum(p)/3<235] or pixels
+                    rgb = tuple(sorted(p[i] for p in pixels)[len(pixels)//2] for i in range(3))
+                except Exception as exc:
+                    raise ValueError("Das Bild konnte nicht sicher gelesen werden.") from exc
+                red, green, blue = rgb
+                if max(rgb)-min(rgb)<18:
+                    color_name = "Schwarz" if max(rgb)<55 else ("Weiß" if min(rgb)>205 else "Grau")
+                elif red>green*1.18 and red>blue*1.18:
+                    color_name = "Rot" if green<100 else "Orange"
+                elif green>red*1.15 and green>blue*1.10:
+                    color_name = "Grün"
+                elif blue>red*1.15 and blue>green*1.08:
+                    color_name = "Blau"
+                elif red>150 and green>100 and blue<100:
+                    color_name = "Gelb"
+                elif red>120 and blue>100 and green<120:
+                    color_name = "Violett"
+                else:
+                    color_name = "Farbton prüfen"
+                self._send(200, {"status":"ok", "color_name":color_name, "color_hex":"#%02X%02X%02X" % rgb, "note":"Farbvorschlag aus dem Bild – bitte vor dem Speichern prüfen."}); return
 
             if path == "/api/inventory/item":
                 sid=INVENTORY.create_item(data)

@@ -52,6 +52,14 @@ class InventoryStore:
             filament_columns={row["name"] for row in db.execute("PRAGMA table_info(filaments)")}
             if "series" not in filament_columns:
                 db.execute("ALTER TABLE filaments ADD COLUMN series TEXT NOT NULL DEFAULT ''")
+            if "product_name" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN product_name TEXT NOT NULL DEFAULT ''")
+            if "product_url" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN product_url TEXT NOT NULL DEFAULT ''")
+            if "finish" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN finish TEXT NOT NULL DEFAULT ''")
+            if "product_image" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN product_image TEXT NOT NULL DEFAULT ''")
             columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
             if "bambu_tray_uuid" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
@@ -74,6 +82,7 @@ class InventoryStore:
         with self.connect() as db:
             rows=db.execute("""SELECT s.*, f.inventory_number, f.manufacturer,
               f.name, f.material, f.color_name, f.color_hex, f.series, f.is_bambu,
+              f.product_name, f.product_url, f.finish, f.product_image,
               f.bambu_profile_code AS filament_bambu_profile_code
               FROM spools s JOIN filaments f ON f.id=s.filament_id
               WHERE s.active=1 ORDER BY f.is_bambu DESC, f.inventory_number, s.id""")
@@ -85,6 +94,21 @@ class InventoryStore:
                 item["bambu_profile_code"] = item.get("bambu_profile_code") or item.pop("filament_bambu_profile_code")
                 items.append(item)
             return items
+    def _product_values(self, data):
+        color_name=str(data.get("color_name","")).strip()[:80]
+        color_hex=str(data.get("color_hex","")).strip().lstrip("#").upper()
+        if color_hex and not re.fullmatch(r"[0-9A-F]{6}", color_hex):
+            raise InventoryError("Farbwert muss ein gültiger HEX-Code sein.")
+        product_name=str(data.get("product_name","")).strip()[:120]
+        product_url=str(data.get("product_url","")).strip()[:500]
+        if product_url and not re.match(r"^https?://", product_url, re.I):
+            raise InventoryError("Produktlink muss mit http:// oder https:// beginnen.")
+        finish=str(data.get("finish","")).strip()[:80]
+        image=str(data.get("product_image","")).strip()
+        if image and (not image.startswith("data:image/") or len(image)>4_200_000):
+            raise InventoryError("Produktbild ist ungültig oder zu groß (max. 3 MB).")
+        return color_name,color_hex,product_name,product_url,finish,image
+
     def create_item(self, data):
         number=str(data.get("number", data.get("inventory_number",""))).strip()
         manufacturer=str(data.get("manufacturer","")).strip()
@@ -93,15 +117,17 @@ class InventoryStore:
         if len(number)>32: raise InventoryError("Die Nummer darf höchstens 32 Zeichen haben.")
         if not manufacturer: raise InventoryError("Hersteller fehlt.")
         if not material: raise InventoryError("Material fehlt.")
+        color_name,color_hex,product_name,product_url,finish,image=self._product_values(data)
         try:
             with self.connect() as db:
-                cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,is_bambu)
-                  VALUES(?,?,?,?,?)""",(number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0))
+                cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,product_name,product_url,finish,product_image,is_bambu)
+                  VALUES(?,?,?,?,?,?,?,?,?,?,?)""",(number,manufacturer,number,material,color_name,color_hex,product_name,product_url,finish,image,1 if manufacturer.lower()=="bambu lab" else 0))
                 fid=cur.lastrowid
                 spool=db.execute("INSERT INTO spools(filament_id) VALUES(?)",(fid,))
                 return spool.lastrowid
         except sqlite3.IntegrityError as exc:
             raise InventoryError("Diese Nummer ist bereits im Filamentlager vorhanden.") from exc
+
     def update_item(self, spool_id, data):
         number=str(data.get("number", data.get("inventory_number",""))).strip()
         manufacturer=str(data.get("manufacturer","")).strip()
@@ -110,12 +136,18 @@ class InventoryStore:
         if len(number)>32: raise InventoryError("Die Nummer darf höchstens 32 Zeichen haben.")
         if not manufacturer: raise InventoryError("Hersteller fehlt.")
         if not material: raise InventoryError("Material fehlt.")
+        color_name,color_hex,product_name,product_url,finish,image=self._product_values(data)
         try:
             with self.connect() as db:
                 row=db.execute("SELECT filament_id FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone()
                 if not row: raise InventoryError("Spule wurde nicht gefunden.")
-                db.execute("""UPDATE filaments SET inventory_number=?, manufacturer=?, name=?, material=?, is_bambu=?
-                              WHERE id=?""",(number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0,row["filament_id"]))
+                if not image:
+                    existing=db.execute("SELECT product_image FROM filaments WHERE id=?",(row["filament_id"],)).fetchone()
+                    image=existing["product_image"] if existing else ""
+                db.execute("""UPDATE filaments SET inventory_number=?, manufacturer=?, name=?, material=?, is_bambu=?,
+                              color_name=?,color_hex=?,product_name=?,product_url=?,finish=?,product_image=? WHERE id=?""",
+                           (number,manufacturer,number,material,1 if manufacturer.lower()=="bambu lab" else 0,
+                            color_name,color_hex,product_name,product_url,finish,image,row["filament_id"]))
         except sqlite3.IntegrityError as exc:
             raise InventoryError("Diese Nummer wird bereits von einer anderen Spule verwendet.") from exc
 
