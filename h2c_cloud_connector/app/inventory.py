@@ -52,6 +52,14 @@ class InventoryStore:
             filament_columns={row["name"] for row in db.execute("PRAGMA table_info(filaments)")}
             if "series" not in filament_columns:
                 db.execute("ALTER TABLE filaments ADD COLUMN series TEXT NOT NULL DEFAULT ''")
+            if "product_name" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN product_name TEXT NOT NULL DEFAULT ''")
+            if "product_url" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN product_url TEXT NOT NULL DEFAULT ''")
+            if "finish" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN finish TEXT NOT NULL DEFAULT ''")
+            if "product_image" not in filament_columns:
+                db.execute("ALTER TABLE filaments ADD COLUMN product_image TEXT NOT NULL DEFAULT ''")
             columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
             if "bambu_tray_uuid" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
