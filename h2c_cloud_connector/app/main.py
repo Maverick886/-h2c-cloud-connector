@@ -218,8 +218,8 @@ class Handler(BaseHTTPRequestHandler):
             if not token:
                 self._send(503, {"status": "not_configured", "message": "Bitte zuerst Bambu Cloud verbinden."})
                 return
-            serial = urlparse(self.path).query
-            serial = serial.removeprefix("device_id=")
+            query = parse_qs(urlparse(self.path).query)
+            serial = query.get("device_id", [""])[0].strip()
             if not serial or len(serial) > 64:
                 self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
                 return
@@ -233,6 +233,9 @@ class Handler(BaseHTTPRequestHandler):
                 client = BambuCloudTelemetry(serial, uid, token, REGION)
                 TELEMETRY[serial] = client
                 client.start()
+            # First poll of a manual refresh may force a new report; later polls
+            # only repeat the request while AMS data is still missing.
+            TELEMETRY[serial].request_refresh(force=query.get("refresh", ["0"])[0] == "1")
             self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
             return
         if path == "/api/inventory/bambu-candidates":

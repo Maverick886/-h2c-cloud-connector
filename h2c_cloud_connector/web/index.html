@@ -66,7 +66,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px -4px 16px}
 .nav button{margin:0 -3px;width:auto;min-height:52px;padding:6px 10px 6px 14px;gap:5px;font-size:clamp(.5rem,2.5vw,.84rem);letter-spacing:0;--edge:linear-gradient(110deg,#8d9396,#2f3437 45%,#ff2a2f);--fill:var(--dark);filter:none;
  --shape:polygon(18px 0,calc(100% - 8px) 0,100% 10px,calc(100% - 18px) 100%,8px 100%,0 calc(100% - 10px))}
-.nav button .ico{width:clamp(15px,4.6vw,22px);height:22px}
+.nav button .ico{width:22px;height:22px}
+@media(max-width:600px){.nav button{flex-direction:column;gap:4px;min-height:62px;padding:7px 12px;font-size:clamp(.54rem,2.6vw,.8rem)}}
 .nav button[data-page="create"] .ico{color:var(--red);stroke-width:2.6}
 .nav button.active{--edge:var(--neon);--fill:var(--hot);filter:drop-shadow(0 0 7px #ff2a2faa)}
 .nav button.active .ico{color:#fff!important}
@@ -323,7 +324,7 @@ function renderAms(container,amsData,matches=[],inventoryItems=[],deviceId=""){
  container.append(el("h2","","AMS-Übersicht"));
  const units=Array.isArray(amsData?.ams)?amsData.ams:(Array.isArray(amsData)?amsData:[]);
  document.getElementById("amsLabel").textContent=units.length?"H2C + "+units.length+" × AMS":"H2C + AMS";
- if(!units.length){container.append(el("p","","Noch keine AMS-Einheiten im Cloud-Bericht enthalten."));return null}
+ if(!units.length){container.append(el("p","","Der Drucker hat noch keine AMS-Daten geschickt. Prüfe, ob er eingeschaltet und online ist, und tippe dann auf Aktualisieren."));return null}
  const matchMap=new Map((matches||[]).map(m=>[String(m.ams_id)+":"+String(m.slot_id),m]));
  const grid=el("div","ams-grid"),detail=el("div","ams-detail cut octa"),cards=new Map(),count={matched:0,open:0,empty:0};
  let firstOpen=null;
@@ -435,16 +436,16 @@ async function copyDiagnostics(){
 
 async function loadStatus(id){
  const out=document.getElementById("telemetry");
- if(!out.querySelector(".ams-grid"))out.replaceChildren(el("div","empty-state","Warte auf den ersten Druckerbericht …"));
+ if(!out.querySelector(".ams-grid"))out.replaceChildren(el("div","empty-state","AMS-Daten werden vom Drucker abgefragt …"));
  try{
   let t={};
-  for(let attempt=0;attempt<6;attempt++){
-   const r=await fetch("api/status?device_id="+encodeURIComponent(id));
+  for(let attempt=0;attempt<15;attempt++){
+   const r=await fetch("api/status?device_id="+encodeURIComponent(id)+(attempt?"":"&refresh=1"));
    const j=await r.json();
    if(!r.ok)throw new Error(j.message||"Fehler");
    t=j.telemetry||{};
-   if(t.error||t.last_message)break;
-   if(attempt<5)await new Promise(resolve=>setTimeout(resolve,2000));
+   if(t.error||t.ready)break;
+   if(attempt<14)await new Promise(resolve=>setTimeout(resolve,2000));
   }
   out.replaceChildren();
  
@@ -477,8 +478,8 @@ async function loadStatus(id){
   const totals=el("div","tiles");
   totals.append(tile("spool","Spulen",String(inventoryItems.length),"plain",()=>switchPage("inventory")),tile("check","Erkannt",String(ams?.matched??0),"ok"),tile("warn","Zuordnen",String(ams?.open??0),ams?.open?"warn":"plain",ams?.open?()=>ams.showOpen():null));
   out.append(metrics,totals);
-  const live=Boolean(t.connected&&t.last_message);
-  setTop(live?"Verbunden":"Warte auf Drucker",live);
+  const live=Boolean(t.connected&&t.ready);
+  setTop(live?"Verbunden":t.connected?"Keine AMS-Daten":"Warte auf Drucker",live);
   const body=document.getElementById("printerBody");
   await loadRecentTasks(id,body);
   renderActiveMapping(id,t,body);
