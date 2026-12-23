@@ -1,10 +1,12 @@
-# H2C Filament Manager 1.1
+# H2C Filament Manager 1.11
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
 ## Bedienkonzept
 
-- Lamborghini-inspirierte dunkle Oberfläche mit gelb-grünem Akzent.
+- Dunkles, sportliches Cockpit in Carbon und Rot, ohne Markenlogos. Die Titelschrift ist selbst gezeichnet (`tools/build_font.py`).
+- Ein Tipp auf AMS 1 oder AMS 2 öffnet die vier Fächer. Dort lassen sich Spulen fest zuordnen und feste Zuordnungen wieder aufheben.
+- Letzte Druckaufträge und Systemdiagnose liegen hinter **Druckerübersicht**.
 - Getrennte Ansichten: Cockpit, Filamentlager und Spule anlegen.
 - Das Anlegen einer Spule erfolgt in einem Schritt.
 - Die Eingabemaske enthält ausschließlich **Nummer**, **Hersteller** und **Material**.
