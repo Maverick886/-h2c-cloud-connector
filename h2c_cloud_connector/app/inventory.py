@@ -4,6 +4,9 @@ import json, re, sqlite3, threading
 from pathlib import Path
 from typing import Any
 
+# Marks imported Bambu rolls whose RFID identity is still unknown.
+IMPORT_NOTE = "excel-import"
+
 class InventoryError(ValueError):
     pass
 
@@ -301,6 +304,10 @@ class InventoryStore:
                 if existing:
                     raise InventoryError("Diese RFID-Spule ist bereits im Filamentlager.")
         with self.connect() as db:
+            if tray_uuid or rfid_uid:
+                completed=self._complete_imported(db,material,color_name,color_hex,rfid_uid,tray_uuid,profile,variant,series)
+                if completed:
+                    return completed
             # Product identity belongs on each physical spool, not a unique filament row.
             cur=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,series,is_bambu)
                               VALUES(NULL,'Bambu Lab',?,?,?,?,?,1)""",
@@ -309,6 +316,54 @@ class InventoryStore:
             spool=db.execute("""INSERT INTO spools(filament_id,rfid_uid,bambu_tray_uuid,bambu_profile_code,bambu_variant_code)
                                 VALUES(?,?,?,?,?)""",(fid,rfid_uid,tray_uuid,profile,variant))
             return spool.lastrowid
+
+    @staticmethod
+    def _bambu_key(material, color_name, color_hex):
+        color=(_normalize_color(color_hex) or str(color_name or "").strip().upper())
+        return str(material or "").strip().upper(), color
+
+    def import_rows(self, rows, include_bambu=False, commit=False):
+        """Add rows that are not stored yet. Existing spools are never changed."""
+        with self.connect() as db:
+            stored=db.execute("""SELECT f.inventory_number,f.material,f.color_name,f.color_hex,f.is_bambu
+                                 FROM filaments f""").fetchall()
+            numbers={str(r["inventory_number"]).strip().upper() for r in stored if r["inventory_number"]}
+            colors={self._bambu_key(r["material"],r["color_name"],r["color_hex"]) for r in stored if r["is_bambu"]}
+            new,existing=[],[]
+            for row in rows:
+                if row["is_bambu"]:
+                    known=self._bambu_key(row["material"],row["color_name"],row["color_hex"]) in colors
+                else:
+                    known=row["number"].upper() in numbers
+                (existing if known else new).append(row)
+            if commit:
+                for row in new:
+                    bambu=row["is_bambu"]
+                    if bambu and not include_bambu:
+                        continue
+                    # Bambu rolls carry no inventory number; RFID completes them later.
+                    fid=db.execute("""INSERT INTO filaments(inventory_number,manufacturer,name,material,color_name,color_hex,product_url,finish,is_bambu)
+                                      VALUES(?,?,?,?,?,?,?,?,?)""",
+                                   (None if bambu else row["number"],row["manufacturer"],
+                                    row["color_name"] if bambu else row["number"],row["material"],
+                                    row["color_name"],row["color_hex"],row["product_url"],row["finish"],int(bambu))).lastrowid
+                    db.execute("INSERT INTO spools(filament_id,notes) VALUES(?,?)",(fid,IMPORT_NOTE if bambu else ""))
+            return new,existing
+
+    def _complete_imported(self, db, material, color_name, color_hex, rfid_uid, tray_uuid, profile, variant, series):
+        """Attach a scanned Bambu identity to a matching roll from the Excel import."""
+        key=self._bambu_key(material,color_name,color_hex)
+        rows=db.execute("""SELECT s.id,s.filament_id,f.material,f.color_name,f.color_hex
+                           FROM spools s JOIN filaments f ON f.id=s.filament_id
+                           WHERE s.active=1 AND f.is_bambu=1 AND s.notes=?
+                             AND s.rfid_uid IS NULL AND s.bambu_tray_uuid IS NULL ORDER BY s.id""",(IMPORT_NOTE,))
+        for row in rows.fetchall():
+            if self._bambu_key(row["material"],row["color_name"],row["color_hex"])==key:
+                db.execute("""UPDATE spools SET rfid_uid=?,bambu_tray_uuid=?,bambu_profile_code=?,
+                              bambu_variant_code=?,notes='' WHERE id=?""",(rfid_uid,tray_uuid,profile,variant,row["id"]))
+                db.execute("UPDATE filaments SET series=? WHERE id=?",(series,row["filament_id"]))
+                return row["id"]
+        return None
 
     def add_filament(self, data):
         name=str(data.get("name","")).strip()

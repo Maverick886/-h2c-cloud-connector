@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.11
+# H2C Filament Manager 1.12
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -49,3 +49,12 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 - Eine Profilkennung kann nur einer Spule zugeordnet werden. Doppelte Zuordnungen werden abgewiesen.
 - Es gibt keine manuelle AMS-Slot-Zuweisung. Ohne passende Kennung bleibt ein Slot als nicht erkannt markiert.
 - Profilkennungen identifizieren ein Filamentprofil, nicht zwingend eine einzelne physische Rolle. Zwei Spulen mit identischem Profilcode sind technisch nicht unterscheidbar.
+
+
+## Excel-Liste importieren (1.12.0)
+
+- **Filamentlager > Excel-Liste importieren**, dann eine `.xlsx`-Datei (max. 2 MB) wählen.
+- Spaltenfolge: Nummer, Hersteller, Material, Oberfläche, Farbe, optional Shop-Link. Eine Kopfzeile ist nicht nötig.
+- Vor dem Speichern erscheint eine Vorschau. Vorhandene Spulen werden nie überschrieben.
+- Zeilen mit Hersteller Bambu Lab und Bambu-Artikelnummer (z. B. 10101) sind standardmäßig abgewählt. Sie werden ohne Nummer mit dem Katalognamen angelegt.
+- Das Restgewicht steht nach dem Import auf dem Standardwert 1000 g.

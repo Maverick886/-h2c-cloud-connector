@@ -16,6 +16,7 @@ from PIL import Image
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
 from app.inventory import InventoryStore, InventoryError
+from app.stock_import import decode_workbook, parse_workbook
 from app.bambu_catalog import load_rfid_catalog, resolve_bambu_color
 
 try:
@@ -218,8 +219,8 @@ class Handler(BaseHTTPRequestHandler):
             if not token:
                 self._send(503, {"status": "not_configured", "message": "Bitte zuerst Bambu Cloud verbinden."})
                 return
-            serial = urlparse(self.path).query
-            serial = serial.removeprefix("device_id=")
+            query = parse_qs(urlparse(self.path).query)
+            serial = query.get("device_id", [""])[0].strip()
             if not serial or len(serial) > 64:
                 self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
                 return
@@ -233,6 +234,9 @@ class Handler(BaseHTTPRequestHandler):
                 client = BambuCloudTelemetry(serial, uid, token, REGION)
                 TELEMETRY[serial] = client
                 client.start()
+            # First poll of a manual refresh may force a new report; later polls
+            # only repeat the request while AMS data is still missing.
+            TELEMETRY[serial].request_refresh(force=query.get("refresh", ["0"])[0] == "1")
             self._send(200, {"status": "ok", "telemetry": TELEMETRY[serial].snapshot()})
             return
         if path == "/api/inventory/bambu-candidates":
@@ -323,7 +327,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         path = urlparse(self.path).path
         try:
-            data = self._body(4_300_000 if path in ("/api/inventory/analyze-image", "/api/inventory/item", "/api/inventory/update") else 16384)
+            data = self._body(4_300_000 if path in ("/api/inventory/analyze-image", "/api/inventory/item", "/api/inventory/update", "/api/inventory/import") else 16384)
 
             if path == "/api/inventory/analyze-image":
                 raw = str(data.get("image", ""))
@@ -362,6 +366,13 @@ class Handler(BaseHTTPRequestHandler):
                     color_name = "Farbton prüfen"
                 self._send(200, {"status":"ok", "color_name":color_name, "color_hex":"#%02X%02X%02X" % rgb, "note":"Farbvorschlag aus dem Bild – bitte vor dem Speichern prüfen."}); return
 
+            if path == "/api/inventory/import":
+                rows=parse_workbook(decode_workbook(data.get("file")), BAMBU_RFID_CATALOG)
+                commit=data.get("commit") is True
+                include_bambu=data.get("include_bambu") is True
+                new,existing=INVENTORY.import_rows(rows,include_bambu,commit)
+                added=sum(1 for row in new if include_bambu or not row["is_bambu"]) if commit else 0
+                self._send(200,{"status":"ok","new":new,"existing":len(existing),"added":added}); return
             if path == "/api/inventory/item":
                 sid=INVENTORY.create_item(data)
                 self._send(201,{"status":"ok","id":sid}); return
