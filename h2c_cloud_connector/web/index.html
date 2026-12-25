@@ -142,6 +142,21 @@ input,select{width:100%;min-height:46px;padding:11px 12px;color:#f2f5f5;backgrou
 pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2;font-size:.75rem}
 .empty-state{padding:22px 16px;text-align:center;color:#b9c1c5}
 
+/* Suche, Gewicht, Preise */
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.filters input{grid-column:1/-1}.filters select{padding:10px 8px;font-size:.86rem}
+.weight-btn{display:inline-flex;width:auto;min-height:40px;margin:6px 0 0;padding:6px 12px;font-size:.74rem;letter-spacing:0;text-transform:none;filter:none;white-space:nowrap;--c:7px;--edge:var(--steel);--fill:var(--dark)}
+.low .weight-btn,.low .remaining-cell{color:var(--amber)}
+.weight-form{max-width:min(600px,calc(100vw - 48px));display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.weight-form p{grid-column:1/-1;margin:10px 0 0}
+.shop-link{display:inline-flex;align-items:center;min-height:44px;margin-right:10px;color:var(--amber);font-weight:700}
+.usage{margin:8px 0;padding:10px 12px;background:#0b0d0e;border-left:3px solid var(--green)}
+.usage.open{border-color:var(--amber)}.usage.ignored,.usage.measured{border-color:#6b7174}
+.usage b{display:block;font-size:.88rem;overflow-wrap:anywhere}.usage button{margin-top:8px;min-height:44px}
+.usage .pair{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;margin-top:8px}
+.price-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;margin-top:8px;font-size:.88rem;overflow-wrap:anywhere}
+.price-row input{padding:9px 8px}.price-panel h3{margin-top:18px}
+
 /* Import */
 .import-box{margin:12px 0;padding:14px 16px 16px}
 .import-list{max-height:260px;overflow:auto;margin:8px 0;padding:0;list-style:none;font-size:.84rem}
@@ -190,7 +205,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2;font-size:.75rem}
 <div id="printerPanel" hidden><div id="printerBody"></div>
 <h2>Systemdiagnose</h2><p>Verbindungs- und Datenbankstatus.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></div>
 <button class="refresh-button" id="refreshBtn" onclick="devices()"><svg class="ico" viewBox="0 0 24 24"><path d="M20 9A8.5 8.5 0 0 0 4.500 8M4 15a8.500 8.500 0 0 0 15.500 1M20 3v6h-6M4 21v-6h6"/></svg>Aktualisieren</button><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div></section>
-<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div></div><button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Excel-Liste importieren</button><input id="importFile" type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="previewImport(event)"><div id="importPanel" role="status"></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
+<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div></div><button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Excel-Liste importieren</button><input id="importFile" type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="previewImport(event)"><div id="importPanel" role="status"></div><div class="filters"><input id="qText" type="search" placeholder="Nummer, Farbe, Hersteller …" aria-label="Filament suchen" oninput="applyFilters()"><select id="qMaterial" aria-label="Material" onchange="applyFilters()"></select><select id="qMaker" aria-label="Hersteller" onchange="applyFilters()"></select><select id="qState" aria-label="Status" onchange="applyFilters()"><option value="">Alle Spulen</option><option value="ams">Gerade im AMS</option><option value="low">Fast leer</option></select></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
 <section id="page-create" class="page"><h1>Spule anlegen</h1><p>Wähle zuerst, ob du eine Fremdspule oder eine Bambu-Spule eintragen möchtest.</p>
 <div id="spoolTypePicker" class="form-actions"><button type="button" onclick="selectSpoolType('foreign')">Fremdspule</button><button type="button" class="secondary" onclick="selectSpoolType('bambu')">Bambu-Spule</button></div>
 <div id="foreignForm" hidden><button type="button" class="secondary" onclick="resetSpoolType()">Andere Spulenart wählen</button><div class="form-grid"><div><label for="fNumber">Inventarnummer</label><input id="fNumber" placeholder="z. B. 101 oder F0007" autocomplete="off"></div><div><label for="fManufacturer">Hersteller</label><input id="fManufacturer" placeholder="z. B. Overture" autocomplete="organization"></div><div><label for="fMaterial">Material</label><input id="fMaterial" placeholder="z. B. PLA, PETG, ASA" autocomplete="off"></div></div>
@@ -401,32 +416,26 @@ function renderActiveMapping(id,telemetry,container){
  entries.forEach(text=>{const row=document.createElement("p");row.className="match-slot-detail";row.textContent=text;panel.appendChild(row)});
  container.appendChild(panel);
 }
-async function loadRecentTasks(id,container){
+async function loadRecentTasks(id,container,items=[]){
  container.querySelectorAll(".match-panel.task-panel").forEach(old=>old.remove());
  const panel=document.createElement("div");panel.className="match-panel task-panel";
- const title=document.createElement("h3");title.textContent="Letzte Druckzuordnungen";panel.appendChild(title);
- const note=document.createElement("p");note.textContent="Bambu-Cloud-Aufträge zum Abgleich von AMS-Fach und Filamentmenge. Mengen sind Slicer-Schätzungen; Roger zieht hier nichts vom Lager ab.";panel.appendChild(note);
- const list=document.createElement("div");list.className="task-list";panel.appendChild(list);container.appendChild(panel);
+ const title=document.createElement("h3");title.textContent="Letzte Drucke";panel.appendChild(title);
+ const note=document.createElement("p");note.textContent="Fertige Drucke zieht Roger automatisch von der Spule im AMS-Fach ab. Die Mengen sind Schätzungen vom Slicer. Abbrüche und unbekannte Spulen entscheidest du selbst.";panel.appendChild(note);
+ const list=document.createElement("div");list.className="task-list";panel.appendChild(list);container.prepend(panel);
  try{
   const response=await fetch("api/print/tasks?device_id="+encodeURIComponent(id));const data=await response.json();
   if(!response.ok)throw new Error(data.message||"Druckhistorie nicht verfügbar");
-  const tasks=Array.isArray(data.tasks)?data.tasks.slice(0,5):[];
+  const tasks=Array.isArray(data.tasks)?data.tasks.slice(0,10):[];
   if(!tasks.length){const empty=document.createElement("p");empty.textContent="Keine Cloud-Aufträge gefunden.";list.appendChild(empty);return}
   tasks.forEach(task=>{
    const entry=document.createElement("div");entry.className="task-entry";
    const heading=document.createElement("strong");heading.textContent=String(task.title||"Druckauftrag");entry.appendChild(heading);
-   const meta=document.createElement("p");meta.textContent="Status: "+({2:"Fertig",3:"Abbruch / Fehler"}[Number(task.status)]||("Code "+String(task.status??"unbekannt")))+(task.endTime||task.end_time?" · beendet: "+String(task.endTime||task.end_time):"");entry.appendChild(meta);
-   const mapping=task.amsDetailMapping;
+   const meta=document.createElement("p");meta.textContent="Status: "+({2:"Fertig",3:"Abbruch / Fehler"}[Number(task.status)]||("Code "+String(task.status??"unbekannt")))+(task.endTime||task.end_time?" · "+when(task.endTime||task.end_time):"");entry.appendChild(meta);
+   const usage=task.usage||[],mapping=(Array.isArray(task.amsDetailMapping)?task.amsDetailMapping:[]).filter(m=>m&&typeof m==="object");
+   const parts=mapping.map(m=>({grams:Number(m.weight)||0,material:m.targetFilamentType||m.filamentType}));
    const detail=document.createElement("p");
-   if(Array.isArray(mapping)&&mapping.length){
-    detail.textContent=mapping.map(item=>{
-     if(!item||typeof item!=="object")return String(item);
-     const ams=Number(item.amsId);const slot=Number(item.slotId);
-     const place=(Number.isFinite(ams)?"AMS "+(ams+1):"AMS ?")+" / "+(Number.isFinite(slot)?"Fach "+(slot+1):"Fach ?");
-     return place+" · "+String(item.weight??"?")+" g";
-    }).join("; ");
-   }else detail.textContent="Keine AMS-Fachmengen im Auftrag enthalten.";
-   entry.appendChild(detail);list.appendChild(entry);
+   detail.textContent=[parts.length?gramText(parts.reduce((sum,p)=>sum+p.grams,0)):"Keine Mengen im Auftrag enthalten.",priceText(parts)].filter(Boolean).join(" · ");
+   entry.appendChild(detail);usage.forEach(use=>entry.append(renderUsage(use,items,()=>loadRecentTasks(id,container,items))));list.appendChild(entry);
   });
  }catch(error){const message=document.createElement("p");message.className="match-warn";message.textContent=error.message;list.appendChild(message)}
 }
@@ -475,7 +484,7 @@ async function loadStatus(id){
    });
    const inventoryResponse=await fetch("api/inventory");
    const inventoryJson=await inventoryResponse.json();
-   inventoryItems=inventoryJson.items||inventoryJson.spools||[];
+   inventoryItems=inventoryJson.items||[];window.rogerPrices=inventoryJson.prices||{};
   }catch(matchError){console.warn("Filamentabgleich konnte nicht geladen werden",matchError)}
   const ams=renderAms(out,t.ams||{},inventoryMatches,inventoryItems,id);
   if(document.getElementById("page-inventory")?.classList.contains("active"))await loadInventory();
@@ -488,7 +497,8 @@ async function loadStatus(id){
   const live=Boolean(t.connected&&t.ready);
   setTop(live?"Verbunden":t.connected?"Keine AMS-Daten":"Warte auf Drucker",live);
   const body=document.getElementById("printerBody");
-  await loadRecentTasks(id,body);
+  await loadRecentTasks(id,body,inventoryItems);
+  body.querySelectorAll(".price-panel").forEach(old=>old.remove());renderPrices(body,inventoryItems);
   renderActiveMapping(id,t,body);
  }catch(e){setTop("Keine Verbindung");out.replaceChildren(el("div","empty-state",e.message))}
 }
@@ -554,6 +564,69 @@ async function clearProfileAssignment(id,label){
  try{await call("api/inventory/profile-unmap",{spool_id:Number(id)});await loadInventory()}catch(e){alert(e.message)}
 }
 async function deleteItem(id){const row=window.inventoryItems.find(x=>Number(x.id)===Number(id));if(!row)return;if(!confirm("Spule "+row.inventory_number+" wirklich löschen?"))return;try{await call("api/inventory/delete",{id:Number(id)});await loadInventory()}catch(e){alert(e.message)}}
+function baseMaterial(value){return String(value||"").trim().toUpperCase().split(/\s/)[0]}
+function fillFilters(items){
+ const fill=(id,label,values)=>{const box=document.getElementById(id),old=box.value;box.replaceChildren(new Option(label,""),...[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de")).map(v=>new Option(v,v)));box.value=[...box.options].some(o=>o.value===old)?old:""};
+ fill("qMaterial","Material",items.map(i=>baseMaterial(i.material)));fill("qMaker","Hersteller",items.map(i=>i.manufacturer));
+}
+function applyFilters(){
+ const get=id=>document.getElementById(id).value,words=get("qText").toLowerCase().split(/\s+/).filter(Boolean),material=get("qMaterial"),maker=get("qMaker"),state=get("qState");
+ const rows=[...document.querySelectorAll("#inventoryList tr[data-id]")];let shown=0;
+ document.querySelectorAll(".weight-row").forEach(r=>r.remove());
+ rows.forEach(row=>{
+  const i=window.inventoryItems.find(x=>String(x.id)===row.dataset.id),text=[i.inventory_number,i.manufacturer,i.material,i.color_name,i.name,i.finish,i.product_name].join(" ").toLowerCase();
+  const ok=words.every(w=>text.includes(w))&&(!material||baseMaterial(i.material)===material)&&(!maker||i.manufacturer===maker)&&(!state||(state==="ams"?i.ams_place:i.shown_low));
+  row.hidden=!ok;if(ok)shown++;
+ });
+ const note=document.querySelector("#inventoryList > .empty-state");if(note&&rows.length){note.hidden=shown>0;note.textContent="Keine Spule passt zur Suche."}
+}
+function field(label,value,placeholder){const wrap=el("div"),input=el("input"),id="w"+Math.random().toString(36).slice(2),text=el("label","",label);text.htmlFor=input.id=id;input.inputMode="decimal";input.value=value??"";if(placeholder)input.placeholder=placeholder;wrap.append(text,input);return[wrap,input]}
+function openWeight(item,row){
+ const open=row.nextElementSibling?.classList.contains("weight-row");document.querySelectorAll(".weight-row").forEach(r=>r.remove());if(open)return;
+ // Leergewicht desselben Herstellers vorschlagen.
+ const tare=item.empty_weight??window.inventoryItems.find(i=>i.manufacturer===item.manufacturer&&i.empty_weight)?.empty_weight;
+ const line=el("tr","weight-row"),cell=el("td"),form=el("form","weight-form"),[a,scale]=field("Waage zeigt (g)"),[b,empty]=field("Leerspule (g)",tare,"z. B. 200"),hint=el("p","","Rolle wiegen und eintragen."),save=el("button","","Speichern"),cancel=el("button","secondary","Abbrechen");
+ cell.colSpan=6;cancel.type="button";cancel.onclick=()=>line.remove();
+ const num=x=>Number(x.value.replace(",","."));
+ form.oninput=()=>{const rest=num(scale)-num(empty);hint.className="";hint.textContent=scale.value&&rest>=0?"Rest: "+Math.round(rest)+" g":"Rolle wiegen und eintragen."};
+ form.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{await call("api/inventory/weight",{id:item.id,scale:scale.value,empty:empty.value});await loadInventory()}catch(err){save.disabled=false;hint.className="match-warn";hint.textContent=err.message}};
+ form.append(a,b,hint,save,cancel);cell.append(form);line.append(cell);row.after(line);scale.focus();
+}
+const gramText=v=>v.toLocaleString("de-DE",{maximumFractionDigits:1,useGrouping:false})+" g";
+const when=v=>{const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})};
+const euro=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+function priceText(parts){
+ let cost=0,sale=0,missing=false;
+ parts.forEach(p=>{const price=window.rogerPrices?.[baseMaterial(p.material)];cost+=p.grams*(price?.buy_kg||0)/1000;sale+=p.grams*(price?.sell_g||0);if(!price?.sell_g)missing=true});
+ return [sale?"Verkauf "+euro(sale):"",cost?"Material "+euro(cost):"",missing&&sale?"(nicht alle Preise eingetragen)":""].filter(Boolean).join(" · ");
+}
+function renderUsage(use,items,reload){
+ const box=el("div","usage "+use.state),amount=use.state==="booked"?use.booked:use.grams,grams=gramText(amount),[ams,slot]=use.slot.split(":"),place=use.slot?"AMS "+(Number(ams)+1)+" / Fach "+(Number(slot)+1):"Externe Spule";
+ const text={booked:grams+" abgezogen: "+(use.spool_label||"gelöschte Spule"),measured:grams+": "+(use.spool_label||"Bambu-Spule")+" (misst der Drucker)",ignored:grams+" nicht abgezogen",open:"Noch offen: bis zu "+grams}[use.state];
+ const msg=el("p","match-warn");msg.setAttribute("role","status");
+ const act=async(button,data)=>{button.disabled=true;try{await call("api/print/usage",{task_id:use.task_id,item:use.item,...data});await reload();await loadInventory()}catch(e){button.disabled=false;msg.textContent=e.message}};
+ box.append(el("b","",text),el("small","",[place,use.material].filter(Boolean).join(" · ")));
+ if(use.state==="open"){
+  const pair=el("div","pair"),input=el("input"),select=el("select"),book=el("button","","Abziehen"),skip=el("button","secondary","Nicht abziehen");
+  input.inputMode="decimal";input.value=grams.replace(" g","");input.setAttribute("aria-label","Gramm");select.setAttribute("aria-label","Spule");
+  select.append(new Option("Spule wählen …",""),...items.map(i=>new Option([i.inventory_number||i.color_name||i.name,i.manufacturer,i.material].filter(Boolean).join(" · "),i.id)));if(use.spool_id)select.value=String(use.spool_id);
+  book.onclick=()=>act(book,{action:"book",grams:input.value,spool_id:select.value});skip.onclick=()=>act(skip,{action:"ignore"});
+  pair.append(input,select);box.append(pair,book,skip);
+ }else if(use.state!=="measured"){const undo=el("button","secondary","Rückgängig");undo.onclick=()=>act(undo,{action:"undo"});box.append(undo)}
+ box.append(msg);return box;
+}
+function renderPrices(container,items){
+ const panel=el("div","match-panel price-panel"),rows=el("div"),save=el("button","secondary","Preise speichern"),msg=el("p");msg.setAttribute("role","status");
+ const materials=[...new Set([...items.map(i=>baseMaterial(i.material)),...Object.keys(window.rogerPrices||{})].filter(Boolean))].sort();
+ const head=el("div","price-row");head.append(el("b","","Material"),el("small","","Einkauf €/kg"),el("small","","Verkauf €/g"));rows.append(head);
+ const inputs=materials.map(name=>{const row=el("div","price-row"),price=window.rogerPrices?.[name]||{},make=(value,label)=>{const i=el("input");i.inputMode="decimal";i.value=value?String(value).replace(".",","):"";i.setAttribute("aria-label",name+" "+label);return i},buy=make(price.buy_kg,"Einkauf pro Kilo"),sell=make(price.sell_g,"Verkauf pro Gramm");row.append(el("span","",name),buy,sell);rows.append(row);return[name,buy,sell]});
+ save.onclick=async()=>{save.disabled=true;try{const prices={};inputs.forEach(([name,buy,sell])=>prices[name]={buy_kg:buy.value,sell_g:sell.value});window.rogerPrices=(await call("api/prices",{prices})).prices;msg.className="";msg.textContent="Preise gespeichert.";update()}catch(e){msg.className="match-warn";msg.textContent=e.message}finally{save.disabled=false}};
+ const calc=el("div","weight-form"),[g,grams]=field("Druck in Gramm","","z. B. 387"),mWrap=el("div"),mLabel=el("label","","Material"),select=el("select"),result=el("p");
+ select.id="calcMaterial";mLabel.htmlFor=select.id;select.append(...materials.map(m=>new Option(m,m)));if(materials.includes("PLA"))select.value="PLA";mWrap.append(mLabel,select);
+ const update=()=>{const value=Number(grams.value.replace(",","."));result.textContent=value>0?priceText([{grams:value,material:select.value}])||"Für dieses Material ist noch kein Preis eingetragen.":""};
+ grams.oninput=select.onchange=update;calc.append(g,mWrap,result);
+ panel.append(el("h3","","Preisrechner"),calc,el("h3","","Preise"),rows,save,msg);container.append(panel);
+}
 let importData="";
 function importLabel(row){return (row.is_bambu?[row.color_name,row.material]:[row.number,row.manufacturer,row.material,row.finish,row.color_name]).filter(Boolean).join(" · ")}
 function importList(rows){const list=el("ul","import-list");rows.forEach(row=>list.append(el("li","",importLabel(row))));return list}
@@ -584,7 +657,7 @@ async function previewImport(event){
  }catch(e){panel.replaceChildren(el("p","match-warn",e.message))}
  finally{input.value=""}
 }
-async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];window.inventoryItems=items;const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["ID","Filament","Hersteller","Material","Rest","Aktionen"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const idCell=document.createElement("td");idCell.dataset.label="ID";idCell.className="id-cell";idCell.textContent=item.id??"—";const n=document.createElement("td");n.dataset.label="Filament";n.className="number-cell";if(item.is_bambu){
+async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];window.inventoryItems=items;window.rogerPrices=j.prices||{};const out=document.getElementById("inventoryList");out.replaceChildren();const low=items.filter(i=>i.is_low).length;document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert"+(low?" · "+low+" fast leer":"");if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["ID","Filament","Hersteller","Material","Rest","Aktionen"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");row.dataset.id=item.id;const idCell=document.createElement("td");idCell.dataset.label="ID";idCell.className="id-cell";idCell.textContent=item.id??"—";const n=document.createElement("td");n.dataset.label="Filament";n.className="number-cell";if(item.is_bambu){
  const colorDot=document.createElement("span");
  colorDot.className="bambu-color-dot";
  const rawColor=String(item.color_hex||"").trim();
@@ -596,9 +669,10 @@ async function loadInventory(){try{const r=await fetch("api/inventory");const j=
  nameLabel.className="bambu-color-label";
  nameLabel.textContent=item.color_name||item.name||"Farbname fehlt";
  n.appendChild(nameLabel);
-}else{const rawForeignColor=String(item.color_hex||"").trim();if(rawForeignColor){const foreignDot=document.createElement("span");foreignDot.className="bambu-color-dot";foreignDot.style.backgroundColor=colorCss(rawForeignColor);foreignDot.title=(item.color_name||"Gespeicherte Filamentfarbe")+" · "+rawForeignColor;n.appendChild(foreignDot)}const numberLabel=document.createElement("span");numberLabel.textContent=item.inventory_number||"—";n.appendChild(numberLabel);if(item.color_name){const colorLabel=document.createElement("div");colorLabel.className="inventory-weight";colorLabel.textContent=item.color_name+(rawForeignColor?" · "+rawForeignColor.toUpperCase():"");n.appendChild(colorLabel)}}const weight=document.createElement("div");weight.className="inventory-weight";const live=window.liveSpoolWeights?.[String(item.id)];const initial=Number(live?.initial??item.initial_weight??1000);const remaining=Number(live?.remaining??item.remaining_weight??initial);weight.textContent="Start: "+Math.round(initial)+" g";n.appendChild(weight);const m=document.createElement("td");m.dataset.label="Hersteller";m.textContent=item.manufacturer||"—";const mat=document.createElement("td");mat.dataset.label="Material";const chip=document.createElement("span");chip.className="material-chip";chip.textContent=(item.material||"—")+(item.series?" · "+item.series:"");mat.appendChild(chip);const rest=document.createElement("td");rest.dataset.label="Rest";rest.className="weight-cell remaining-cell";rest.textContent=Math.round(remaining)+" g";const actions=document.createElement("td");actions.className="action-cell";actions.dataset.label="Aktionen";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent=item.is_bambu?"Farbe bearbeiten":"Bearbeiten";edit.onclick=()=>item.is_bambu?editBambuColor(item.id,item.color_name||item.name):editItem(item.id);const del=document.createElement("button");del.textContent="Löschen";del.className="delete-btn";del.onclick=()=>deleteItem(item.id);actions.append(edit);
+}else{const rawForeignColor=String(item.color_hex||"").trim();if(rawForeignColor){const foreignDot=document.createElement("span");foreignDot.className="bambu-color-dot";foreignDot.style.backgroundColor=colorCss(rawForeignColor);foreignDot.title=(item.color_name||"Gespeicherte Filamentfarbe")+" · "+rawForeignColor;n.appendChild(foreignDot)}const numberLabel=document.createElement("span");numberLabel.textContent=item.inventory_number||"—";n.appendChild(numberLabel);if(item.color_name){const colorLabel=document.createElement("div");colorLabel.className="inventory-weight";colorLabel.textContent=item.color_name+(rawForeignColor?" · "+rawForeignColor.toUpperCase():"");n.appendChild(colorLabel)}}const weight=document.createElement("button");weight.type="button";weight.className="weight-btn";const live=window.liveSpoolWeights?.[String(item.id)];const initial=Number(live?.initial??item.initial_weight??1000);const remaining=Number(live?.remaining??item.remaining_weight??initial);weight.textContent="Rest "+Math.round(remaining)+" g von "+Math.round(initial)+" g";weight.title="Gewicht eintragen";weight.onclick=()=>openWeight(item,row);item.shown_low=live?remaining<=j.low_limit:item.is_low;row.classList.toggle("low",item.shown_low);if(item.ams_place)n.appendChild(el("div","inventory-weight",item.ams_place));n.appendChild(weight);const m=document.createElement("td");m.dataset.label="Hersteller";m.textContent=item.manufacturer||"—";const mat=document.createElement("td");mat.dataset.label="Material";const chip=document.createElement("span");chip.className="material-chip";chip.textContent=(item.material||"—")+(item.series?" · "+item.series:"");mat.appendChild(chip);const rest=document.createElement("td");rest.dataset.label="Rest";rest.className="weight-cell remaining-cell";rest.textContent=Math.round(remaining)+" g";const actions=document.createElement("td");actions.className="action-cell";actions.dataset.label="Aktionen";const edit=document.createElement("button");edit.className="edit-btn";edit.textContent=item.is_bambu?"Farbe bearbeiten":"Bearbeiten";edit.onclick=()=>item.is_bambu?editBambuColor(item.id,item.color_name||item.name):editItem(item.id);const del=document.createElement("button");del.textContent="Löschen";del.className="delete-btn";del.onclick=()=>deleteItem(item.id);actions.append(edit);
+if(item.shown_low&&/^https?:\/\//i.test(item.product_url||"")){const shop=el("a","shop-link","Nachbestellen");shop.href=item.product_url;shop.target="_blank";shop.rel="noopener noreferrer";actions.append(shop)}
 if(item.bambu_profile_code){
  const unmap=document.createElement("button");unmap.className="secondary";unmap.textContent="Zuordnung aufheben";unmap.title="Gespeicherte AMS-Profilkennung entfernen";unmap.onclick=()=>clearProfileAssignment(item.id,item.name||item.inventory_number||"Spule");actions.appendChild(unmap);
 }
-actions.append(del);row.append(idCell,n,m,mat,rest,actions);tbody.appendChild(row)});table.appendChild(tbody);const wrap=document.createElement("div");wrap.className="inventory-table-wrap";wrap.appendChild(table);out.appendChild(wrap)}catch(e){document.getElementById("inventoryList").textContent=e.message}}</script></body></html>
+actions.append(del);row.append(idCell,n,m,mat,rest,actions);tbody.appendChild(row)});table.appendChild(tbody);const wrap=document.createElement("div");wrap.className="inventory-table-wrap";wrap.appendChild(table);out.appendChild(wrap);out.appendChild(el("p","empty-state",""));fillFilters(items);applyFilters()}catch(e){document.getElementById("inventoryList").textContent=e.message}}</script></body></html>
 

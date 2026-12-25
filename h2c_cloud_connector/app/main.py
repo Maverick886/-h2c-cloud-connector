@@ -4,8 +4,10 @@ import io
 import json
 import logging
 import os
+import re
 import secrets
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -16,6 +18,7 @@ from PIL import Image
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
 from app.inventory import InventoryStore, InventoryError
+from app.consumption import ConsumptionStore, task_key
 from app.stock_import import decode_workbook, parse_workbook
 from app.bambu_catalog import load_rfid_catalog, resolve_bambu_color
 
@@ -41,6 +44,16 @@ PENDING_LOGIN = {}
 TELEMETRY = {}
 USER_AGENT = "H2C-Filament-Manager/1.0.0"
 INVENTORY = InventoryStore(str(DATA_DIR / "filament_inventory.db"))
+CONSUMPTION = ConsumptionStore(INVENTORY)
+TELEMETRY_LOCK = threading.Lock()
+POLL_SECONDS = 180
+NOTIFY_SERVICE = os.getenv("NOTIFY_SERVICE", "").strip().removeprefix("notify.")
+if not re.fullmatch(r"[a-z0-9_]+", NOTIFY_SERVICE) or NOTIFY_SERVICE == "null":
+    NOTIFY_SERVICE = ""
+try:
+    LOW_STOCK_GRAMS = int(os.getenv("LOW_STOCK_GRAMS", "150"))
+except ValueError:
+    LOW_STOCK_GRAMS = 150
 try:
     _updated_bambu_spools = INVENTORY.backfill_bambu_catalog(BAMBU_RFID_CATALOG)
     if _updated_bambu_spools:
@@ -89,6 +102,84 @@ def bambu_post(path, payload, session, expect_json=True):
         if not expect_json:
             return {}
         raise ValueError("Bambu Cloud hat eine unerwartete Antwort geliefert.") from exc
+
+
+def get_telemetry(serial, token):
+    """Return the live connection of a printer and open it when needed."""
+    with TELEMETRY_LOCK:
+        if serial not in TELEMETRY:
+            uid = BambuCloudClient(token, REGION).get_user_id()
+            client = BambuCloudTelemetry(serial, uid, token, REGION)
+            TELEMETRY[serial] = client
+            client.start()
+        return TELEMETRY[serial]
+
+
+def notify_low_stock():
+    supervisor = os.getenv("SUPERVISOR_TOKEN", "")
+    if not NOTIFY_SERVICE or not supervisor:
+        return
+    low = CONSUMPTION.newly_low(LOW_STOCK_GRAMS)
+    if not low:
+        return
+    lines = [" ".join(str(v) for v in (s["manufacturer"], s["inventory_number"], s["material"], s["color_name"]) if v)
+             + f": noch {round(s['remaining_weight'])} g" for s in low]
+    response = requests.post(f"http://supervisor/core/api/services/notify/{NOTIFY_SERVICE}",
+                             json={"title": "Filament fast leer", "message": "\n".join(lines)},
+                             headers={"Authorization": f"Bearer {supervisor}"}, timeout=15)
+    if response.ok:
+        CONSUMPTION.mark_notified([s["id"] for s in low])
+    else:
+        LOGGER.warning("Low stock notification failed with HTTP %s.", response.status_code)
+
+
+def poll_consumption(serials):
+    token = load_token()
+    if not token:
+        return
+    cloud = BambuCloudClient(token, REGION)
+    for serial in serials or [d["device_id"] for d in cloud.get_devices() if d.get("device_id")]:
+        telemetry = get_telemetry(serial, token)
+        telemetry.request_refresh()
+        snapshot = telemetry.snapshot()
+        if not snapshot["connected"] or not snapshot["ready"]:
+            continue  # Wait for the live AMS report instead of guessing the slots.
+        slots = CONSUMPTION.slots(serial, snapshot["ams"])
+        CONSUMPTION.store_measured(slots)
+        booked = CONSUMPTION.process(serial, cloud.get_recent_tasks(serial, 20), slots,
+                                     snapshot["print"].get("gcode_state", ""))
+        if booked:
+            LOGGER.info("Booked filament use for %s AMS slots.", booked)
+
+
+def consumption_loop():
+    while True:
+        try:
+            poll_consumption([])
+        except BambuCloudError as exc:
+            LOGGER.warning("Print history is not available: %s", exc)
+        except Exception:
+            LOGGER.exception("Filament use could not be updated.")
+        try:
+            notify_low_stock()
+        except Exception as exc:
+            LOGGER.warning("Low stock notification failed (%s).", type(exc).__name__)
+        time.sleep(POLL_SECONDS)
+
+
+def inventory_items():
+    """All spools including their current AMS position."""
+    items = INVENTORY.spools()
+    places = {}
+    for serial, client in list(TELEMETRY.items()):
+        for match in INVENTORY.match(serial, client.snapshot().get("ams") or {}):
+            if match["spool"]:
+                places[match["spool"]["id"]] = f"AMS {int(match['ams_id']) + 1} · Fach {int(match['slot_id']) + 1}" \
+                    if match["ams_id"].isdigit() and match["slot_id"].isdigit() else "AMS"
+    for item in items:
+        item["ams_place"] = places.get(item["id"])
+        item["is_low"] = item["remaining_weight"] <= LOW_STOCK_GRAMS
+    return items
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -144,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/inventory":
-            self._send(200, {"status":"ok","items":INVENTORY.spools(),"filaments":INVENTORY.filaments(),"spools":INVENTORY.spools()})
+            self._send(200, {"status":"ok","items":inventory_items(),"low_limit":LOW_STOCK_GRAMS,"prices":CONSUMPTION.prices()})
             return
         if path == "/api/diagnostics":
             result = {"service":"H2C Filament Manager","version":APP_VERSION,"region":REGION,
@@ -205,11 +296,12 @@ class Handler(BaseHTTPRequestHandler):
                 tasks = BambuCloudClient(token, REGION).get_recent_tasks(serial, 20)
                 # Expose only fields needed to compare completed jobs with AMS slots.
                 safe_tasks = []
+                usage = CONSUMPTION.usage()
                 for task in tasks:
                     safe_tasks.append({key:task.get(key) for key in (
                         "title","status","startTime","endTime","start_time","end_time",
-                        "job_id","task_id","subtask_id","amsDetailMapping"
-                    ) if key in task})
+                        "job_id","task_id","subtask_id","amsDetailMapping","weight"
+                    ) if key in task} | {"usage":usage.get(task_key(task),[])})
                 self._send(200,{"status":"ok","tasks":safe_tasks})
             except BambuCloudError as exc:
                 self._send(502,{"status":"error","message":str(exc)})
@@ -225,15 +317,11 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(400, {"status": "error", "message": "Keine gültige Geräte-ID angegeben."})
                 return
             try:
-                uid = BambuCloudClient(token, REGION).get_user_id()
+                get_telemetry(serial, token)
             except BambuCloudError as exc:
                 LOGGER.warning("Bambu account UID lookup failed: %s", exc)
                 self._send(502, {"status": "error", "message": str(exc)})
                 return
-            if serial not in TELEMETRY:
-                client = BambuCloudTelemetry(serial, uid, token, REGION)
-                TELEMETRY[serial] = client
-                client.start()
             # First poll of a manual refresh may force a new report; later polls
             # only repeat the request while AMS data is still missing.
             TELEMETRY[serial].request_refresh(force=query.get("refresh", ["0"])[0] == "1")
@@ -366,6 +454,15 @@ class Handler(BaseHTTPRequestHandler):
                     color_name = "Farbton prüfen"
                 self._send(200, {"status":"ok", "color_name":color_name, "color_hex":"#%02X%02X%02X" % rgb, "note":"Farbvorschlag aus dem Bild – bitte vor dem Speichern prüfen."}); return
 
+            if path == "/api/inventory/weight":
+                rest=CONSUMPTION.set_weight(int(data.get("id",0)),data.get("scale"),data.get("empty"))
+                self._send(200,{"status":"ok","remaining":rest}); return
+            if path == "/api/print/usage":
+                CONSUMPTION.decide(data.get("task_id"),data.get("item",0),data.get("action"),
+                                   int(data.get("spool_id") or 0),data.get("grams"))
+                self._send(200,{"status":"ok"}); return
+            if path == "/api/prices":
+                self._send(200,{"status":"ok","prices":CONSUMPTION.set_prices(data.get("prices"))}); return
             if path == "/api/inventory/import":
                 rows=parse_workbook(decode_workbook(data.get("file")), BAMBU_RFID_CATALOG)
                 commit=data.get("commit") is True
@@ -518,6 +615,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     host, port = "0.0.0.0", 8099
     LOGGER.info("Starting H2C Cloud Connector on %s:%s", host, port)
+    threading.Thread(target=consumption_loop, name="consumption", daemon=True).start()
     ThreadingHTTPServer((host, port), Handler).serve_forever()
 
 
