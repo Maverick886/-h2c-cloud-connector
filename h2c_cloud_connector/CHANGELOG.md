@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.12.0
+- Neu im Filamentlager: „Excel-Liste importieren“ (.xlsx) mit Vorschau vor dem Speichern.
+- Vorhandene Spulen bleiben unverändert, nur fehlende Nummern kommen dazu.
+- Bambu-Farben sind optional. Sie bekommen keine Nummer und werden beim Anlegen über „Bambu-Spule“ per RFID ergänzt statt doppelt gespeichert.
+
 ## 1.11.1
 - AMS-Abfrage repariert: Roger wartet jetzt auf die echten AMS-Daten und fragt bei Bedarf erneut nach.
 - „Aktualisieren“ fordert einen neuen Bericht vom Drucker an (höchstens einmal pro Minute, wenn schon Daten da sind).

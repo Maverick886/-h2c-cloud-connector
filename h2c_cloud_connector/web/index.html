@@ -142,6 +142,13 @@ input,select{width:100%;min-height:46px;padding:11px 12px;color:#f2f5f5;backgrou
 pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2;font-size:.75rem}
 .empty-state{padding:22px 16px;text-align:center;color:#b9c1c5}
 
+/* Import */
+.import-box{margin:12px 0;padding:14px 16px 16px}
+.import-list{max-height:260px;overflow:auto;margin:8px 0;padding:0;list-style:none;font-size:.84rem}
+.import-list li{padding:7px 0;border-bottom:1px solid #33393c;overflow-wrap:anywhere}
+.import-check{display:flex;align-items:center;gap:12px;min-height:44px}
+.import-check input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--red)}
+
 /* Lager */
 .inventory-count{display:block;margin:0 4px 4px;font-size:.88rem;color:var(--dim)}
 .inventory-table-wrap{margin:14px -4px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #4d5559;border-top:2px solid var(--red);background:#0b0d0e}
@@ -183,7 +190,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2;font-size:.75rem}
 <div id="printerPanel" hidden><div id="printerBody"></div>
 <h2>Systemdiagnose</h2><p>Verbindungs- und Datenbankstatus.</p><button class="secondary" onclick="runDiagnostics()">Diagnose erstellen</button><pre id="diagnostics"></pre><button id="copyDiag" class="secondary" hidden onclick="copyDiagnostics()">Diagnose kopieren</button></div>
 <button class="refresh-button" id="refreshBtn" onclick="devices()"><svg class="ico" viewBox="0 0 24 24"><path d="M20 9A8.5 8.5 0 0 0 4.500 8M4 15a8.500 8.500 0 0 0 15.500 1M20 3v6h-6M4 21v-6h6"/></svg>Aktualisieren</button><div id="devices"></div><div id="telemetry"><div class="empty-state">Druckerdaten werden geladen …</div></div></section>
-<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
+<section id="page-inventory" class="page"><div class="inventory-toolbar"><div><h1>Filamentlager</h1><span class="inventory-count" id="inventoryCount">0 Spulen gespeichert</span></div></div><button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Excel-Liste importieren</button><input id="importFile" type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange="previewImport(event)"><div id="importPanel" role="status"></div><div id="inventoryList"><div class="empty-state">Lager wird geladen …</div></div></section>
 <section id="page-create" class="page"><h1>Spule anlegen</h1><p>Wähle zuerst, ob du eine Fremdspule oder eine Bambu-Spule eintragen möchtest.</p>
 <div id="spoolTypePicker" class="form-actions"><button type="button" onclick="selectSpoolType('foreign')">Fremdspule</button><button type="button" class="secondary" onclick="selectSpoolType('bambu')">Bambu-Spule</button></div>
 <div id="foreignForm" hidden><button type="button" class="secondary" onclick="resetSpoolType()">Andere Spulenart wählen</button><div class="form-grid"><div><label for="fNumber">Inventarnummer</label><input id="fNumber" placeholder="z. B. 101 oder F0007" autocomplete="off"></div><div><label for="fManufacturer">Hersteller</label><input id="fManufacturer" placeholder="z. B. Overture" autocomplete="organization"></div><div><label for="fMaterial">Material</label><input id="fMaterial" placeholder="z. B. PLA, PETG, ASA" autocomplete="off"></div></div>
@@ -547,6 +554,36 @@ async function clearProfileAssignment(id,label){
  try{await call("api/inventory/profile-unmap",{spool_id:Number(id)});await loadInventory()}catch(e){alert(e.message)}
 }
 async function deleteItem(id){const row=window.inventoryItems.find(x=>Number(x.id)===Number(id));if(!row)return;if(!confirm("Spule "+row.inventory_number+" wirklich löschen?"))return;try{await call("api/inventory/delete",{id:Number(id)});await loadInventory()}catch(e){alert(e.message)}}
+let importData="";
+function importLabel(row){return (row.is_bambu?[row.color_name,row.material]:[row.number,row.manufacturer,row.material,row.finish,row.color_name]).filter(Boolean).join(" · ")}
+function importList(rows){const list=el("ul","import-list");rows.forEach(row=>list.append(el("li","",importLabel(row))));return list}
+async function previewImport(event){
+ const input=event.target,file=input.files[0],panel=document.getElementById("importPanel");if(!file)return;
+ panel.replaceChildren(el("p","","Datei wird gelesen …"));
+ try{
+  if(file.size>2000000)throw new Error("Die Datei ist größer als 2 MB.");
+  importData=await new Promise((ok,fail)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=()=>fail(new Error("Die Datei konnte nicht gelesen werden."));reader.readAsDataURL(file)});
+  const j=await call("api/inventory/import",{file:importData});
+  const foreign=j.new.filter(r=>!r.is_bambu),bambu=j.new.filter(r=>r.is_bambu),box=el("div","import-box cut octa");
+  box.append(el("h3","","Import prüfen"),el("p","",j.existing+" schon im Lager, die bleiben unverändert."));
+  if(!j.new.length){panel.replaceChildren(box);return}
+  box.append(el("b","",foreign.length+" neue Filamente mit Nummer"));
+  if(foreign.length)box.append(importList(foreign));
+  let check=null;
+  if(bambu.length){
+   const label=el("label","import-check");check=el("input");check.type="checkbox";
+   label.append(check,el("span","","Auch "+bambu.length+" neue Bambu-Farben übernehmen"));
+   box.append(label,el("small","","Sie bekommen keine Nummer. Legst du die Rolle später unter „Bambu-Spule“ an, wird sie per RFID ergänzt statt doppelt gespeichert."),importList(bambu));
+  }
+  const save=el("button","","Importieren"),cancel=el("button","secondary","Abbrechen");save.type=cancel.type="button";
+  const update=()=>{const n=foreign.length+(check?.checked?bambu.length:0);save.textContent=n+" importieren";save.disabled=!n};
+  check?.addEventListener("change",update);update();
+  cancel.onclick=()=>panel.replaceChildren();
+  save.onclick=async()=>{save.disabled=true;try{const done=await call("api/inventory/import",{file:importData,commit:true,include_bambu:Boolean(check?.checked)});importData="";panel.replaceChildren(el("p","",done.added+" Filamente importiert."));await loadInventory()}catch(e){save.disabled=false;box.append(el("p","match-warn",e.message))}};
+  box.append(save,cancel);panel.replaceChildren(box);
+ }catch(e){panel.replaceChildren(el("p","match-warn",e.message))}
+ finally{input.value=""}
+}
 async function loadInventory(){try{const r=await fetch("api/inventory");const j=await r.json();if(!r.ok)throw new Error(j.message||"Fehler");const items=j.items||j.spools||[];window.inventoryItems=items;const out=document.getElementById("inventoryList");out.replaceChildren();document.getElementById("inventoryCount").textContent=items.length+" Spulen gespeichert";if(!items.length){const empty=document.createElement("div");empty.className="empty-state";empty.textContent="Noch keine Spulen angelegt.";out.appendChild(empty);return}const table=document.createElement("table");table.className="inventory-table";const thead=document.createElement("thead"),tr=document.createElement("tr");["ID","Filament","Hersteller","Material","Rest","Aktionen"].forEach(t=>{const th=document.createElement("th");th.textContent=t;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement("tbody");items.forEach(item=>{const row=document.createElement("tr");const idCell=document.createElement("td");idCell.dataset.label="ID";idCell.className="id-cell";idCell.textContent=item.id??"—";const n=document.createElement("td");n.dataset.label="Filament";n.className="number-cell";if(item.is_bambu){
  const colorDot=document.createElement("span");
  colorDot.className="bambu-color-dot";
