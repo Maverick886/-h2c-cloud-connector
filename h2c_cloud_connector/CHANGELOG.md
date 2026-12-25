@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.14.1
+- Filamentlager: Der Gewichtsknopf steht jetzt immer unter dem Farbnamen.
+
 ## 1.14.0
 - Roger als eigene App: Adresse mit Port 8100 öffnen und auf den Home-Bildschirm legen. Einrichtung über das Menü > „Handy-App einrichten“.
 - Der Zugang ist aus, bis in Home Assistant eine PIN festgelegt wird. Nach 5 falschen Versuchen ist er 5 Minuten gesperrt.
