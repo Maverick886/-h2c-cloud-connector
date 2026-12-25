@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.13
+# H2C Filament Manager 1.14
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -66,3 +66,11 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 - **Gewicht:** Im Filamentlager auf „Rest … g“ tippen.
 - **Preise:** Übersicht > Druckerübersicht.
 - **Nachricht:** In der Add-on-Konfiguration `notify_service` auf den Dienst setzen, z. B. `mobile_app_mein_iphone`. Leer = keine Nachricht. `low_stock_grams` legt die Grenze fest.
+
+
+## Handy-App (1.14.0)
+
+- Menü > **Handy-App einrichten**: PIN festlegen, Adresse öffnen, auf den Home-Bildschirm legen.
+- Port 8100 ist für Heimnetz und Tailscale gedacht. **Nicht im Router freigeben und nicht über Tailscale Funnel veröffentlichen**, die Verbindung läuft über HTTP.
+- Anmeldungen gelten 180 Tage. Eine neue PIN meldet alle Geräte ab.
+- Den Port in der Add-on-Konfiguration leeren, wenn die App nicht gebraucht wird.

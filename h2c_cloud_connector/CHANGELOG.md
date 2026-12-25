@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.14.0
+- Roger als eigene App: Adresse mit Port 8100 öffnen und auf den Home-Bildschirm legen. Einrichtung über das Menü > „Handy-App einrichten“.
+- Der Zugang ist aus, bis in Home Assistant eine PIN festgelegt wird. Nach 5 falschen Versuchen ist er 5 Minuten gesperrt.
+- Bambu-Anmeldung und PIN lassen sich nur in Home Assistant ändern.
+
 ## 1.13.0
 - Fertige Drucke werden automatisch von der Fremdspule im AMS-Fach abgezogen (Slicer-Menge). Mit „Rückgängig“ lässt sich jede Buchung zurücknehmen.
 - Abgebrochene Drucke und Fächer ohne erkannte Spule bleiben offen und werden von Hand entschieden. Drucke von vor dem Update werden nicht abgezogen.
