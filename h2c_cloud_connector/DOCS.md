@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.12
+# H2C Filament Manager 1.13
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -11,13 +11,11 @@ Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 - Das Anlegen einer Spule erfolgt in einem Schritt.
 - Die Eingabemaske enthält ausschließlich **Nummer**, **Hersteller** und **Material**.
 - Die Lagerübersicht zeigt die drei Angaben tabellarisch.
-- Gewichtsverwaltung, Farbe und zusätzliche Stammdaten sind in dieser Version nicht Teil der Eingabemaske.
 
 ## Speicherung und Erkennung
 
 - Lokale SQLite-Datenbank unter `/data/filament_inventory.db`.
 - Ein Speichervorgang erzeugt intern einen zusammengehörigen Filament-/Spulendatensatz.
-- Das interne Gewicht wird vorläufig mit Standardwerten initialisiert und nicht in der Oberfläche angezeigt.
 - Manuelle AMS-Slot-Zuordnung bleibt möglich.
 - Bambu Cloud und MQTT-Telemetrie bleiben Bestandteil des Cockpits.
 
@@ -58,3 +56,13 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 - Vor dem Speichern erscheint eine Vorschau. Vorhandene Spulen werden nie überschrieben.
 - Zeilen mit Hersteller Bambu Lab und Bambu-Artikelnummer (z. B. 10101) sind standardmäßig abgewählt. Sie werden ohne Nummer mit dem Katalognamen angelegt.
 - Das Restgewicht steht nach dem Import auf dem Standardwert 1000 g.
+
+
+## Verbrauch, Gewicht und Preise (1.13.0)
+
+- Roger fragt alle 3 Minuten die Druckaufträge der Bambu Cloud ab, auch wenn die Oberfläche geschlossen ist. Drucke ohne Cloud-Auftrag (z. B. nur im LAN) werden nicht erfasst.
+- Abgezogen wird von der Spule, die während des Drucks im Fach erkannt war. Eine feste Fachzuordnung gilt, bis sie aufgehoben wird: Nach einem Rollenwechsel bitte neu zuordnen.
+- War Roger beim Druck aus, bleibt der Druck offen.
+- **Gewicht:** Im Filamentlager auf „Rest … g“ tippen.
+- **Preise:** Übersicht > Druckerübersicht.
+- **Nachricht:** In der Add-on-Konfiguration `notify_service` auf den Dienst setzen, z. B. `mobile_app_mein_iphone`. Leer = keine Nachricht. `low_stock_grams` legt die Grenze fest.

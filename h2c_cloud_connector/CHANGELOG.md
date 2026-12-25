@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.13.0
+- Fertige Drucke werden automatisch von der Fremdspule im AMS-Fach abgezogen (Slicer-Menge). Mit „Rückgängig“ lässt sich jede Buchung zurücknehmen.
+- Abgebrochene Drucke und Fächer ohne erkannte Spule bleiben offen und werden von Hand entschieden. Drucke von vor dem Update werden nicht abgezogen.
+- Gewicht eintragen: Waage minus Leerspule. Das Leergewicht wird je Hersteller vorgeschlagen.
+- Bambu-Spulen behalten ihr zuletzt gemessenes Gewicht, auch wenn sie nicht im AMS stecken.
+- Suche und Filter nach Material, Hersteller, „Gerade im AMS“ und „Fast leer“.
+- Warnung bei wenig Filament (Standard 150 g) mit Link zum Nachbestellen. Optional als Nachricht über Home Assistant.
+- Preisrechner und Preise je Material; Preise stehen auch bei den letzten Drucken.
+- Neue Berechtigung: Zugriff auf die Home-Assistant-API, nur für die Nachricht.
+
 ## 1.12.0
 - Neu im Filamentlager: „Excel-Liste importieren“ (.xlsx) mit Vorschau vor dem Speichern.
 - Vorhandene Spulen bleiben unverändert, nur fehlende Nummern kommen dazu.

@@ -1,5 +1,5 @@
 name: H2C Filamentverwaltung
-version: 1.12.0
+version: 1.13.0
 slug: h2c_cloud_connector
 description: Eigenständige Filamentverwaltung für Bambu H2C und zwei AMS 2 Pro.
 url: https://github.com/Maverick886/-h2c-cloud-connector
@@ -11,6 +11,7 @@ boot: auto
 init: false
 host_network: false
 ingress: true
+homeassistant_api: true
 ingress_port: 8099
 panel_icon: mdi:printer-3d
 panel_title: Filamentverwaltung
@@ -21,8 +22,12 @@ options:
   log_level: info
   bambu_access_token: ""
   bambu_region: global
+  low_stock_grams: 150
+  notify_service: ""
 schema:
   log_level: list(trace|debug|info|warning|error)
   bambu_access_token: password?
   bambu_region: list(global|china)
+  low_stock_grams: int(0,5000)
+  notify_service: str?
 
