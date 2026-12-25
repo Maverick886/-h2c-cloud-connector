@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roger</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="app-icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Roger"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#060708">
+<style>:root{color-scheme:dark;font-family:-apple-system,"SF Pro Text",Inter,Roboto,Arial,sans-serif}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#060708;color:#f1f3f4}
+form{width:min(100%,340px)}img{display:block;width:96px;height:96px;margin:0 auto 20px;border-radius:20px}h1{margin:0 0 20px;text-align:center;font-size:1.5rem}
+label{display:block;margin-bottom:6px;color:#d9dddf}input{width:100%;min-height:50px;padding:10px 12px;background:#0a0c0d;border:1px solid #60686c;color:#fff;font:inherit;font-size:1.1rem}
+button{width:100%;min-height:50px;margin-top:14px;border:1px solid #ff3a36;background:linear-gradient(180deg,#d81d20,#7c0a0d);color:#fff;font:inherit;font-weight:800}button:disabled{opacity:.5}
+p{min-height:1.4em;color:#ffc23d}:focus-visible{outline:2px solid #fff;outline-offset:2px}</style></head>
+<body><form id="f"><img src="app-icon-180.png" alt=""><h1>Roger</h1><label for="pin">App-PIN</label><input id="pin" type="password" autocomplete="current-password" required><button>Öffnen</button><p id="m" role="status"></p></form>
+<script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button"),m=document.getElementById("m");b.disabled=true;m.textContent="";try{const r=await fetch("app/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin:document.getElementById("pin").value})}),j=await r.json();if(!r.ok)throw new Error(j.message);location.replace("./")}catch(x){m.textContent=x instanceof TypeError?"Roger ist nicht erreichbar.":x.message;b.disabled=false}}</script></body></html>

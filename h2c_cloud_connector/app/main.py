@@ -8,6 +8,7 @@ import re
 import secrets
 import threading
 import time
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
@@ -18,6 +19,7 @@ from PIL import Image
 from app.cloud import BambuCloudClient, BambuCloudError
 from app.telemetry import BambuCloudTelemetry
 from app.inventory import InventoryStore, InventoryError
+from app.app_access import AppAccess, SESSION_SECONDS
 from app.consumption import ConsumptionStore, task_key
 from app.stock_import import decode_workbook, parse_workbook
 from app.bambu_catalog import load_rfid_catalog, resolve_bambu_color
@@ -45,6 +47,11 @@ TELEMETRY = {}
 USER_AGENT = "H2C-Filament-Manager/1.0.0"
 INVENTORY = InventoryStore(str(DATA_DIR / "filament_inventory.db"))
 CONSUMPTION = ConsumptionStore(INVENTORY)
+APP_ACCESS = AppAccess(INVENTORY)
+WEB_DIR = next((p for p in (Path(__file__).parent / "web", Path(__file__).parents[1] / "web") if p.is_dir()),
+               Path(__file__).parent / "web")
+APP_FILES = {"/manifest.webmanifest": "application/manifest+json",
+             "/app-icon-180.png": "image/png", "/app-icon-512.png": "image/png"}
 TELEMETRY_LOCK = threading.Lock()
 POLL_SECONDS = 180
 NOTIFY_SERVICE = os.getenv("NOTIFY_SERVICE", "").strip().removeprefix("notify.")
@@ -183,6 +190,8 @@ def inventory_items():
 
 
 class Handler(BaseHTTPRequestHandler):
+    direct_app = False
+
     def _send(self, status, payload, content_type="application/json; charset=utf-8"):
         body = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
         self.send_response(status)
@@ -206,16 +215,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path in APP_FILES:
+            self._send(200, (WEB_DIR / path[1:]).read_bytes(), APP_FILES[path])
+            return
         if path == "/cockpit-car.jpg":
             try:
-                image = (Path(__file__).parent / "web" / "cockpit-car.jpg").read_bytes()
+                image = (WEB_DIR / "cockpit-car.jpg").read_bytes()
                 self._send(200, image, "image/jpeg")
             except OSError:
                 self._send(404, {"status":"not_found"})
             return
         if path in ("/", "/index.html"):
             try:
-                page = (Path(__file__).parent / "web" / "index.html").read_bytes()
+                page = (WEB_DIR / "index.html").read_bytes()
                 self._send(200, page, "text/html; charset=utf-8")
             except OSError:
                 self._send(500, {"status": "error", "message": "Weboberfläche fehlt."})
@@ -231,6 +243,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {
                 "status": "connected" if load_token() else "disconnected",
                 "managed_by_addon": bool(CONFIG_TOKEN),
+                "app": self.direct_app,
+                "app_configured": APP_ACCESS.configured(),
             })
             return
 
@@ -454,6 +468,9 @@ class Handler(BaseHTTPRequestHandler):
                     color_name = "Farbton prüfen"
                 self._send(200, {"status":"ok", "color_name":color_name, "color_hex":"#%02X%02X%02X" % rgb, "note":"Farbvorschlag aus dem Bild – bitte vor dem Speichern prüfen."}); return
 
+            if path == "/api/app/pin":
+                APP_ACCESS.set_pin(data.get("pin"))
+                self._send(200,{"status":"ok","configured":APP_ACCESS.configured()}); return
             if path == "/api/inventory/weight":
                 rest=CONSUMPTION.set_weight(int(data.get("id",0)),data.get("scale"),data.get("empty"))
                 self._send(200,{"status":"ok","remaining":rest}); return
@@ -612,10 +629,70 @@ class Handler(BaseHTTPRequestHandler):
         LOGGER.info("%s - %s", self.address_string(), fmt % args)
 
 
+class AppHandler(Handler):
+    """Direct access for the phone app. Everything except the login needs a session."""
+    direct_app = True
+    timeout = 30
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
+    def _token(self):
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", "")).get("roger")
+        except CookieError:
+            return ""
+        return cookie.value if cookie else ""
+
+    def _login_result(self, token, seconds):
+        body = b'{"status": "ok"}'
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Set-Cookie", f"roger={token}; Path=/; Max-Age={seconds}; HttpOnly; SameSite=Strict")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path in APP_FILES or APP_ACCESS.valid(self._token()):
+            super().do_GET()
+        elif path in ("/", "/index.html"):
+            self._send(200, (WEB_DIR / "login.html").read_bytes(), "text/html; charset=utf-8")
+        else:
+            self._send(401, {"status": "login_required", "message": "Bitte die App neu öffnen und anmelden."})
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        if self.headers.get_content_type() != "application/json":
+            self._send(415, {"status": "error", "message": "Ungültige Anfrage."})
+        elif path == "/app/login":
+            try:
+                self._login_result(APP_ACCESS.login(self._body(1024).get("pin")), SESSION_SECONDS)
+            except ValueError as exc:
+                self._send(403, {"status": "error", "message": str(exc)})
+        elif not APP_ACCESS.valid(self._token()):
+            self._send(401, {"status": "login_required", "message": "Bitte die App neu öffnen und anmelden."})
+        elif path == "/app/logout":
+            APP_ACCESS.logout(self._token())
+            self._login_result("", 0)
+        elif path.startswith(("/api/auth/", "/api/app/")):
+            # The Bambu login and the PIN stay inside Home Assistant.
+            self._send(403, {"status": "error", "message": "Das geht nur in Home Assistant."})
+        else:
+            super().do_POST()
+
+
 def main():
     host, port = "0.0.0.0", 8099
     LOGGER.info("Starting H2C Cloud Connector on %s:%s", host, port)
     threading.Thread(target=consumption_loop, name="consumption", daemon=True).start()
+    app_server = ThreadingHTTPServer((host, 8100), AppHandler)
+    threading.Thread(target=app_server.serve_forever, name="app", daemon=True).start()
     ThreadingHTTPServer((host, port), Handler).serve_forever()
 
 
