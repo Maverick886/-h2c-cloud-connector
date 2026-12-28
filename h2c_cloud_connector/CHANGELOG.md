@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.16.0
+- Neuer Menüpunkt „Kosten“: rechnet Material, Strom, Verschleiß, Arbeitszeit, Extras und Aufschlag zu Selbstkosten und Verkaufspreis zusammen.
+- Einen der letzten Drucke auswählen, dann sind Gramm, Material und Druckzeit schon ausgefüllt. Mehrere Materialien sind möglich.
+- Preise und feste Werte stehen jetzt dort statt in der Druckerübersicht. Bisherige Preise bleiben erhalten.
+
 ## 1.15.0
 - Rollenwechsel: Ändern sich Farbe, Material oder Filamentprofil in einem fest zugeordneten Fach, fragt Roger „Andere Rolle eingelegt?“ und schlägt passende Spulen vor.
 - Bis zur Antwort wird von diesem Fach nichts abgezogen. Drucke bleiben so lange offen.

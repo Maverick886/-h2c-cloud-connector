@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.15
+# H2C Filament Manager 1.16
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -64,8 +64,15 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 - Abgezogen wird von der Spule, die während des Drucks im Fach erkannt war. Eine feste Fachzuordnung gilt, bis sie aufgehoben wird oder Roger einen Rollenwechsel bemerkt.
 - War Roger beim Druck aus, bleibt der Druck offen.
 - **Gewicht:** Im Filamentlager auf „Rest … g“ tippen.
-- **Preise:** Übersicht > Druckerübersicht.
+- **Preise:** Menüpunkt **Kosten** > Feste Werte.
 - **Nachricht:** In der Add-on-Konfiguration `notify_service` auf den Dienst setzen, z. B. `mobile_app_mein_iphone`. Leer = keine Nachricht. `low_stock_grams` legt die Grenze fest.
+
+
+## Kostenrechner (1.16.0)
+
+- Selbstkosten = Material + Strom (Druckzeit × Watt × Strompreis) + Verschleiß + Arbeitszeit + Extras. Der Aufschlag kommt am Ende auf alles.
+- Leere Felder zählen nicht mit. Fehlt der Einkaufspreis eines Materials, steht ein Hinweis dabei.
+- Gramm und Druckzeit aus der Druckhistorie sind Schätzungen vom Slicer. Bei Abbrüchen zählt die echte Laufzeit, die Gramm bitte selbst anpassen.
 
 
 ## Rollenwechsel (1.15.0)
