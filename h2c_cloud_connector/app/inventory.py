@@ -63,6 +63,9 @@ class InventoryStore:
                 db.execute("ALTER TABLE filaments ADD COLUMN finish TEXT NOT NULL DEFAULT ''")
             if "product_image" not in filament_columns:
                 db.execute("ALTER TABLE filaments ADD COLUMN product_image TEXT NOT NULL DEFAULT ''")
+            if "seen" not in {row["name"] for row in db.execute("PRAGMA table_info(slot_assignments)")}:
+                # Printer data of the slot at the time of the assignment (JSON).
+                db.execute("ALTER TABLE slot_assignments ADD COLUMN seen TEXT")
             columns={row["name"] for row in db.execute("PRAGMA table_info(spools)")}
             if "bambu_tray_uuid" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN bambu_tray_uuid TEXT")
@@ -389,20 +392,57 @@ class InventoryStore:
             cur=db.execute("INSERT INTO spools(filament_id,initial_weight,remaining_weight,rfid_uid,bambu_tray_uuid,notes) VALUES(?,?,?,?,?,?)",
                            (fid,initial,remaining,uid,tray_uuid,str(data.get("notes","")).strip()))
             return cur.lastrowid
-    def assign(self, device, ams, slot, spool_id):
+    def assign(self, device, ams, slot, spool_id, tray=None):
+        """Fix a spool to a slot and remember what the printer reports there now."""
+        seen=_fingerprint(tray)
         with self.connect() as db:
             if not db.execute("SELECT 1 FROM spools WHERE id=? AND active=1",(spool_id,)).fetchone(): raise InventoryError("Spule nicht gefunden.")
-            db.execute("""INSERT INTO slot_assignments(device_id,ams_id,slot_id,spool_id) VALUES(?,?,?,?)
-              ON CONFLICT(device_id,ams_id,slot_id) DO UPDATE SET spool_id=excluded.spool_id""",(device,ams,slot,spool_id))
+            db.execute("""INSERT INTO slot_assignments(device_id,ams_id,slot_id,spool_id,seen) VALUES(?,?,?,?,?)
+              ON CONFLICT(device_id,ams_id,slot_id) DO UPDATE SET spool_id=excluded.spool_id,seen=excluded.seen""",
+                       (device,ams,slot,spool_id,json.dumps(seen) if seen else None))
     def unassign(self, device, ams, slot):
         with self.connect() as db: db.execute("DELETE FROM slot_assignments WHERE device_id=? AND ams_id=? AND slot_id=?",(device,ams,slot))
+    def _slot_changes(self, device, aid, sid, assignment, tray):
+        """Return what differs from the assigned roll, e.g. ["color"]."""
+        now=_fingerprint(tray)
+        if not now:
+            return []  # Slot is not configured at the printer yet.
+        if not assignment["seen"]:
+            # Assignments without a snapshot start with the current state.
+            with self.connect() as db:
+                db.execute("""UPDATE slot_assignments SET seen=? WHERE device_id=? AND ams_id=? AND slot_id=?
+                              AND spool_id=? AND seen IS NULL""",(json.dumps(now),device,aid,sid,assignment["spool_id"]))
+            return []
+        seen=json.loads(assignment["seen"])
+        changes=[key for key in ("material","color","profile") if seen.get(key) and now[key] and seen[key]!=now[key]]
+        # A chip that was not there before is a new roll. A missing one may just not be read yet.
+        if now["chip"] and now["chip"]!=seen.get("chip"):
+            changes.append("chip")
+        return changes
+
+    @staticmethod
+    def _suggest(spools, tray, taken):
+        """Up to three foreign spools with the reported material and a similar color."""
+        now=_fingerprint(tray)
+        if not now or now["chip"] or not now["color"]:
+            return []
+        hits=[]
+        for spool in spools:
+            if spool["is_bambu"] or spool["id"] in taken or _base_material(spool["material"])!=now["material"]:
+                continue
+            distance=_color_distance(_normalize_color(spool["color_hex"]) or _named_color(spool["color_name"]),now["color"])
+            if distance is not None and distance<=MAX_COLOR_DISTANCE:
+                hits.append((distance,spool["id"],spool))
+        return [{k:s.get(k) for k in ("id","inventory_number","manufacturer","material","color_name")}
+                for _,_,s in sorted(hits,key=lambda h:h[:2])[:3]]
+
     def match(self, device, ams_data):
         spools=self.spools()
         result=[]
         units=ams_data.get("ams",[]) if isinstance(ams_data,dict) else []
         with self.connect() as db:
-            assignments={(r["ams_id"],r["slot_id"]):r["spool_id"] for r in db.execute(
-                "SELECT ams_id,slot_id,spool_id FROM slot_assignments WHERE device_id=?",(device,))}
+            assignments={(r["ams_id"],r["slot_id"]):dict(r) for r in db.execute(
+                "SELECT ams_id,slot_id,spool_id,seen FROM slot_assignments WHERE device_id=?",(device,))}
         for ui,unit in enumerate(units if isinstance(units,list) else []):
             if not isinstance(unit,dict): continue
             for si,tray in enumerate(unit.get("tray") or []):
@@ -421,10 +461,16 @@ class InventoryStore:
                     item["status"]="empty"; result.append(item); continue
                 match=None; method=None
                 # Explicit user assignment wins over inferred matches.
-                assigned_id=assignments.get((aid,sid))
-                if assigned_id:
-                    match=next((s for s in spools if s.get("id")==assigned_id),None)
-                    if match: method="manual_assignment"
+                assignment=assignments.get((aid,sid)); previous=None; changes=[]
+                if assignment:
+                    match=next((s for s in spools if s.get("id")==assignment["spool_id"]),None)
+                    if match:
+                        method="manual_assignment"
+                        changes=self._slot_changes(device,aid,sid,assignment,tray)
+                    if changes:
+                        # Another roll seems to be loaded. Only a chip or the
+                        # inventory number may identify it without asking.
+                        previous,match,method=match,None,None
                 # A Bambu tray UUID identifies the physical Bambu spool.
                 # If it is present but not in inventory, do not fall back to a
                 # generic profile mapping that could incorrectly select a foreign spool.
@@ -467,8 +513,45 @@ class InventoryStore:
                 if match:
                     item["status"]="matched"; item["match_method"]=method
                     item["spool"]={k:match.get(k) for k in ("id","inventory_number","manufacturer","name","material","color_name","color_hex","remaining_weight","initial_weight","is_bambu")}
+                elif previous and item["status"]=="unmatched":
+                    taken={a["spool_id"] for a in assignments.values()}
+                    item.update(status="changed",changes=changes,
+                                previous_spool={k:previous.get(k) for k in ("id","inventory_number","manufacturer","material","color_name","is_bambu")},
+                                suggestions=self._suggest(spools,tray,taken))
                 result.append(item)
         return result
+
+# Typical filament colors for spools that only have a German color name.
+COLOR_NAMES={"SCHWARZ":"101010","WEISS":"FFFFFF","GRAU":"808080","SILBER":"B4B8BC","MARMOR":"D8D8D8","ROT":"D01818",
+             "GRÜN":"109030","BLAU":"1040C0","GELB":"F8D800","ORANGE":"FF7010","BRAUN":"704020","BEIGE":"E0C8A0",
+             "GOLD":"D0A030","LILA":"8030B0","VIOLETT":"8030B0","PINK":"F05090","TÜRKIS":"10B0B0"}
+MAX_COLOR_DISTANCE=120
+
+
+def _base_material(value):
+    return (str(value or "").strip().upper().split() or [""])[0]
+
+
+def _fingerprint(tray):
+    """What the printer says about a slot, or None while it is not configured."""
+    if not isinstance(tray,dict) or tray.get("state")==9 or not _base_material(tray.get("tray_type")):
+        return None
+    return {"material":_base_material(tray["tray_type"]),
+            "color":_normalize_color(tray.get("tray_color") or ((tray.get("cols") or [""])[0])),
+            "profile":str(tray.get("tray_info_idx") or "").strip().upper(),
+            "chip":normalize_uid(tray.get("tray_uuid"))}
+
+
+def _named_color(name):
+    words=str(name or "").upper().replace("ẞ","SS").split()
+    return next((COLOR_NAMES[w] for w in words if w in COLOR_NAMES),None)
+
+
+def _color_distance(first, second):
+    if not first or not second:
+        return None
+    return sum((int(first[i:i+2],16)-int(second[i:i+2],16))**2 for i in (0,2,4))**.5
+
 
 def _contains_inventory_number(value, inventory_number):
     """Match a complete user inventory number in printer-reported text."""

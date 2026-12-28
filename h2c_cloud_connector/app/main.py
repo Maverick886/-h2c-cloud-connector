@@ -174,6 +174,18 @@ def consumption_loop():
         time.sleep(POLL_SECONDS)
 
 
+def live_tray(serial, ams_id, slot_id):
+    """The slot as the printer reports it now, or None."""
+    client = TELEMETRY.get(serial)
+    units = (client.snapshot().get("ams") or {}).get("ams") if client else None
+    for index, unit in enumerate(units if isinstance(units, list) else []):
+        if isinstance(unit, dict) and str(unit.get("id", index)) == ams_id:
+            for position, tray in enumerate(unit.get("tray") or []):
+                if isinstance(tray, dict) and str(tray.get("id", position)) == slot_id:
+                    return tray
+    return None
+
+
 def inventory_items():
     """All spools including their current AMS position."""
     items = INVENTORY.spools()
@@ -519,7 +531,7 @@ class Handler(BaseHTTPRequestHandler):
                 spool_id=int(data.get("spool_id",0))
                 if not device or len(device)>64 or not ams or not slot:
                     raise ValueError("Drucker, AMS und Fach müssen angegeben werden.")
-                INVENTORY.assign(device,ams,slot,spool_id)
+                INVENTORY.assign(device,ams,slot,spool_id,live_tray(device,ams,slot))
                 self._send(200,{"status":"ok","message":"AMS-Fach wurde dauerhaft zugeordnet."}); return
             if path == "/api/inventory/unassign":
                 device=str(data.get("device_id","")).strip()
