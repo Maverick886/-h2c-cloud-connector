@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.15.0
+- Rollenwechsel: Ändern sich Farbe, Material oder Filamentprofil in einem fest zugeordneten Fach, fragt Roger „Andere Rolle eingelegt?“ und schlägt passende Spulen vor.
+- Bis zur Antwort wird von diesem Fach nichts abgezogen. Drucke bleiben so lange offen.
+- Rollen mit bekanntem Bambu-Chip oder mit Nummer in der Druckerbezeichnung werden ohne Nachfrage übernommen.
+
 ## 1.14.1
 - Filamentlager: Der Gewichtsknopf steht jetzt immer unter dem Farbnamen.
 

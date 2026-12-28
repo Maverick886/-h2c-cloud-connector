@@ -115,6 +115,7 @@ input,select{width:100%;min-height:46px;padding:11px 12px;color:#f2f5f5;backgrou
 .ams-detail{margin:12px -4px 0;padding:6px 14px;--c:14px}
 .slot-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #33393c}
 .slot-row:last-child{border:0}
+.roll-question{display:grid;gap:8px;margin-bottom:4px}.roll-question button{min-height:44px;margin:0}
 .slot-row b{display:block;font-size:.95rem;overflow-wrap:anywhere}
 .slot-row small{display:block;font-size:.78rem;line-height:1.35;overflow-wrap:anywhere}
 .slot-side{text-align:right;font-weight:800;font-size:.95rem;white-space:nowrap}
@@ -323,6 +324,17 @@ function trayGrams(tray,spool){
  return Number.isFinite(grams)&&grams>=0?Math.round(grams)+" g":"";
 }
 function slotState(tray,match){return tray.state===9?"empty":match?.status==="matched"?"matched":"open"}
+function spoolLabel(s){return[s.manufacturer,s.inventory_number||s.color_name].filter(Boolean).join(" ")||"Spule"}
+function renderRollQuestion(match,choose){
+ const box=el("div","roll-question"),old=match.previous_spool,names={material:"Material",color:"Farbe",profile:"Filamentprofil",chip:"Bambu-Chip"};
+ const what=(match.changes||[]).map(c=>names[c]).filter(Boolean).join(" und ");
+ const button=(label,id,kind="")=>{const b=el("button",kind,label);b.type="button";b.addEventListener("click",()=>choose(b,id));box.append(b)};
+ box.append(el("b","","Andere Rolle eingelegt?"),el("small","","Neu am Drucker: "+what+". Bis du antwortest, wird hier nichts abgezogen."));
+ (match.suggestions||[]).forEach(s=>button("Ja, "+spoolLabel(s)+(s.inventory_number&&s.color_name?" ("+s.color_name+")":""),s.id));
+ button("Nein, weiter "+spoolLabel(old),old.id,"secondary");
+ if(match.tray_uuid)box.append(el("small","","Neue Bambu-Rolle: über „Spule anlegen“ > „Bambu-Spule“ übernehmen."));
+ return box;
+}
 function renderSlotRow(tray,match,aid,sid,inventoryItems,deviceId){
  const state=slotState(tray,match),spool=match?.spool||{},row=el("div","slot-row");
  // Bezeichnung aus dem Drucker unveraendert anzeigen, z. B. "Overtune PLA 102".
@@ -335,13 +347,20 @@ function renderSlotRow(tray,match,aid,sid,inventoryItems,deviceId){
  const sub=["Fach "+(Number(sid)+1)];
  if(state==="matched"){sub.push(spool.material||tray.tray_type||"");if(!spool.is_bambu&&printerLabel)sub.push("Drucker: "+printerLabel)}
  text.append(el("small","",sub.filter(Boolean).join(" · ")));
+ const changed=state==="open"&&match?.status==="changed";
  const side=el("div","slot-side",state==="matched"?trayGrams(tray,spool):"");
- side.append(el("span","state "+state,{matched:"ERKANNT",open:match?.status==="ambiguous"?"MEHRDEUTIG":"ZUORDNEN",empty:"LEER"}[state]));
+ side.append(el("span","state "+state,{matched:"ERKANNT",open:changed?"GEWECHSELT?":match?.status==="ambiguous"?"MEHRDEUTIG":"ZUORDNEN",empty:"LEER"}[state]));
  row.append(spoolGraphic(trayColor(tray),state),text,side);
  const manual=state==="matched"&&match?.match_method==="manual_assignment";
  if(state!=="open"&&!manual)return row;
  const editor=el("div","slot-edit"),feedback=el("small"),save=el("button","secondary",manual?"Zuordnung aufheben":"Fach fest zuordnen");
  feedback.setAttribute("role","status");save.type="button";
+ const slot={device_id:deviceId,ams_id:aid,slot_id:sid};
+ if(changed)editor.append(renderRollQuestion(match,async(button,spoolId)=>{
+  button.disabled=true;feedback.textContent="Speichert …";
+  try{await call("api/inventory/assign",{...slot,spool_id:spoolId});await loadStatus(deviceId)}
+  catch(error){feedback.textContent="Speichern fehlgeschlagen: "+error.message;button.disabled=false}
+ }));
  let select=null;
  if(!manual){
   select=el("select");select.setAttribute("aria-label","Spule für Fach "+(Number(sid)+1));
@@ -353,7 +372,6 @@ function renderSlotRow(tray,match,aid,sid,inventoryItems,deviceId){
   if(select&&!select.value){feedback.textContent="Bitte zuerst eine Spule auswählen.";return}
   save.disabled=true;feedback.textContent="Speichert …";
   try{
-   const slot={device_id:deviceId,ams_id:aid,slot_id:sid};
    await (manual?call("api/inventory/unassign",slot):call("api/inventory/assign",{...slot,spool_id:Number(select.value)}));
    await loadStatus(deviceId);
   }catch(error){feedback.textContent="Speichern fehlgeschlagen: "+error.message;save.disabled=false}

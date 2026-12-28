@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.14
+# H2C Filament Manager 1.15
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -61,11 +61,19 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 ## Verbrauch, Gewicht und Preise (1.13.0)
 
 - Roger fragt alle 3 Minuten die Druckaufträge der Bambu Cloud ab, auch wenn die Oberfläche geschlossen ist. Drucke ohne Cloud-Auftrag (z. B. nur im LAN) werden nicht erfasst.
-- Abgezogen wird von der Spule, die während des Drucks im Fach erkannt war. Eine feste Fachzuordnung gilt, bis sie aufgehoben wird: Nach einem Rollenwechsel bitte neu zuordnen.
+- Abgezogen wird von der Spule, die während des Drucks im Fach erkannt war. Eine feste Fachzuordnung gilt, bis sie aufgehoben wird oder Roger einen Rollenwechsel bemerkt.
 - War Roger beim Druck aus, bleibt der Druck offen.
 - **Gewicht:** Im Filamentlager auf „Rest … g“ tippen.
 - **Preise:** Übersicht > Druckerübersicht.
 - **Nachricht:** In der Add-on-Konfiguration `notify_service` auf den Dienst setzen, z. B. `mobile_app_mein_iphone`. Leer = keine Nachricht. `low_stock_grams` legt die Grenze fest.
+
+
+## Rollenwechsel (1.15.0)
+
+- Roger merkt sich beim Zuordnen, welche Farbe, welches Material und welches Profil der Drucker für das Fach meldet.
+- Weicht das später ab, steht im Fach „GEWECHSELT?“ mit Vorschlägen aus dem Lager. „Nein, weiter …“ behält die bisherige Spule.
+- Bestehende Zuordnungen übernehmen beim ersten Start den aktuellen Stand des Druckers.
+- **Grenze:** Ohne Chip kennt das AMS die Rolle nicht. Farbe und Material müssen nach dem Wechsel am Drucker oder in Bambu Studio eingestellt werden. Zwei Rollen mit gleichen Angaben sind nicht unterscheidbar.
 
 
 ## Handy-App (1.14.0)
