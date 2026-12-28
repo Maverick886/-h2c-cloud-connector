@@ -109,6 +109,14 @@ class ConsumptionTests(unittest.TestCase):
         with self.assertRaises(InventoryError):
             self.store.set_prices({"PLA": {"sell_g": "x"}})
 
+    def test_costs(self):
+        self.assertEqual(set(self.store.costs().values()), {0})
+        self.store.set_costs({"watt": "200", "kwh": "0,32", "markup": ""})
+        self.assertEqual(self.store.costs(), {"watt": 200, "kwh": 0.32, "wear_hour": 0, "labor_hour": 0, "markup": 0})
+        for bad in ({"kwh": "x"}, {"kwh": -1}, {"watt": 9999}, []):
+            with self.assertRaises(InventoryError):
+                self.store.set_costs(bad)
+
     def test_slots(self):
         self.assertEqual(task_slot({"ams": 6}), ("1", "2"))
         self.assertEqual(task_slot({"ams": 128}), ("128", "0"))

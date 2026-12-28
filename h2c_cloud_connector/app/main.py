@@ -261,7 +261,7 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/inventory":
-            self._send(200, {"status":"ok","items":inventory_items(),"low_limit":LOW_STOCK_GRAMS,"prices":CONSUMPTION.prices()})
+            self._send(200, {"status":"ok","items":inventory_items(),"low_limit":LOW_STOCK_GRAMS,"prices":CONSUMPTION.prices(),"costs":CONSUMPTION.costs()})
             return
         if path == "/api/diagnostics":
             result = {"service":"H2C Filament Manager","version":APP_VERSION,"region":REGION,
@@ -326,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
                 for task in tasks:
                     safe_tasks.append({key:task.get(key) for key in (
                         "title","status","startTime","endTime","start_time","end_time",
-                        "job_id","task_id","subtask_id","amsDetailMapping","weight"
+                        "job_id","task_id","subtask_id","amsDetailMapping","weight","costTime"
                     ) if key in task} | {"usage":usage.get(task_key(task),[])})
                 self._send(200,{"status":"ok","tasks":safe_tasks})
             except BambuCloudError as exc:
@@ -492,6 +492,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200,{"status":"ok"}); return
             if path == "/api/prices":
                 self._send(200,{"status":"ok","prices":CONSUMPTION.set_prices(data.get("prices"))}); return
+            if path == "/api/costs":
+                self._send(200,{"status":"ok","costs":CONSUMPTION.set_costs(data.get("costs"))}); return
             if path == "/api/inventory/import":
                 rows=parse_workbook(decode_workbook(data.get("file")), BAMBU_RFID_CATALOG)
                 commit=data.get("commit") is True

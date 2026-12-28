@@ -18,6 +18,8 @@ FINISHED, FAILED = 2, 3
 RECENT_SECONDS = 15 * 60
 RUNNING_STATES = {"RUNNING", "PAUSE", "PREPARE", "SLICING"}
 DEFAULT_PRICES = {"PLA": {"buy_kg": 0, "sell_g": 0.05}}
+COST_FIELDS = {"watt": (5000, "Verbrauch"), "kwh": (10, "Strompreis"), "wear_hour": (1000, "Verschleiß"),
+               "labor_hour": (1000, "Stundenlohn"), "markup": (10000, "Aufschlag")}
 
 
 def _timestamp(value):
@@ -257,3 +259,18 @@ class ConsumptionStore:
         with self.inventory.connect() as db:
             db.execute("INSERT OR REPLACE INTO settings VALUES('prices',?)", (json.dumps(prices),))
         return prices
+
+    def costs(self):
+        """Fixed values of the cost calculator. 0 means not used."""
+        with self.inventory.connect() as db:
+            row = db.execute("SELECT value FROM settings WHERE key='costs'").fetchone()
+        return {**dict.fromkeys(COST_FIELDS, 0), **(json.loads(row["value"]) if row else {})}
+
+    def set_costs(self, data):
+        if not isinstance(data, dict):
+            raise InventoryError("Die Kostenwerte sind ungültig.")
+        costs = {key: _number(data.get(key) or 0, 0, high, f"{label}: Bitte eine gültige Zahl bis {high} eingeben.")
+                 for key, (high, label) in COST_FIELDS.items()}
+        with self.inventory.connect() as db:
+            db.execute("INSERT OR REPLACE INTO settings VALUES('costs',?)", (json.dumps(costs),))
+        return costs
