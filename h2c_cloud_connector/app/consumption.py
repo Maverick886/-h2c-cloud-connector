@@ -93,6 +93,13 @@ class ConsumptionStore:
                 costs = {**(json.loads(row["value"]) if row else {}), "kwh": KWH_PRICE}
                 db.execute("INSERT OR REPLACE INTO settings VALUES('costs',?)", (json.dumps(costs),))
                 db.execute("INSERT INTO settings VALUES('kwh_1_17','1')")
+            if not db.execute("SELECT 1 FROM settings WHERE key='kwh_1_18_1'").fetchone():
+                # A page from before the update may have saved an empty price.
+                row = db.execute("SELECT value FROM settings WHERE key='costs'").fetchone()
+                costs = json.loads(row["value"]) if row else {}
+                if not costs.get("kwh"):
+                    db.execute("INSERT OR REPLACE INTO settings VALUES('costs',?)", (json.dumps({**costs, "kwh": KWH_PRICE}),))
+                db.execute("INSERT INTO settings VALUES('kwh_1_18_1','1')")
 
     # Weights -----------------------------------------------------------------
     def set_weight(self, spool_id, scale, empty):

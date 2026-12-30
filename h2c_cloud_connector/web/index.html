@@ -551,7 +551,7 @@ async function loadStatus(id){
 }
 authStatus();loadInventory();
 
-function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory();setUnlocked(false);if(name==="costs")openCosts()}
+function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory();setUnlocked(false);checkVersion();if(name==="costs")openCosts()}
 function resetSpoolForm(){editingSpoolId=null;pendingProductImage="";suggestedProductColor=null;selectedImagePoint=null;document.getElementById("fProductImage").value="";document.getElementById("productPreview").hidden=true;document.getElementById("productPreviewCanvas").hidden=true;document.getElementById("imagePickerHint").hidden=true;document.getElementById("applyImageSuggestionButton").hidden=true;["fNumber","fManufacturer","fMaterial","fColorName","fColorHex","fProductName","fProductUrl","fFinish"].forEach(id=>document.getElementById(id).value="");updateColorPreview();document.getElementById("saveSpoolButton").textContent="Spule speichern";document.getElementById("cancelEditButton").hidden=true;resetSpoolType()}
 function cancelEdit(){resetSpoolForm();resetSpoolType();switchPage("inventory")}
 async function editBambuColor(id,current){
@@ -673,12 +673,18 @@ function averageWatts(){
  return hours?done.reduce((sum,t)=>sum+t.energy.kwh,0)/hours*1000:0;
 }
 let lockTimer=null;
+let pageVersion=null;
+// Nach einem Update die neue Seite holen, statt mit der alten weiterzuarbeiten.
+async function checkVersion(){
+ try{const r=await fetch("api/auth/status");if(!r.ok)return;const {version}=await r.json();if(!version)return;if(pageVersion&&version!==pageVersion)location.reload();else pageVersion=version}catch(e){}
+}
+checkVersion();
 function setUnlocked(open){
  document.body.classList.toggle("unlocked",open);clearTimeout(lockTimer);
  if(open)lockTimer=setTimeout(()=>setUnlocked(false),180000);
 }
 ["input","click","touchstart"].forEach(name=>document.addEventListener(name,()=>{if(document.body.classList.contains("unlocked"))setUnlocked(true)},{passive:true}));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)setUnlocked(false)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)setUnlocked(false);else checkVersion()});
 function lockSlider(){
  const box=el("div","lock-slide cut octa"),label=el("label","","Kalkulation anzeigen: nach rechts schieben"),slide=el("input"),hide=el("button","secondary secret","Kalkulation verstecken");let last=0;
  slide.type="range";slide.min=0;slide.max=100;slide.value=0;slide.id="costLock";label.htmlFor=slide.id;hide.type="button";
@@ -793,10 +799,11 @@ function energyNote(energy){
 function calcCosts(job,costs,prices){
  const lines=[],missing=[];let material=0,byGram=0,gramComplete=true;
  job.parts.forEach(p=>{if(!p.grams)return;const price=prices?.[p.material];material+=p.grams*(price?.buy_kg||0)/1000;byGram+=p.grams*(price?.sell_g||0);if(!price?.buy_kg&&!missing.includes(p.material))missing.push(p.material);if(!price?.sell_g)gramComplete=false});
- const cent=v=>Math.round(v*100+1e-6)/100,add=(label,value)=>{if(cent(value)>0)lines.push([label,cent(value)])};
- add("Material",material);add(job.kwh?"Strom ("+kwhText(job.kwh)+")":"Strom (geschätzt)",(job.kwh||job.hours*(costs.watt||averageWatts())/1000)*costs.kwh);add("Verschleiß",job.hours*costs.wear_hour);add("Arbeitszeit",job.workMinutes/60*costs.labor_hour);add("Extras",job.extras);
+ const cent=v=>Math.round(v*100+1e-6)/100,add=(label,value,open)=>{if(open||cent(value)>0)lines.push([label,cent(value),open])},grams=job.parts.some(p=>p.grams);
+ if(grams)lines.push(["Material",cent(material)]);const power=job.kwh||job.hours*(costs.watt||averageWatts())/1000;
+ if(power)add(job.kwh?"Stromkosten ("+kwhText(job.kwh)+")":"Stromkosten (geschätzt)",power*costs.kwh,true);add("Verschleiß",job.hours*costs.wear_hour);add("Arbeitszeit",job.workMinutes/60*costs.labor_hour);add("Extras",job.extras);
  const total=cent(lines.reduce((sum,l)=>sum+l[1],0)),markup=cent(total*costs.markup/100);
- return{lines,missing,total,markup,sale:total+markup,byGram:gramComplete?byGram:0};
+ return{lines,missing,noPower:Boolean(power)&&!costs.kwh,cheap:job.parts.filter(p=>p.grams&&prices?.[p.material]?.buy_kg>0&&prices[p.material].buy_kg<2).map(p=>p.material),total,markup,sale:total+markup,byGram:gramComplete?byGram:0};
 }
 function taskHours(task){
  if(task.energy?.state==="measured")return(new Date(task.energy.end)-new Date(task.energy.start))/3600000;
@@ -844,13 +851,15 @@ function buildCosts(box,materials){
   result.replaceChildren();
   const numbers=[...entry.parts.map(p=>p.grams),entry.hours,entry.workMinutes,entry.extras,entry.kwh,...Object.values(costs),...Object.values(prices).flatMap(p=>[p.buy_kg,p.sell_g])];
   if(numbers.some(Number.isNaN)){result.append(el("p","match-warn","Bitte nur Zahlen eingeben, z. B. 12,5."));return}
-  const sum=calcCosts(entry,costs,prices),line=(label,value,kind="")=>{const row=el("div","cost-line "+(kind==="sale"?kind:kind+" secret"));row.append(el("span","",label),el("b","",euro(value)));result.append(row)};
+  const sum=calcCosts(entry,costs,prices),line=(label,value,kind="")=>{const row=el("div","cost-line "+(["sale","open"].includes(kind)?kind:kind+" secret"));row.append(el("span","",label),el("b","",euro(value)));result.append(row)};
   if(sum.total>0){
-   sum.lines.forEach(([label,value])=>line(label,value));line("Selbstkosten",sum.total,"sum");
+   sum.lines.forEach(([label,value,open])=>line(label,value,open?"open":""));line("Selbstkosten",sum.total,"sum");
    if(costs.markup)line("Aufschlag "+decimal(costs.markup)+" %",sum.markup);
    if(!sum.missing.length)line("Verkaufspreis",sum.sale,"sale");
   }else if(!sum.missing.length)result.append(el("p","muted","Gramm oder Druckzeit eintragen, dann rechnet Roger."));
-  if(sum.byGram)line(sum.missing.length?"Preis nach Gramm":"Zum Vergleich: nach Grammpreis",sum.byGram,sum.missing.length?"sale":"");
+  if(sum.byGram&&sum.missing.length)line("Preis nach Gramm",sum.byGram,"sale");
+  if(sum.noPower)result.append(el("p","match-warn","Der Strompreis fehlt unter „Feste Werte“."));
+  if(sum.cheap.length)result.append(el("p","match-warn secret","Einkauf für "+[...new Set(sum.cheap)].join(", ")+" prüfen: Gemeint ist der Preis für 1 kg, z. B. 15,99."));
   if(sum.missing.length)result.append(el("p","match-warn","Preis unvollständig: Unter „Feste Werte“ fehlt noch etwas für "+sum.missing.join(", ")+"."));
  };
  const fill=(found,time,energy)=>{

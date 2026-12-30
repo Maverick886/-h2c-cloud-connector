@@ -266,6 +266,7 @@ class Handler(BaseHTTPRequestHandler):
                 "status": "connected" if load_token() else "disconnected",
                 "managed_by_addon": bool(CONFIG_TOKEN),
                 "app": self.direct_app,
+                "version": APP_VERSION,
                 "app_configured": APP_ACCESS.configured(),
             })
             return

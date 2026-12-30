@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.18.1
+- Stromkosten stehen immer im Ergebnis, auch bei versteckter Kalkulation. Fehlt der Strompreis, sagt Roger Bescheid.
+- Strompreis wieder auf 0,2173 €/kWh gesetzt, falls er leer war.
+- Hinweis, wenn beim Einkauf offenbar der Preis pro Gramm statt pro Kilo steht.
+- Die Zeile „Zum Vergleich: nach Grammpreis“ ist weg.
+- Nach einem Update lädt sich die Seite selbst neu.
+
 ## 1.18.0
 - Kosten: Link von MakerWorld oder Printables einfügen, Teile auswählen, Preis ablesen. Bei MakerWorld nimmt Roger die Werte für den H2C, wenn es sie gibt.
 - Thingiverse, Cults3D und alle anderen Seiten: Dateien dort herunterladen, ZIP oder STL wählen, Teile antippen. Roger schätzt Gewicht und Druckzeit.
