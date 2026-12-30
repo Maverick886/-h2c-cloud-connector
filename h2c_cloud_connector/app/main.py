@@ -21,6 +21,7 @@ from app.telemetry import BambuCloudTelemetry
 from app.inventory import InventoryStore, InventoryError
 from app.app_access import AppAccess, SESSION_SECONDS
 from app.consumption import ConsumptionStore, task_key
+from app.energy import EnergyStore
 from app.stock_import import decode_workbook, parse_workbook
 from app.bambu_catalog import load_rfid_catalog, resolve_bambu_color
 
@@ -47,6 +48,7 @@ TELEMETRY = {}
 USER_AGENT = "H2C-Filament-Manager/1.0.0"
 INVENTORY = InventoryStore(str(DATA_DIR / "filament_inventory.db"))
 CONSUMPTION = ConsumptionStore(INVENTORY)
+ENERGY = EnergyStore(INVENTORY, os.getenv("POWER_SENSOR"), os.getenv("ENERGY_SENSOR"), os.getenv("SUPERVISOR_TOKEN", ""))
 APP_ACCESS = AppAccess(INVENTORY)
 WEB_DIR = next((p for p in (Path(__file__).parent / "web", Path(__file__).parents[1] / "web") if p.is_dir()),
                Path(__file__).parent / "web")
@@ -149,12 +151,19 @@ def poll_consumption(serials):
         telemetry = get_telemetry(serial, token)
         telemetry.request_refresh()
         snapshot = telemetry.snapshot()
+        gcode_state = snapshot["print"].get("gcode_state", "")
+        tasks = cloud.get_recent_tasks(serial, 20)
+        try:
+            measured = ENERGY.process(tasks, gcode_state)
+            if measured:
+                LOGGER.info("Measured the electricity of %s prints.", measured)
+        except (requests.RequestException, ValueError) as exc:
+            LOGGER.warning("Electricity history is not available (%s).", type(exc).__name__)
         if not snapshot["connected"] or not snapshot["ready"]:
             continue  # Wait for the live AMS report instead of guessing the slots.
         slots = CONSUMPTION.slots(serial, snapshot["ams"])
         CONSUMPTION.store_measured(slots)
-        booked = CONSUMPTION.process(serial, cloud.get_recent_tasks(serial, 20), slots,
-                                     snapshot["print"].get("gcode_state", ""))
+        booked = CONSUMPTION.process(serial, tasks, slots, gcode_state)
         if booked:
             LOGGER.info("Booked filament use for %s AMS slots.", booked)
 
@@ -327,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
                     safe_tasks.append({key:task.get(key) for key in (
                         "title","status","startTime","endTime","start_time","end_time",
                         "job_id","task_id","subtask_id","amsDetailMapping","weight","costTime"
-                    ) if key in task} | {"usage":usage.get(task_key(task),[])})
+                    ) if key in task} | {"usage":usage.get(task_key(task),[]),"energy":ENERGY.result(task)})
                 self._send(200,{"status":"ok","tasks":safe_tasks})
             except BambuCloudError as exc:
                 self._send(502,{"status":"error","message":str(exc)})

@@ -20,6 +20,7 @@ RUNNING_STATES = {"RUNNING", "PAUSE", "PREPARE", "SLICING"}
 DEFAULT_PRICES = {"PLA": {"buy_kg": 0, "sell_g": 0.05}}
 COST_FIELDS = {"watt": (5000, "Verbrauch"), "kwh": (10, "Strompreis"), "wear_hour": (1000, "Verschleiß"),
                "labor_hour": (1000, "Stundenlohn"), "markup": (10000, "Aufschlag")}
+KWH_PRICE = 0.2173  # Euro, as of December 2026
 
 
 def _timestamp(value):
@@ -57,6 +58,13 @@ def task_slot(item):
     return (str(ams), str(slot)) if 0 <= ams < 254 and 0 <= slot < 4 else None
 
 
+def is_running(task, newest, gcode_state):
+    # A job that is still printing can carry endTime == startTime.
+    start, end = _timestamp(task.get("startTime")), _timestamp(task.get("endTime"))
+    return task.get("status") not in (FINISHED, FAILED) or bool(
+        str(gcode_state).upper() in RUNNING_STATES and start and end and end - start < 60 and newest)
+
+
 def base_material(value):
     return re.split(r"\s", str(value or "").strip().upper())[0]
 
@@ -79,6 +87,12 @@ class ConsumptionStore:
                 db.execute("ALTER TABLE spools ADD COLUMN empty_weight REAL")
             if "low_notified" not in columns:
                 db.execute("ALTER TABLE spools ADD COLUMN low_notified INTEGER NOT NULL DEFAULT 0")
+            if not db.execute("SELECT 1 FROM settings WHERE key='kwh_1_17'").fetchone():
+                # Enter the electricity price once. Later changes in the app stay.
+                row = db.execute("SELECT value FROM settings WHERE key='costs'").fetchone()
+                costs = {**(json.loads(row["value"]) if row else {}), "kwh": KWH_PRICE}
+                db.execute("INSERT OR REPLACE INTO settings VALUES('costs',?)", (json.dumps(costs),))
+                db.execute("INSERT INTO settings VALUES('kwh_1_17','1')")
 
     # Weights -----------------------------------------------------------------
     def set_weight(self, spool_id, scale, empty):
@@ -138,12 +152,8 @@ class ConsumptionStore:
                 key = task_key(task)
                 if not key or key in known:
                     continue
-                start, end = _timestamp(task.get("startTime")), _timestamp(task.get("endTime"))
-                status = task.get("status")
-                # A job that is still printing can carry endTime == startTime.
-                running = status not in (FINISHED, FAILED) or (
-                    str(gcode_state).upper() in RUNNING_STATES
-                    and start and end and end - start < 60 and task is tasks[0])
+                end, status = _timestamp(task.get("endTime")), task.get("status")
+                running = is_running(task, task is tasks[0], gcode_state)
                 row = db.execute("SELECT slots FROM print_slots WHERE task_id=?", (key,)).fetchone()
                 seen = json.loads(row["slots"]) if row else {}
                 if running or (end and now - end < RECENT_SECONDS):

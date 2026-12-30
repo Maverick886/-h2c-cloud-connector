@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.17.0
+- Strom wird gemessen: Roger speichert Start und Ende jedes Drucks und holt den Verbrauch dieser Zeit aus der Steckdose in Home Assistant.
+- Der Kostenrechner übernimmt die gemessenen kWh beim Auswählen eines Drucks. Ohne Messung rechnet er weiter mit Watt mal Druckzeit.
+- Bei „Letzte Drucke“ stehen Verbrauch und Stromkosten dabei.
+- Strompreis einmalig auf 0,2173 €/kWh gesetzt, änderbar unter Kosten.
+
 ## 1.16.0
 - Neuer Menüpunkt „Kosten“: rechnet Material, Strom, Verschleiß, Arbeitszeit, Extras und Aufschlag zu Selbstkosten und Verkaufspreis zusammen.
 - Einen der letzten Drucke auswählen, dann sind Gramm, Material und Druckzeit schon ausgefüllt. Mehrere Materialien sind möglich.
