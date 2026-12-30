@@ -478,7 +478,9 @@ async function loadRecentTasks(id,container,items=[]){
    const parts=mapping.map(m=>({grams:Number(m.weight)||0,material:m.targetFilamentType||m.filamentType}));
    const detail=document.createElement("p");
    detail.textContent=[parts.length?gramText(parts.reduce((sum,p)=>sum+p.grams,0)):"Keine Mengen im Auftrag enthalten.",priceText(parts)].filter(Boolean).join(" · ");
-   entry.appendChild(detail);usage.forEach(use=>entry.append(renderUsage(use,items,()=>loadRecentTasks(id,container,items))));list.appendChild(entry);
+   entry.appendChild(detail);
+   if(task.energy?.state==="measured"){const price=window.rogerCosts?.kwh;entry.append(el("p","","Strom "+kwhText(task.energy.kwh)+(price?" · "+euro(task.energy.kwh*price):"")+(task.energy.complete?"":" (unvollständig)")))}
+   usage.forEach(use=>entry.append(renderUsage(use,items,()=>loadRecentTasks(id,container,items))));list.appendChild(entry);
   });
  }catch(error){const message=document.createElement("p");message.className="match-warn";message.textContent=error.message;list.appendChild(message)}
 }
@@ -527,7 +529,7 @@ async function loadStatus(id){
    });
    const inventoryResponse=await fetch("api/inventory");
    const inventoryJson=await inventoryResponse.json();
-   inventoryItems=inventoryJson.items||[];window.rogerPrices=inventoryJson.prices||{};
+   inventoryItems=inventoryJson.items||[];window.rogerPrices=inventoryJson.prices||{};window.rogerCosts=inventoryJson.costs||{};
   }catch(matchError){console.warn("Filamentabgleich konnte nicht geladen werden",matchError)}
   const ams=renderAms(out,t.ams||{},inventoryMatches,inventoryItems,id);
   if(document.getElementById("page-inventory")?.classList.contains("active"))await loadInventory();
@@ -658,18 +660,24 @@ function renderUsage(use,items,reload){
  box.append(msg);return box;
 }
 // Kostenrechner ---------------------------------------------------------------
-const COST_FIELDS=[["watt","Verbrauch (Watt)","z. B. 200"],["kwh","Strompreis (€/kWh)","z. B. 0,32"],["wear_hour","Verschleiß (€/Druckstunde)","z. B. 0,50"],["labor_hour","Stundenlohn (€)","z. B. 20"],["markup","Aufschlag (%)","z. B. 30"]];
+const COST_FIELDS=[["watt","Watt ohne Messung","z. B. 200"],["kwh","Strompreis (€/kWh)","z. B. 0,2173"],["wear_hour","Verschleiß (€/Druckstunde)","z. B. 0,50"],["labor_hour","Stundenlohn (€)","z. B. 20"],["markup","Aufschlag (%)","z. B. 30"]];
 const parseNumber=text=>{const raw=String(text??"").trim().replace(",",".");return raw===""?0:/^\d*\.?\d+$|^\d+\.$/.test(raw)?Number(raw):NaN};
 const decimal=v=>v?String(v).replace(".",","):"";
+const kwhText=v=>v.toLocaleString("de-DE",{maximumFractionDigits:v<1?3:2})+" kWh";
+function energyNote(energy){
+ if(energy?.state==="measured")return"Gemessen "+when(energy.start)+" bis "+when(energy.end)+(energy.complete?".":". Es fehlen Messwerte, der Verbrauch kann höher sein.");
+ return energy?.state==="waiting"?"Die Strommessung ist noch nicht fertig. Der Wert kommt bis zu 50 Minuten nach Druckende.":"Für diesen Druck gibt es keine Strommessung.";
+}
 function calcCosts(job,costs,prices){
  const lines=[],missing=[];let material=0,byGram=0,gramComplete=true;
  job.parts.forEach(p=>{if(!p.grams)return;const price=prices?.[p.material];material+=p.grams*(price?.buy_kg||0)/1000;byGram+=p.grams*(price?.sell_g||0);if(!price?.buy_kg&&!missing.includes(p.material))missing.push(p.material);if(!price?.sell_g)gramComplete=false});
  const cent=v=>Math.round(v*100+1e-6)/100,add=(label,value)=>{if(cent(value)>0)lines.push([label,cent(value)])};
- add("Material",material);add("Strom",job.hours*costs.watt/1000*costs.kwh);add("Verschleiß",job.hours*costs.wear_hour);add("Arbeitszeit",job.workMinutes/60*costs.labor_hour);add("Extras",job.extras);
+ add("Material",material);add(job.kwh?"Strom ("+kwhText(job.kwh)+")":"Strom (geschätzt)",(job.kwh||job.hours*costs.watt/1000)*costs.kwh);add("Verschleiß",job.hours*costs.wear_hour);add("Arbeitszeit",job.workMinutes/60*costs.labor_hour);add("Extras",job.extras);
  const total=cent(lines.reduce((sum,l)=>sum+l[1],0)),markup=cent(total*costs.markup/100);
  return{lines,missing,total,markup,sale:total+markup,byGram:gramComplete?byGram:0};
 }
 function taskHours(task){
+ if(task.energy?.state==="measured")return(new Date(task.energy.end)-new Date(task.energy.start))/3600000;
  const planned=Number(task.costTime),real=(new Date(task.endTime||task.end_time)-new Date(task.startTime||task.start_time))/1000;
  const seconds=Number(task.status)===2&&planned>0?planned:real;
  return seconds>0&&seconds<30*86400?seconds/3600:0;
@@ -698,19 +706,20 @@ function buildCosts(box,materials){
   const entry={row,select,input};remove.onclick=()=>{rows.splice(rows.indexOf(entry),1);row.remove();if(!rows.length)addPart();update()};
   row.append(select,input,remove);rows.push(entry);parts.append(row);
  };
- const more=el("button","secondary","Weiteres Filament"),grid=el("div","cost-grid"),[hWrap,hours]=field("Druckzeit: Stunden","","0"),[mWrap,minutes]=field("Minuten","","0"),[wWrap,work]=field("Arbeitszeit (Minuten)","","0"),[eWrap,extras]=field("Extras (€)","","Schrauben, Magnete …");
- more.type="button";more.onclick=()=>{addPart();update()};grid.append(hWrap,mWrap,wWrap,eWrap);
- job.append(taskWrap,el("label","","Filament"),parts,more,grid);
+ const more=el("button","secondary","Weiteres Filament"),grid=el("div","cost-grid"),[hWrap,hours]=field("Druckzeit: Stunden","","0"),[mWrap,minutes]=field("Minuten","","0"),[wWrap,work]=field("Arbeitszeit (Minuten)","","0"),[eWrap,extras]=field("Extras (€)","","Schrauben, Magnete …"),[kWrap,kwh]=field("Gemessener Strom (kWh)","","leer = geschätzt"),energyInfo=el("p","muted");
+ energyInfo.setAttribute("role","status");energyInfo.hidden=true;
+ more.type="button";more.onclick=()=>{addPart();update()};grid.append(hWrap,mWrap,wWrap,eWrap,kWrap);
+ job.append(taskWrap,el("label","","Filament"),parts,more,grid,energyInfo);
  const fixed=el("div","cost-block cut octa"),fixedGrid=el("div","cost-grid"),fixedInputs=COST_FIELDS.map(([key,label,hint])=>{const[wrap,input]=field(label,decimal(window.rogerCosts?.[key]),hint);fixedGrid.append(wrap);return[key,input]});
  fixed.append(el("p","muted","Einmal eintragen, Roger merkt sich die Werte. Leere Felder zählen nicht mit."),fixedGrid);
  const head=el("div","price-row");head.append(el("b","","Material"),el("small","","Einkauf €/kg"),el("small","","Verkauf €/g"));fixed.append(head);
  const priceInputs=materials.map(name=>{const row=el("div","price-row"),price=window.rogerPrices?.[name]||{},make=(value,label)=>{const i=el("input");i.inputMode="decimal";i.value=decimal(value);i.setAttribute("aria-label",name+" "+label);return i},buy=make(price.buy_kg,"Einkauf pro Kilo"),sell=make(price.sell_g,"Verkauf pro Gramm");row.append(el("span","",name),buy,sell);fixed.append(row);return[name,buy,sell]});
  const save=el("button","","Werte speichern"),msg=el("p");save.type="button";msg.setAttribute("role","status");fixed.append(save,msg);
  const update=()=>{
-  const entry={parts:rows.map(r=>({material:r.select.value,grams:parseNumber(r.input.value)})),hours:parseNumber(hours.value)+parseNumber(minutes.value)/60,workMinutes:parseNumber(work.value),extras:parseNumber(extras.value)};
+  const entry={parts:rows.map(r=>({material:r.select.value,grams:parseNumber(r.input.value)})),hours:parseNumber(hours.value)+parseNumber(minutes.value)/60,workMinutes:parseNumber(work.value),extras:parseNumber(extras.value),kwh:parseNumber(kwh.value)};
   const costs=Object.fromEntries(fixedInputs.map(([key,input])=>[key,parseNumber(input.value)])),prices=Object.fromEntries(priceInputs.map(([name,buy,sell])=>[name,{buy_kg:parseNumber(buy.value),sell_g:parseNumber(sell.value)}]));
   result.replaceChildren();
-  const numbers=[...entry.parts.map(p=>p.grams),entry.hours,entry.workMinutes,entry.extras,...Object.values(costs),...Object.values(prices).flatMap(p=>[p.buy_kg,p.sell_g])];
+  const numbers=[...entry.parts.map(p=>p.grams),entry.hours,entry.workMinutes,entry.extras,entry.kwh,...Object.values(costs),...Object.values(prices).flatMap(p=>[p.buy_kg,p.sell_g])];
   if(numbers.some(Number.isNaN)){result.append(el("p","match-warn","Bitte nur Zahlen eingeben, z. B. 12,5."));return}
   const sum=calcCosts(entry,costs,prices),line=(label,value,kind="")=>{const row=el("div","cost-line "+kind);row.append(el("span","",label),el("b","",euro(value)));result.append(row)};
   if(sum.total>0){
@@ -729,7 +738,8 @@ function buildCosts(box,materials){
  task.onchange=()=>{
   const chosen=(window.rogerTasks||[]).find(t=>taskId(t)===task.value);if(!chosen)return;
   rows.splice(0).forEach(r=>r.row.remove());const found=taskParts(chosen);found.length?found.forEach(p=>addPart(p.material,p.grams)):addPart();
-  const total=Math.round(taskHours(chosen)*60);hours.value=String(Math.floor(total/60));minutes.value=String(total%60);update();
+  const total=Math.round(taskHours(chosen)*60);hours.value=String(Math.floor(total/60));minutes.value=String(total%60);
+  kwh.value=chosen.energy?.state==="measured"?decimal(chosen.energy.kwh):"";energyInfo.textContent=energyNote(chosen.energy);energyInfo.hidden=false;update();
  };
  save.onclick=async()=>{
   save.disabled=true;

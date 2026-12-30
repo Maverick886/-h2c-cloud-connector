@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.16
+# H2C Filament Manager 1.17
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -73,6 +73,15 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 - Selbstkosten = Material + Strom (Druckzeit × Watt × Strompreis) + Verschleiß + Arbeitszeit + Extras. Der Aufschlag kommt am Ende auf alles.
 - Leere Felder zählen nicht mit. Fehlt der Einkaufspreis eines Materials, steht ein Hinweis dabei.
 - Gramm und Druckzeit aus der Druckhistorie sind Schätzungen vom Slicer. Bei Abbrüchen zählt die echte Laufzeit, die Gramm bitte selbst anpassen.
+
+
+## Strommessung (1.17.0)
+
+- Sensoren in der Add-on-Konfiguration: `energy_sensor` (kWh-Zähler) und `power_sensor` (Watt). Beide leer = keine Messung.
+- Der Zähler liefert die Menge, etwa alle 30 Minuten. Die Watt-Kurve teilt die Meldungen auf, in denen ein Druck anfängt oder aufhört.
+- Der Wert erscheint bis zu 50 Minuten nach Druckende. Gemessen wird alles an der Steckdose, auch Pausen im Druck und Geräte mit am selben Stecker.
+- Nachträglich geht es nur für Drucke der letzten 9 Tage, weil Home Assistant die Einzelwerte danach löscht. Gespeicherte Messungen bleiben.
+- War Home Assistant oder die Steckdose zwischendurch weg, steht „unvollständig“ dabei.
 
 
 ## Rollenwechsel (1.15.0)
