@@ -158,6 +158,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bdc7d2;font-size:.75rem}
 .usage .pair{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;margin-top:8px}
 .price-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:8px;align-items:center;margin-top:8px;font-size:.88rem;overflow-wrap:anywhere}
 .price-row input{padding:9px 8px}
+body:not(.unlocked) .secret{display:none!important}
+.lock-slide{margin-top:14px;padding:12px 14px 14px;--fill:var(--dark);--edge:var(--steel);text-align:center}.lock-slide input{width:100%;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;accent-color:var(--red)}body.unlocked .lock-slide label,body.unlocked .lock-slide input{display:none}.lock-slide button{margin:0}
+.model-part{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;align-items:center;margin:0;padding:10px 0;border-bottom:1px solid #33393c;overflow-wrap:anywhere}.model-part input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--red)}.model-part small{grid-column:2}
 .cost-block{padding:4px 14px 16px;margin-top:12px;--fill:var(--dark);--edge:var(--steel)}.cost-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
 .cost-part{display:grid;grid-template-columns:minmax(0,1fr) 96px 46px;gap:8px;margin-bottom:8px}.cost-part button{margin:0;min-height:46px;padding:0;font-size:1.3rem}
 .cost-line{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #33393c}.cost-line.sum{border-bottom-color:#8d9396}.cost-line.sale{font-size:1.25rem;padding:12px 2px}.cost-line.sale b{color:var(--green)}
@@ -548,7 +551,7 @@ async function loadStatus(id){
 }
 authStatus();loadInventory();
 
-function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory();if(name==="costs")openCosts()}
+function switchPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="inventory")loadInventory();setUnlocked(false);if(name==="costs")openCosts()}
 function resetSpoolForm(){editingSpoolId=null;pendingProductImage="";suggestedProductColor=null;selectedImagePoint=null;document.getElementById("fProductImage").value="";document.getElementById("productPreview").hidden=true;document.getElementById("productPreviewCanvas").hidden=true;document.getElementById("imagePickerHint").hidden=true;document.getElementById("applyImageSuggestionButton").hidden=true;["fNumber","fManufacturer","fMaterial","fColorName","fColorHex","fProductName","fProductUrl","fFinish"].forEach(id=>document.getElementById(id).value="");updateColorPreview();document.getElementById("saveSpoolButton").textContent="Spule speichern";document.getElementById("cancelEditButton").hidden=true;resetSpoolType()}
 function cancelEdit(){resetSpoolForm();resetSpoolType();switchPage("inventory")}
 async function editBambuColor(id,current){
@@ -640,9 +643,9 @@ const gramText=v=>v.toLocaleString("de-DE",{maximumFractionDigits:1,useGrouping:
 const when=v=>{const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})};
 const euro=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
 function priceText(parts){
- let cost=0,sale=0,missing=false;
- parts.forEach(p=>{const price=window.rogerPrices?.[baseMaterial(p.material)];cost+=p.grams*(price?.buy_kg||0)/1000;sale+=p.grams*(price?.sell_g||0);if(!price?.sell_g)missing=true});
- return [sale?"Verkauf "+euro(sale):"",cost?"Material "+euro(cost):"",missing&&sale?"(nicht alle Preise eingetragen)":""].filter(Boolean).join(" · ");
+ let sale=0,missing=false;
+ parts.forEach(p=>{const price=window.rogerPrices?.[baseMaterial(p.material)];sale+=p.grams*(price?.sell_g||0);if(!price?.sell_g)missing=true});
+ return [sale?"Verkauf "+euro(sale):"",missing&&sale?"(nicht alle Preise eingetragen)":""].filter(Boolean).join(" · ");
 }
 function renderUsage(use,items,reload){
  const box=el("div","usage "+use.state),amount=use.state==="booked"?use.booked:use.grams,grams=gramText(amount),[ams,slot]=use.slot.split(":"),place=use.slot?"AMS "+(Number(ams)+1)+" / Fach "+(Number(slot)+1):"Externe Spule";
@@ -660,10 +663,129 @@ function renderUsage(use,items,reload){
  box.append(msg);return box;
 }
 // Kostenrechner ---------------------------------------------------------------
-const COST_FIELDS=[["watt","Watt ohne Messung","z. B. 200"],["kwh","Strompreis (€/kWh)","z. B. 0,2173"],["wear_hour","Verschleiß (€/Druckstunde)","z. B. 0,50"],["labor_hour","Stundenlohn (€)","z. B. 20"],["markup","Aufschlag (%)","z. B. 30"]];
+const COST_FIELDS=[["watt","Watt ohne Messung","leer = Schnitt"],["kwh","Strompreis (€/kWh)","z. B. 0,2173"],["wear_hour","Verschleiß (€/Druckstunde)","z. B. 0,50"],["labor_hour","Stundenlohn (€)","z. B. 20"],["markup","Aufschlag (%)","z. B. 30"]];
 const parseNumber=text=>{const raw=String(text??"").trim().replace(",",".");return raw===""?0:/^\d*\.?\d+$|^\d+\.$/.test(raw)?Number(raw):NaN};
 const decimal=v=>v?String(v).replace(".",","):"";
 const kwhText=v=>v.toLocaleString("de-DE",{maximumFractionDigits:v<1?3:2})+" kWh";
+// Durchschnitt der bisher gemessenen Drucke, falls kein eigener Wert eingetragen ist.
+function averageWatts(){
+ const done=(window.rogerTasks||[]).filter(t=>t.energy?.state==="measured"&&t.energy.complete),hours=done.reduce((sum,t)=>sum+taskHours(t),0);
+ return hours?done.reduce((sum,t)=>sum+t.energy.kwh,0)/hours*1000:0;
+}
+let lockTimer=null;
+function setUnlocked(open){
+ document.body.classList.toggle("unlocked",open);clearTimeout(lockTimer);
+ if(open)lockTimer=setTimeout(()=>setUnlocked(false),180000);
+}
+["input","click","touchstart"].forEach(name=>document.addEventListener(name,()=>{if(document.body.classList.contains("unlocked"))setUnlocked(true)},{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)setUnlocked(false)});
+function lockSlider(){
+ const box=el("div","lock-slide cut octa"),label=el("label","","Kalkulation anzeigen: nach rechts schieben"),slide=el("input"),hide=el("button","secondary secret","Kalkulation verstecken");let last=0;
+ slide.type="range";slide.min=0;slide.max=100;slide.value=0;slide.id="costLock";label.htmlFor=slide.id;hide.type="button";
+ slide.oninput=e=>{e.stopPropagation();const value=Number(slide.value);if(value-last>50){slide.value=last;return}last=value;if(value>=95){slide.value=last=0;setUnlocked(true)}};
+ slide.onchange=()=>{slide.value=last=0};hide.onclick=e=>{e.stopPropagation();setUnlocked(false)};
+ box.append(label,slide,hide);return box;
+}
+// STL ausmessen: Volumen und Oberfläche ergeben Wände, Deckel und 15 % Füllung.
+const DENSITY={PLA:1.24,PETG:1.27,ABS:1.04,ASA:1.07,TPU:1.21,"PA12-CF":1.06,PE:.95};
+function measureStl(buffer){
+ const view=new DataView(buffer),count=buffer.byteLength>=84?view.getUint32(80,true):0;let volume=0,area=0;
+ const add=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];area+=Math.hypot(...n)/2;volume+=(a[0]*n[0]+a[1]*n[1]+a[2]*n[2])/6};
+ if(count&&buffer.byteLength===84+count*50){
+  const point=o=>[view.getFloat32(o,true),view.getFloat32(o+4,true),view.getFloat32(o+8,true)];
+  for(let i=0,o=96;i<count;i++,o+=50)add(point(o),point(o+12),point(o+24));
+ }else{
+  const numbers=[...new TextDecoder().decode(buffer).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)].map(m=>[+m[1],+m[2],+m[3]]);
+  for(let i=0;i+2<numbers.length;i+=3)add(numbers[i],numbers[i+1],numbers[i+2]);
+ }
+ volume=Math.abs(volume);if(!(volume>0)||!Number.isFinite(area))throw new Error("Das ist keine lesbare STL-Datei.");
+ const shell=Math.min(volume,area*.84);return(shell+(volume-shell)*.15)*1.05/1000;
+}
+// STL-Dateien aus einer ZIP lesen, z. B. dem Download von Thingiverse.
+async function unzipStl(file){
+ const buffer=await file.arrayBuffer(),view=new DataView(buffer);let end=buffer.byteLength-22;
+ while(end>=0&&view.getUint32(end,true)!==0x06054b50)end--;
+ if(end<0)throw new Error("Die ZIP-Datei ist nicht lesbar.");
+ const parts=[],total=view.getUint16(end+10,true);let at=view.getUint32(end+16,true);
+ for(let i=0;i<total&&at+46<=buffer.byteLength&&view.getUint32(at,true)===0x02014b50;i++){
+  const method=view.getUint16(at+10,true),packed=view.getUint32(at+20,true),size=view.getUint32(at+24,true),nameLength=view.getUint16(at+28,true),local=view.getUint32(at+42,true),name=new TextDecoder().decode(new Uint8Array(buffer,at+46,nameLength));
+  at+=46+nameLength+view.getUint16(at+30,true)+view.getUint16(at+32,true);
+  if(!/\.stl$/i.test(name)||/(^|\/)(__MACOSX|\._)/.test(name)||size>100000000||![0,8].includes(method))continue;
+  parts.push({label:name.split("/").pop(),read:async()=>{
+   const start=local+30+view.getUint16(local+26,true)+view.getUint16(local+28,true),data=new Blob([new Uint8Array(buffer,start,packed)]);
+   if(!method)return data.arrayBuffer();
+   if(!window.DecompressionStream)throw new Error("Dein Browser kann keine ZIP öffnen. Bitte die STL einzeln wählen.");
+   return new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+  }});
+ }
+ return parts;
+}
+const MANUAL_SITES={"thingiverse.com":"Thingiverse","cults3d.com":"Cults3D","myminifactory.com":"MyMiniFactory","thangs.com":"Thangs","creality.com":"Creality Cloud","crealitycloud.com":"Creality Cloud","yeggi.com":"Yeggi","stlfinder.com":"STLFinder","makeronline.com":"MakerOnline","nexprint.com":"Nexprint"};
+function manualSite(text){
+ const raw=String(text||"").match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S*/i)?.[0];if(!raw)return null;
+ try{const url=new URL(/^https?:/i.test(raw)?raw:"https://"+raw),host=Object.keys(MANUAL_SITES).find(h=>url.hostname===h||url.hostname.endsWith("."+h));return host?{name:MANUAL_SITES[host],url:url.href}:null}catch(e){return null}
+}
+function estimatePart(cm3,material){const grams=Math.round(cm3*(DENSITY[material]||1.24)*10)/10;return{filaments:[{material,grams}],hours:.25+grams/40}}
+const hourText=h=>{const m=Math.round(h*60);return m<60?m+" min":Math.floor(m/60)+" h "+m%60+" min"};
+function modelPicker(apply,firstMaterial){
+ const box=el("div"),row=el("div"),input=el("input"),label=el("label","","Link zum Modell"),load=el("button","","Modell laden"),fileLabel=el("label","","Oder STL- bzw. ZIP-Datei wählen (alle anderen Seiten)"),file=el("input"),out=el("div"),msg=el("p");
+ input.type="url";input.id="modelUrl";input.placeholder="https://makerworld.com/…";input.autocomplete="off";label.htmlFor=input.id;file.type="file";file.accept=".stl,.zip,model/stl,application/zip";file.multiple=true;file.id="modelFile";fileLabel.htmlFor=file.id;load.type="button";msg.setAttribute("role","status");
+ row.append(label,input,load,fileLabel,file);box.append(row,msg,out);
+ const say=(text,warn)=>{msg.className=warn?"match-warn":"muted";msg.textContent=text};
+ const show=model=>{
+  const group=el("select"),list=el("div"),groupLabel=el("label","","Druckprofil");group.id="modelGroup";groupLabel.htmlFor=group.id;
+  model.groups.forEach((g,i)=>group.append(new Option([g.label,g.printer].filter(Boolean).join(" · "),i)));group.value=String(model.chosen||0);
+  const total=parts=>{
+   const sums=new Map();let hours=0;parts.forEach(p=>{hours+=p.hours||0;p.filaments.forEach(f=>{const name=baseMaterial(f.material);sums.set(name,(sums.get(name)||0)+f.grams)})});
+   apply([...sums].map(([material,grams])=>({material,grams:Math.round(grams*10)/10})),hours);
+  };
+  const open=()=>{
+   const g=model.groups[Number(group.value)],entries=[];list.replaceChildren();
+   const info=p=>p.filaments?p.filaments.map(f=>gramText(f.grams)+" "+f.material).join(" + ")+" · "+hourText(p.hours)+(p.guess?" · geschätzt":"")+(p.printer?" · "+p.printer:""):"Antippen, dann schätzt Roger das Gewicht.";
+   g.parts.forEach((p,i)=>{
+    const line=el("label","model-part"),check=el("input"),note=el("small","",info(p));check.type="checkbox";check.checked=g.select==="all"||(g.parts.length===1||Boolean(p.filaments)&&i===0);
+    line.append(check,el("b","",p.label),note);list.append(line);entries.push({p,check});
+    check.onchange=async()=>{
+     if(check.checked&&!p.filaments){
+      check.disabled=true;note.textContent="Datei wird ausgemessen …";
+      try{
+       let data;if(p.read)data=await p.read();else{const r=await fetch("api/model/file?id="+encodeURIComponent(p.file));if(!r.ok)throw new Error((await r.json()).message);data=await r.arrayBuffer()}
+       Object.assign(p,estimatePart(measureStl(data),firstMaterial()),{guess:true})}
+      catch(e){check.checked=false;say(e.message,true)}
+      check.disabled=false;note.textContent=info(p);
+     }
+     total(entries.filter(x=>x.check.checked&&x.p.filaments).map(x=>x.p));
+    };
+   });
+   total(entries.filter(x=>x.check.checked&&x.p.filaments).map(x=>x.p));
+   entries.filter(x=>x.check.checked&&!x.p.filaments).forEach(x=>x.check.onchange());
+  };
+  group.onchange=open;out.replaceChildren(el("h3","",model.title));if(model.groups.length>1||model.site==="MakerWorld")out.append(groupLabel,group);
+  out.append(el("label","","Was soll gedruckt werden?"),list);open();
+ };
+ load.onclick=async()=>{
+  const manual=manualSite(input.value);
+  if(manual){
+   say(manual.name+" lässt Apps nicht direkt an die Dateien. So geht es trotzdem: Seite öffnen, Dateien herunterladen und unten die ZIP oder STL wählen. Dann kannst du die Teile antippen.");
+   const link=el("a","shop-link",manual.name+" öffnen");link.href=manual.url;link.target="_blank";link.rel="noopener noreferrer";out.replaceChildren(link);return;
+  }
+  load.disabled=true;say("Modell wird geladen …");out.replaceChildren();
+  try{const {model}=await call("api/model",{url:input.value});file.value="";say(model.site==="MakerWorld"?"Gewicht und Zeit kommen vom Druckprofil.":"");show(model)}
+  catch(e){say(e.message,true)}finally{load.disabled=false}
+ };
+ input.onkeydown=e=>{if(e.key==="Enter")load.click()};
+ file.onchange=async()=>{
+  const chosen=[...file.files];if(!chosen.length)return;out.replaceChildren();
+  try{
+   const parts=[];
+   for(const f of chosen){if(f.size>200000000)throw new Error("Die Datei ist größer als 200 MB.");if(/\.zip$/i.test(f.name))parts.push(...await unzipStl(f));else if(/\.stl$/i.test(f.name))parts.push({label:f.name,read:()=>f.arrayBuffer()});else throw new Error("Roger kann nur STL und ZIP lesen.")}
+   if(!parts.length)throw new Error("In der Datei steckt keine STL.");
+   say("Grob geschätzt: 2 Wände, 15 % Füllung, ohne Stützen.");show({title:chosen.length===1?chosen[0].name:parts.length+" Dateien",site:"STL",groups:[{label:"STL",select:"one",parts}]});
+  }
+  catch(e){say(e.message,true)}
+ };
+ return{box,clear(){input.value="";file.value="";out.replaceChildren();say("")}};
+}
 function energyNote(energy){
  if(energy?.state==="measured")return"Gemessen "+when(energy.start)+" bis "+when(energy.end)+(energy.complete?".":". Es fehlen Messwerte, der Verbrauch kann höher sein.");
  return energy?.state==="waiting"?"Die Strommessung ist noch nicht fertig. Der Wert kommt bis zu 50 Minuten nach Druckende.":"Für diesen Druck gibt es keine Strommessung.";
@@ -672,7 +794,7 @@ function calcCosts(job,costs,prices){
  const lines=[],missing=[];let material=0,byGram=0,gramComplete=true;
  job.parts.forEach(p=>{if(!p.grams)return;const price=prices?.[p.material];material+=p.grams*(price?.buy_kg||0)/1000;byGram+=p.grams*(price?.sell_g||0);if(!price?.buy_kg&&!missing.includes(p.material))missing.push(p.material);if(!price?.sell_g)gramComplete=false});
  const cent=v=>Math.round(v*100+1e-6)/100,add=(label,value)=>{if(cent(value)>0)lines.push([label,cent(value)])};
- add("Material",material);add(job.kwh?"Strom ("+kwhText(job.kwh)+")":"Strom (geschätzt)",(job.kwh||job.hours*costs.watt/1000)*costs.kwh);add("Verschleiß",job.hours*costs.wear_hour);add("Arbeitszeit",job.workMinutes/60*costs.labor_hour);add("Extras",job.extras);
+ add("Material",material);add(job.kwh?"Strom ("+kwhText(job.kwh)+")":"Strom (geschätzt)",(job.kwh||job.hours*(costs.watt||averageWatts())/1000)*costs.kwh);add("Verschleiß",job.hours*costs.wear_hour);add("Arbeitszeit",job.workMinutes/60*costs.labor_hour);add("Extras",job.extras);
  const total=cent(lines.reduce((sum,l)=>sum+l[1],0)),markup=cent(total*costs.markup/100);
  return{lines,missing,total,markup,sale:total+markup,byGram:gramComplete?byGram:0};
 }
@@ -697,10 +819,10 @@ async function openCosts(){
 }
 function buildCosts(box,materials){
  const job=el("div","cost-block cut octa"),parts=el("div"),result=el("div","cost-result"),rows=[];
- const taskWrap=el("div"),taskLabel=el("label","","Druck übernehmen (optional)"),task=el("select");task.id="costTask";taskLabel.htmlFor=task.id;taskWrap.append(taskLabel,task);
+ const taskWrap=el("div"),taskLabel=el("label","","Oder einen gedruckten Auftrag übernehmen"),task=el("select");task.id="costTask";taskLabel.htmlFor=task.id;taskWrap.append(taskLabel,task);
  const addPart=(material=materials.includes("PLA")?"PLA":materials[0]||"",grams="")=>{
   const row=el("div","cost-part"),select=el("select"),input=el("input"),remove=el("button","secondary","×");
-  select.append(...materials.map(m=>new Option(m,m)));select.value=material;select.setAttribute("aria-label","Material");
+  ensureMaterial(material);select.append(...materials.map(m=>new Option(m,m)));select.value=material;select.setAttribute("aria-label","Material");
   input.inputMode="decimal";input.placeholder="Gramm";input.value=decimal(grams);input.setAttribute("aria-label","Gramm");
   remove.type="button";remove.setAttribute("aria-label","Filament entfernen");
   const entry={row,select,input};remove.onclick=()=>{rows.splice(rows.indexOf(entry),1);row.remove();if(!rows.length)addPart();update()};
@@ -713,7 +835,8 @@ function buildCosts(box,materials){
  const fixed=el("div","cost-block cut octa"),fixedGrid=el("div","cost-grid"),fixedInputs=COST_FIELDS.map(([key,label,hint])=>{const[wrap,input]=field(label,decimal(window.rogerCosts?.[key]),hint);fixedGrid.append(wrap);return[key,input]});
  fixed.append(el("p","muted","Einmal eintragen, Roger merkt sich die Werte. Leere Felder zählen nicht mit."),fixedGrid);
  const head=el("div","price-row");head.append(el("b","","Material"),el("small","","Einkauf €/kg"),el("small","","Verkauf €/g"));fixed.append(head);
- const priceInputs=materials.map(name=>{const row=el("div","price-row"),price=window.rogerPrices?.[name]||{},make=(value,label)=>{const i=el("input");i.inputMode="decimal";i.value=decimal(value);i.setAttribute("aria-label",name+" "+label);return i},buy=make(price.buy_kg,"Einkauf pro Kilo"),sell=make(price.sell_g,"Verkauf pro Gramm");row.append(el("span","",name),buy,sell);fixed.append(row);return[name,buy,sell]});
+ const priceRow=name=>{const row=el("div","price-row"),price=window.rogerPrices?.[name]||{},make=(value,label)=>{const i=el("input");i.inputMode="decimal";i.value=decimal(value);i.setAttribute("aria-label",name+" "+label);return i},buy=make(price.buy_kg,"Einkauf pro Kilo"),sell=make(price.sell_g,"Verkauf pro Gramm");row.append(el("span","",name),buy,sell);priceList.append(row);return[name,buy,sell]},priceList=el("div"),priceInputs=materials.map(priceRow);fixed.append(priceList);
+ const ensureMaterial=name=>{if(!name||materials.includes(name))return;materials.push(name);priceInputs.push(priceRow(name));rows.forEach(r=>r.select.append(new Option(name,name)))};
  const save=el("button","","Werte speichern"),msg=el("p");save.type="button";msg.setAttribute("role","status");fixed.append(save,msg);
  const update=()=>{
   const entry={parts:rows.map(r=>({material:r.select.value,grams:parseNumber(r.input.value)})),hours:parseNumber(hours.value)+parseNumber(minutes.value)/60,workMinutes:parseNumber(work.value),extras:parseNumber(extras.value),kwh:parseNumber(kwh.value)};
@@ -721,15 +844,21 @@ function buildCosts(box,materials){
   result.replaceChildren();
   const numbers=[...entry.parts.map(p=>p.grams),entry.hours,entry.workMinutes,entry.extras,entry.kwh,...Object.values(costs),...Object.values(prices).flatMap(p=>[p.buy_kg,p.sell_g])];
   if(numbers.some(Number.isNaN)){result.append(el("p","match-warn","Bitte nur Zahlen eingeben, z. B. 12,5."));return}
-  const sum=calcCosts(entry,costs,prices),line=(label,value,kind="")=>{const row=el("div","cost-line "+kind);row.append(el("span","",label),el("b","",euro(value)));result.append(row)};
+  const sum=calcCosts(entry,costs,prices),line=(label,value,kind="")=>{const row=el("div","cost-line "+(kind==="sale"?kind:kind+" secret"));row.append(el("span","",label),el("b","",euro(value)));result.append(row)};
   if(sum.total>0){
    sum.lines.forEach(([label,value])=>line(label,value));line("Selbstkosten",sum.total,"sum");
    if(costs.markup)line("Aufschlag "+decimal(costs.markup)+" %",sum.markup);
-   line("Verkaufspreis",sum.sale,"sale");
-  }else result.append(el("p","muted","Gramm oder Druckzeit eintragen, dann rechnet Roger."));
-  if(sum.byGram)line("Zum Vergleich: nach Grammpreis",sum.byGram);
-  if(sum.missing.length)result.append(el("p","match-warn","Einkaufspreis fehlt für "+sum.missing.join(", ")+". Das Material ist noch nicht eingerechnet."));
+   if(!sum.missing.length)line("Verkaufspreis",sum.sale,"sale");
+  }else if(!sum.missing.length)result.append(el("p","muted","Gramm oder Druckzeit eintragen, dann rechnet Roger."));
+  if(sum.byGram)line(sum.missing.length?"Preis nach Gramm":"Zum Vergleich: nach Grammpreis",sum.byGram,sum.missing.length?"sale":"");
+  if(sum.missing.length)result.append(el("p","match-warn","Preis unvollständig: Unter „Feste Werte“ fehlt noch etwas für "+sum.missing.join(", ")+"."));
  };
+ const fill=(found,time,energy)=>{
+  rows.splice(0).forEach(r=>r.row.remove());found.length?found.forEach(p=>addPart(p.material,p.grams)):addPart();
+  const total=Math.round(time*60);hours.value=total?String(Math.floor(total/60)):"";minutes.value=total?String(total%60):"";
+  kwh.value=energy?.state==="measured"?decimal(energy.kwh):"";energyInfo.textContent=energy?energyNote(energy):"";energyInfo.hidden=!energy;update();
+ };
+ const picker=modelPicker((found,time)=>{task.value="";fill(found,time,null)},()=>rows[0]?.select.value||"PLA");
  costTaskOptions=()=>{
   const old=task.value,tasks=window.rogerTasks||[];
   task.replaceChildren(new Option(tasks.length?"Druck auswählen …":"Keine Drucke geladen",""),...tasks.map(t=>new Option([t.title||"Druckauftrag",when(t.endTime||t.end_time||"")].filter(Boolean).join(" · "),taskId(t))));
@@ -737,9 +866,7 @@ function buildCosts(box,materials){
  };
  task.onchange=()=>{
   const chosen=(window.rogerTasks||[]).find(t=>taskId(t)===task.value);if(!chosen)return;
-  rows.splice(0).forEach(r=>r.row.remove());const found=taskParts(chosen);found.length?found.forEach(p=>addPart(p.material,p.grams)):addPart();
-  const total=Math.round(taskHours(chosen)*60);hours.value=String(Math.floor(total/60));minutes.value=String(total%60);
-  kwh.value=chosen.energy?.state==="measured"?decimal(chosen.energy.kwh):"";energyInfo.textContent=energyNote(chosen.energy);energyInfo.hidden=false;update();
+  picker.clear();fill(taskParts(chosen),taskHours(chosen),chosen.energy||{});
  };
  save.onclick=async()=>{
   save.disabled=true;
@@ -750,7 +877,8 @@ function buildCosts(box,materials){
   }catch(e){msg.className="match-warn";msg.textContent=e.message}finally{save.disabled=false}
  };
  box.oninput=update;addPart();
- box.replaceChildren(job,el("h2","","Ergebnis"),result,el("h2","","Feste Werte"),fixed);update();
+ const model=el("div","cost-block cut octa");model.append(picker.box);fixed.classList.add("secret");
+ box.replaceChildren(model,job,el("h2","","Ergebnis"),result,lockSlider(),el("h2","secret","Feste Werte"),fixed);update();
 }
 const taskId=t=>String(t.task_id||t.job_id||t.subtask_id||(t.title||"")+(t.endTime||t.end_time||""));
 let importData="";

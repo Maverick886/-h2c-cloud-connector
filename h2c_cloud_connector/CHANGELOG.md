@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.18.0
+- Kosten: Link von MakerWorld oder Printables einfügen, Teile auswählen, Preis ablesen. Bei MakerWorld nimmt Roger die Werte für den H2C, wenn es sie gibt.
+- Thingiverse, Cults3D und alle anderen Seiten: Dateien dort herunterladen, ZIP oder STL wählen, Teile antippen. Roger schätzt Gewicht und Druckzeit.
+- Einkaufspreise, Aufschlag, Selbstkosten und feste Werte sind versteckt. Sichtbar ist nur der Verkaufspreis, bis der Schieberegler nach rechts gezogen wird.
+- Ohne eigenen Watt-Wert rechnet Roger mit dem Durchschnitt der gemessenen Drucke.
+
 ## 1.17.0
 - Strom wird gemessen: Roger speichert Start und Ende jedes Drucks und holt den Verbrauch dieser Zeit aus der Steckdose in Home Assistant.
 - Der Kostenrechner übernimmt die gemessenen kWh beim Auswählen eines Drucks. Ohne Messung rechnet er weiter mit Watt mal Druckzeit.

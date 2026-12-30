@@ -22,6 +22,7 @@ from app.inventory import InventoryStore, InventoryError
 from app.app_access import AppAccess, SESSION_SECONDS
 from app.consumption import ConsumptionStore, task_key
 from app.energy import EnergyStore
+from app import models
 from app.stock_import import decode_workbook, parse_workbook
 from app.bambu_catalog import load_rfid_catalog, resolve_bambu_color
 
@@ -424,6 +425,13 @@ class Handler(BaseHTTPRequestHandler):
                           "tray_uuid":tray_uuid,"rfid_uid":rfid_uid or ""})
             self._send(200,{"status":"ok","candidates":candidates,"scan_stats":stats})
             return
+        if path == "/api/model/file":
+            try:
+                content = models.printables_file((parse_qs(urlparse(self.path).query).get("id") or [""])[0])
+                self._send(200, content, "application/octet-stream")
+            except models.ModelError as exc:
+                self._send(502, {"status": "error", "message": str(exc)})
+            return
         if path == "/api/inventory/match":
             serial = parse_qs(urlparse(self.path).query).get("device_id", [""])[0]
             if not serial or len(serial)>64:
@@ -501,6 +509,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200,{"status":"ok"}); return
             if path == "/api/prices":
                 self._send(200,{"status":"ok","prices":CONSUMPTION.set_prices(data.get("prices"))}); return
+            if path == "/api/model":
+                self._send(200,{"status":"ok","model":models.load(data.get("url"))}); return
             if path == "/api/costs":
                 self._send(200,{"status":"ok","costs":CONSUMPTION.set_costs(data.get("costs"))}); return
             if path == "/api/inventory/import":
