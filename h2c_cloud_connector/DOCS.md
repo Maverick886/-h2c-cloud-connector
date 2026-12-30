@@ -1,4 +1,4 @@
-# H2C Filament Manager 1.17
+# H2C Filament Manager 1.18
 
 Eigenständiges Home-Assistant-Add-on für Bambu Lab H2C und zwei AMS 2 Pro.
 
@@ -73,6 +73,16 @@ Diese Version enthält keine Spoolman-URL, keine Spoolman-API-Aufrufe und benöt
 - Selbstkosten = Material + Strom (Druckzeit × Watt × Strompreis) + Verschleiß + Arbeitszeit + Extras. Der Aufschlag kommt am Ende auf alles.
 - Leere Felder zählen nicht mit. Fehlt der Einkaufspreis eines Materials, steht ein Hinweis dabei.
 - Gramm und Druckzeit aus der Druckhistorie sind Schätzungen vom Slicer. Bei Abbrüchen zählt die echte Laufzeit, die Gramm bitte selbst anpassen.
+
+
+## Modell-Links und versteckte Kalkulation (1.18.0)
+
+- **MakerWorld:** Gewicht und Zeit je Druckplatte aus dem Druckprofil, bevorzugt für den H2C.
+- **Printables:** Werte aus fertigen Druckdateien, falls vorhanden. Einzelne STL-Dateien misst Roger aus und schätzt.
+- **Thingiverse, Cults3D, MyMiniFactory und andere:** Diese Seiten sperren automatische Abrufe oder verlangen eine Anmeldung. ZIP oder STL dort herunterladen und auswählen. Die Datei bleibt auf dem Handy.
+- Schätzung: 2 Wände, 15 % Füllung, 5 % Verschnitt, ohne Stützen. Die Druckzeit ist nur ein grober Richtwert.
+- Die Kalkulation versteckt sich beim Seitenwechsel, beim Weglegen des Handys und nach 3 Minuten wieder. Das ist ein Sichtschutz, kein Passwort.
+- MakerWorld und Printables haben keine offizielle Schnittstelle. Ändern sie etwas, geht das Laden per Link eventuell bis zum nächsten Update nicht.
 
 
 ## Strommessung (1.17.0)
