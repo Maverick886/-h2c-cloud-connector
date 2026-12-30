@@ -113,6 +113,11 @@ class ConsumptionTests(unittest.TestCase):
         self.assertEqual(self.store.costs(), {"watt": 0, "kwh": 0.2173, "wear_hour": 0, "labor_hour": 0, "markup": 0})
         self.store.set_costs({"watt": "200", "kwh": "0,32", "markup": ""})
         self.assertEqual(self.store.costs(), {"watt": 200, "kwh": 0.32, "wear_hour": 0, "labor_hour": 0, "markup": 0})
+        with self.inv.connect() as db:
+            db.execute("DELETE FROM settings WHERE key='kwh_1_18_1'")
+        self.store.set_costs({"watt": "200", "kwh": ""})
+        self.assertEqual(ConsumptionStore(self.inv).costs()["kwh"], 0.2173)  # Lost price comes back once.
+        self.store.set_costs({"watt": "200", "kwh": "0,32", "markup": ""})
         self.assertEqual(ConsumptionStore(self.inv).costs()["kwh"], 0.32)  # Restart keeps the own price.
         for bad in ({"kwh": "x"}, {"kwh": -1}, {"watt": 9999}, []):
             with self.assertRaises(InventoryError):
